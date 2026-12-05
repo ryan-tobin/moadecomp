@@ -21,6 +21,7 @@ from moadecomp.eval.phase0_gate2 import fetch_pie_matrices, run_gate2_kill_test
 from moadecomp.eval.phase0_gate3 import run_gate3_replogle_ablation
 from moadecomp.eval.phase0_plate_check import run_plate_centered_check
 from moadecomp.eval.phase0_sanity import run_phase0_sanity_audit
+from moadecomp.features.splits import build_phase2_splits
 
 app = typer.Typer(
     name="moadecomp",
@@ -343,6 +344,29 @@ def phase1_curate(
     )
     console.print(f"Tahoe vs PRISM target concordance: {dp['target_concordance_counts']}")
     console.print(f"Replogle active targets: {log['replogle_screens']}")
+
+
+@app.command("phase2-splits")
+def phase2_splits(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Build and audit all Phase 2 strict anti-leakage splits."""
+    exp_cfg = load_experiment_config(experiment)
+    audit = build_phase2_splits(exp_cfg)
+    console.print("[green]Phase 2 Strict Anti-Leakage Splits Built & Audited:[/green]")
+    for axis in (
+        "murcko_scaffold_split",
+        "target_family_split",
+        "plate_batch_split",
+        "cell_line_split",
+    ):
+        console.print(f"  [bold]{axis}[/bold]: {audit[axis]}")
+    console.print(
+        f"[yellow]Naive random split leakage preview (for Phase 4):[/yellow] "
+        f"{audit['naive_random_leakage_preview']}"
+    )
 
 
 if __name__ == "__main__":

@@ -53,7 +53,7 @@ def test_evaluate_drug_coverage_counts_and_exclusions() -> None:
             "EGFR": [0.0, 0.2, 0.5, 0.9, 1.0, 4.0, 4.5, 5.1, 6.0, 6.2],
             "UBIQ": [5.0, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9],
         },
-        index=[f"ACH-{i:06d}" for i in range(10)],
+        index=pd.Index([f"ACH-{i:06d}" for i in range(10)]),
     )
     drugs = pd.DataFrame(
         {

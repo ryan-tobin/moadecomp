@@ -77,7 +77,7 @@ def _as_dataframe(obj: Any) -> pd.DataFrame:
 def load_depmap_expression(expr_csv: Path) -> tuple[pd.DataFrame, dict[str, int]]:
     """Load DepMap log2(TPM+1) matrix indexed by ACH ModelID with uppercase gene columns."""
     df = pd.read_csv(expr_csv, low_memory=False)
-    id_col = df.columns[0]
+    id_col = str(df.columns[0])
     if id_col not in {"ModelID", "Unnamed: 0"}:
         # Fallback: locate column whose values match ACH-xxxxxx
         for col in df.columns[:5]:
@@ -86,7 +86,7 @@ def load_depmap_expression(expr_csv: Path) -> tuple[pd.DataFrame, dict[str, int]
                 continue
             match_rate = float(sample.map(lambda x: bool(DEPMAP_ID_RE.match(x))).mean())
             if match_rate > 0.8:
-                id_col = col
+                id_col = str(col)
                 break
 
     df = df.rename(columns={id_col: "ModelID"}).set_index("ModelID")
