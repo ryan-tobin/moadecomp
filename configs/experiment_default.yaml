@@ -1,0 +1,30 @@
+seed: 42
+multi_seeds: [42, 137, 2026, 777, 999]
+
+paths:
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  results_dir: "results"
+
+phase0_kill_test:
+  # Expression thresholds on DepMap log2(TPM + 1)
+  target_null_max_log2_tpm1: 1.0
+  target_high_min_log2_tpm1: 4.0
+  min_null_lines_per_drug: 5
+  min_high_lines_per_drug: 5
+  # Go / pivot gates
+  min_qualifying_single_target_drugs: 40
+  min_target_null_persistent_fraction: 0.25
+  min_cross_well_replicate_cosine: 0.25
+  bootstrap_resamples: 2000
+
+splits:
+  # Never split cell lines from the same physical well across train/test (arXiv:2611.01604)
+  enforce_well_grouping: true
+  primary_axes:
+    - "well_group"
+    - "murcko_scaffold"
+    - "target_family"
+    - "cell_line"
+  n_folds: 5

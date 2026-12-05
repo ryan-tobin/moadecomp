@@ -1,0 +1,295 @@
+"""Command-line interface for moadecomp."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Annotated
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from moadecomp import __version__
+from moadecomp.config import load_data_manifest, load_experiment_config
+from moadecomp.data.phase0_fetch import fetch_phase0_assets
+from moadecomp.data.phase0_pie import run_phase0_pie_inspection
+from moadecomp.data.phase0_replogle import fetch_replogle_bulk
+from moadecomp.eval.phase0_gate1 import run_gate1_audit
+from moadecomp.eval.phase0_gate2 import fetch_pie_matrices, run_gate2_kill_test
+from moadecomp.eval.phase0_gate3 import run_gate3_replogle_ablation
+from moadecomp.eval.phase0_plate_check import run_plate_centered_check
+from moadecomp.eval.phase0_sanity import run_phase0_sanity_audit
+
+app = typer.Typer(
+    name="moadecomp",
+    help="Target-null causal auditing and MoA deconvolution for single-cell perturbation atlases.",
+    no_args_is_help=True,
+)
+console = Console()
+
+
+@app.command()
+def info() -> None:
+    """Display package version and active workflow status."""
+    console.print(f"[bold cyan]moadecomp[/bold cyan] v{__version__}")
+    console.print("Workflow: Phase-gated computational biology pipeline (Phase 0A active)")
+
+
+@app.command("verify-config")
+def verify_config(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    manifest: Annotated[Path, typer.Option(help="Path to data manifest YAML.")] = Path(
+        "configs/data_manifest.yaml"
+    ),
+) -> None:
+    """Validate experiment and data manifest YAML schemas."""
+    exp_cfg = load_experiment_config(experiment)
+    data_cfg = load_data_manifest(manifest)
+
+    table = Table(title=f"{data_cfg.project} Data Manifest (v{data_cfg.manifest_version})")
+    table.add_column("Source", style="cyan")
+    table.add_column("Provider")
+    table.add_column("Phase", justify="right")
+    table.add_column("SHA-256 Pinned")
+    for name, src in data_cfg.sources.items():
+        pinned = "yes" if src.sha256 else "pending"
+        table.add_row(name, src.provider, str(src.phase), pinned)
+
+    console.print(table)
+    console.print(
+        f"[green]Config valid.[/green] Seed={exp_cfg.seed}, "
+        f"well_grouping={exp_cfg.splits.enforce_well_grouping}, "
+        f"null_thresh<={exp_cfg.phase0_kill_test.target_null_max_log2_tpm1}, "
+        f"high_thresh>={exp_cfg.phase0_kill_test.target_high_min_log2_tpm1}"
+    )
+
+
+@app.command("phase0-fetch")
+def phase0_fetch(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    depmap_source_dir: Annotated[
+        Path | None,
+        typer.Option(help="Optional directory containing existing DepMap raw CSVs to symlink."),
+    ] = None,
+) -> None:
+    """Download Tahoe-100M metadata, inventory pseudobulk paths, and log SHA-256 receipt."""
+    exp_cfg = load_experiment_config(experiment)
+    out = fetch_phase0_assets(
+        raw_dir=exp_cfg.paths.raw_dir,
+        depmap_source_dir=depmap_source_dir,
+    )
+    console.print(f"[green]Saved SHA-256 receipt:[/green] {out['receipt_path']}")
+    console.print(f"[green]Saved HF inventory:[/green] {out['inventory_path']}")
+    for rel_path, meta in out["receipt"]["schemas"].items():
+        console.print(f"\n[bold]{rel_path}[/bold] shape={meta['shape']}")
+        console.print(f"  columns={meta['columns']}")
+
+
+@app.command("phase0-gate1")
+def phase0_gate1(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Run Phase 0A Gate 1: single-target drug target-null vs. target-high coverage audit."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_gate1_audit(exp_cfg)
+
+    cmap = summary["cell_line_mapping"]
+    dc = summary["drug_coverage_counts"]
+    status = (
+        "[bold green]PASS[/bold green]" if summary["gate1_passed"] else "[bold red]FAIL[/bold red]"
+    )
+
+    console.print(f"\nPhase 0A Gate 1 Status: {status}")
+    console.print(
+        f"Cell lines mapped to DepMap expression: "
+        f"{cmap['n_matched_depmap_expression']} / {cmap['n_tahoe_unique_cell_lines']}"
+    )
+    console.print(
+        f"Unique drugs: {dc['n_unique_drugs']} | "
+        f"Single-target: {dc['n_drugs_single_target']} | "
+        f"In DepMap expr: {dc['n_single_target_in_depmap_expr']} | "
+        f"Qualifying (>=5 null & >=5 high): [bold]{dc['n_qualifying_drugs']}[/bold] "
+        f"(gate >= {summary['gate1_threshold_min_drugs']})"
+    )
+    console.print("Wrote results/phase0/gate1_coverage_summary.json and gate1_qualifying_drugs.csv")
+
+
+@app.command("phase0-inspect-pie")
+def phase0_inspect_pie(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Inspect PIE_tahoe100m sizes/schema and audit target-null strata on sequenced lines."""
+    exp_cfg = load_experiment_config(experiment)
+    report = run_phase0_pie_inspection(exp_cfg)
+
+    ps = report["pie_schema"]
+    cj = report["context_join"]
+    sc = report["sequenced_strata_counts"]
+
+    console.print("[bold cyan]PIE_tahoe100m Remote File Sizes:[/bold cyan]")
+    for fname, nbytes in ps["remote_sizes"]["preprocessed_bytes"].items():
+        console.print(f"  {fname}: {nbytes / (1024**2):.2f} MB")
+    console.print(f"  de/*.parquet: {ps['remote_sizes']['de_parquet_summary']}")
+
+    console.print(
+        f"\n[bold]PIE Tensor Shape:[/bold] N={ps['n_rows_pert_ids']} rows "
+        f"({ps['n_unique_ctx_ids']} contexts x {ps['n_unique_pert_ids']} perts), "
+        f"G={ps['n_genes_in_meta']} genes"
+    )
+    console.print(f"Sample pert keys: {ps['sample_pert_keys'][:8]}")
+    console.print(
+        f"Sequenced lines mapped to DepMap expr: "
+        f"{cj['n_matched_depmap_expression']} / {cj['n_pie_contexts']} "
+        f"(via {cj['matched_cell_metadata_column']})"
+    )
+    console.print(f"\n[bold green]Sequenced 3-Stratum Counts:[/bold green] {sc}")
+
+
+@app.command("phase0-fetch-pie")
+def phase0_fetch_pie(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Download PIE_tahoe100m lfc_true.npy and fdr.npy with SHA-256 verification."""
+    exp_cfg = load_experiment_config(experiment)
+    receipt = fetch_pie_matrices(exp_cfg.paths.raw_dir)
+    for rel_path, info in receipt.items():
+        mb = info["bytes"] / (1024**2)
+        console.print(
+            f"[green]Verified[/green] {rel_path} ({mb:.1f} MB, sha256={info['sha256'][:12]}...)"
+        )
+
+
+@app.command("phase0-gate2")
+def phase0_gate2(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    active_deg_thresh: Annotated[
+        int, typer.Option(help="Minimum median DEGs in target-null lines to call active.")
+    ] = 25,
+) -> None:
+    """Run Phase 0B Gate 2: target-null persistence, cross-well replication, and SVD audit."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_gate2_kill_test(exp_cfg, active_deg_thresh=active_deg_thresh)
+
+    status = (
+        "[bold green]PASS[/bold green]" if summary["gate2_passed"] else "[bold red]FAIL[/bold red]"
+    )
+    ov = summary["overall_target_null_audit"]
+    console.print(f"\nPhase 0B Gate 2 Status: {status}")
+    console.print(
+        f"Persistent target-null drugs (Strata A+B+C): "
+        f"[bold]{ov['n_persistent_target_null_drugs']} / {ov['n_auditable_drugs_strata_abc']}[/bold] "  # noqa: E501
+        f"({ov['persistent_fraction']:.1%}, gate >= {summary['gate2_threshold_persistent_frac']:.0%})"  # noqa: E501
+    )
+    console.print(f"Stratum breakdown: {summary['stratum_breakdown']}")
+    console.print(f"SVD shared subspace: {summary['target_null_shared_subspace_svd']}")
+    console.print(
+        "Wrote results/phase0/phase0_gate2_summary.json and phase0_gate2_cross_dose_audit.csv"
+    )
+
+
+@app.command("phase0-sanity")
+def phase0_sanity(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    expr_min_ctrl_mean: Annotated[
+        float, typer.Option(help="Minimum median ctrl_mean across contexts for expressed genes.")
+    ] = 0.1,
+) -> None:
+    """Run Phase 0B sanity check: ctrl_means artifact, drug-centering, and NR3C1 control."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_phase0_sanity_audit(exp_cfg, expr_min_ctrl_mean=expr_min_ctrl_mean)
+
+    ec = summary["expressed_centered_gate2"]
+    console.print(f"[bold]ctrl_means shape:[/bold] {summary['ctrl_means_shape']}")
+    console.print(f"Suspect PC1 gene ctrl_means: {summary['suspect_pc1_genes_median_ctrl_mean']}")
+    console.print(
+        f"Expressed genes (>= {expr_min_ctrl_mean}): {summary['n_genes_expressed_ge_01']} / \
+        {summary['n_genes_total']}"
+    )
+    console.print(f"Median DEGs drop: {summary['median_degs_drop_all_to_expr01_to_expr05']}")
+    console.print(
+        f"Dexamethasone (NR3C1) control: {summary['dexamethasone_nr3c1_positive_control']}"
+    )
+    console.print(
+        f"[bold cyan]Expressed & Drug-Centered Persistent Target-Null:[/bold cyan] "
+        f"{ec['n_true_persistent']} / {ec['n_auditable_drugs']} \
+        ({ec['true_persistent_fraction']:.1%}) | "
+        f"self cos={ec['median_self_centered_cosine']} vs random \
+        cos={ec['random_unrelated_centered_cosine_median']}"
+    )
+    console.print(f"Expressed SVD: {summary['expressed_centered_svd']}")
+
+
+@app.command("phase0-plate-check")
+def phase0_plate_check(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Verify target-null persistence after within-(context, plate) centering and \
+        cross-plate check."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_plate_centered_check(exp_cfg)
+    cp = summary["strict_cross_plate_dose_pairs"]
+    sp = summary["same_plate_dose_pairs"]
+    console.print(f"[bold]Same-plate dose pairs:[/bold] {sp}")
+    console.print(f"[bold cyan]Strict cross-plate dose pairs (plate-centered):[/bold cyan] {cp}")
+    console.print(f"[bold]Salt-form concordance:[/bold] {summary['salt_form_concordance']}")
+    console.print(f"[bold]Cross-plate SVD:[/bold] {summary['strict_cross_plate_svd']}")
+
+
+@app.command("phase0-fetch-replogle")
+def phase0_fetch_replogle(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Download Replogle et al. 2022 K562 genome-wide Perturb-seq bulk .h5ad."""
+    exp_cfg = load_experiment_config(experiment)
+    receipt = fetch_replogle_bulk(exp_cfg.paths.raw_dir)
+    for fname, info in receipt["files"].items():
+        mb = info["bytes"] / (1024**2)
+        console.print(
+            f"[green]Verified[/green] {fname} ({mb:.1f} MB, sha256={info['sha256'][:12]}...)"
+        )
+
+
+@app.command("phase0-gate3")
+def phase0_gate3(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to evaluate.")] = 5.0,
+) -> None:
+    """Run Phase 0C Gate 3: Replogle K562 cross-modality target retrieval ablation."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_gate3_replogle_ablation(exp_cfg, dose_uM=dose_um)
+
+    console.print(
+        f"[bold cyan]Gate 3 Replogle K562 Retrieval[/bold cyan] "
+        f"(dose={summary['dose_uM']} uM, targets={summary['n_replogle_targets_valid']}, "
+        f"shared_expr_genes={summary['n_shared_genes_expressed']}, "
+        f"null_basis_drugs={summary['n_null_pool_drugs_for_basis']})"
+    )
+    for name, block in summary["ablation"].items():
+        console.print(f"\n[bold]{name}[/bold]")
+        for cname, metrics in block["conditions"].items():
+            console.print(f"  {cname}: {metrics}")
+        console.print(f"  Bootstrap CIs: {block['paired_bootstrap']}")
+
+
+if __name__ == "__main__":
+    app()

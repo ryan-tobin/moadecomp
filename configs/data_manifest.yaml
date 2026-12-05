@@ -1,0 +1,60 @@
+manifest_version: "0.1.0"
+project: "moadecomp"
+
+sources:
+  tahoe100m_metadata:
+    provider: "huggingface"
+    repo_id: "tahoebio/Tahoe-100M"
+    revision: "main"
+    files:
+      - "metadata/cell_line_metadata.parquet"
+      - "metadata/drug_metadata.parquet"
+      - "metadata/sample_metadata.parquet"
+      - "metadata/gene_metadata.parquet"
+    license: "CC-BY-4.0"
+    phase: 0
+    sha256: null
+
+  tahoe100m_pseudobulk:
+    provider: "huggingface"
+    repo_id: "tahoebio/Tahoe-100M"
+    revision: "main"
+    path_prefix: "metadata/pseudobulk_differential_expression/"
+    license: "CC-BY-4.0"
+    phase: 0
+    sha256: null
+
+  depmap_ccle_expression:
+    provider: "depmap"
+    release: "24Q4"
+    filename: "OmicsExpressionProteinCodingGenesTPMLogp1.csv"
+    url: "https://depmap.org/portal/data_page/?tab=allData"
+    license: "CC-BY-4.0"
+    phase: 0
+    sha256: null
+
+  depmap_model_metadata:
+    provider: "depmap"
+    release: "24Q4"
+    filename: "Model.csv"
+    url: "https://depmap.org/portal/data_page/?tab=allData"
+    license: "CC-BY-4.0"
+    phase: 0
+    sha256: null
+
+  depmap_prism_viability:
+    provider: "depmap_prism"
+    release: "PRISM_Repurposing_Public_24Q2"
+    filename: "Repurposing_Public_24Q2_Extended_Primary_Data_Matrix.csv"
+    url: "https://depmap.org/portal/data_page/?tab=allData"
+    license: "CC-BY-4.0"
+    phase: 0
+    sha256: null
+
+  replogle_perturbseq:
+    provider: "figshare"
+    study: "Replogle et al. 2022 (K562/RPE1 gwps pseudobulk)"
+    url: "https://plus.figshare.com/articles/dataset/_Mapping_information-rich_genotype-phenotype_landscapes_with_genome-scale_Perturb-seq_Replogle_et_al_2022_processed_Perturb-seq_datasets/20029387"
+    license: "CC-BY-4.0"
+    phase: 0
+    sha256: null
