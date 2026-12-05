@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from sklearn.linear_model import Ridge
+from sklearn.preprocessing import StandardScaler
 
 
 @dataclass(frozen=True)
@@ -146,34 +147,94 @@ class TargetNullSubspaceDecomposer:
 class PrismViabilityDecomposer:
     """Fit a cell-intrinsic cytotoxicity axis anchored to PRISM 24Q2 viability strictly on train."""
 
-    def __init__(self, ridge_alpha: float = 1000.0) -> None:
+    def __init__(
+        self,
+        ridge_alpha: float | None = None,
+        alphas: tuple[float, ...] = (1e4, 5e4, 1e5, 5e5, 1e6),
+        clip_lfc: float = 5.0,
+        seed: int = 42,
+    ) -> None:
         self.ridge_alpha = ridge_alpha
+        self.alphas = alphas
+        self.clip_lfc = clip_lfc
+        self.seed = seed
         self.unit_axis_: np.ndarray = np.empty((0,), dtype=np.float64)
+        self.scaler_: StandardScaler | None = None
         self.model_: Ridge | None = None
+        self.selected_alpha_: float = float("nan")
         self._is_fitted = False
 
+    def _prep(self, x: np.ndarray) -> np.ndarray:
+        arr = _clean_2d(x)
+        if self.clip_lfc > 0.0:
+            arr = np.clip(arr, -self.clip_lfc, self.clip_lfc)
+        return arr
+
     def fit(self, x_train: np.ndarray, y_prism_lfc_train: np.ndarray) -> PrismViabilityDecomposer:
-        """Fit Ridge predictor of PRISM viability LFC and extract unit cytotoxicity direction."""
-        x = _clean_2d(x_train)
+        """Fit scaled fast-lsqr Ridge (with inner 80/20 alpha selection) strictly inside train."""
+        x = self._prep(x_train)
         y = np.asarray(y_prism_lfc_train, dtype=np.float64).ravel()
         valid = np.isfinite(y)
-        if int(valid.sum()) < 10:
-            raise ValueError(f"Need at least 10 finite PRISM labels to fit, got {int(valid.sum())}")
+        n_valid = int(valid.sum())
+        if n_valid < 10:
+            raise ValueError(f"Need at least 10 finite PRISM labels to fit, got {n_valid}")
 
-        model = Ridge(alpha=self.ridge_alpha, fit_intercept=True)
-        model.fit(x[valid], y[valid])
-        coef = np.asarray(model.coef_, dtype=np.float64).ravel()
-        norm = float(np.linalg.norm(coef))
-        self.unit_axis_ = coef / norm if norm > 1e-12 else np.zeros_like(coef)
+        x_v = x[valid]
+        y_v = y[valid]
+
+        if self.ridge_alpha is not None:
+            best_alpha = float(self.ridge_alpha)
+        else:
+            # Fast deterministic 80/20 inner split strictly inside training fold
+            rng = np.random.default_rng(self.seed)
+            perm = rng.permutation(n_valid)
+            n_val = max(int(0.2 * n_valid), 2)
+            val_idx = perm[:n_val]
+            tr_idx = perm[n_val:]
+
+            inner_scaler = StandardScaler(with_mean=True, with_std=True)
+            x_in_tr = np.asarray(inner_scaler.fit_transform(x_v[tr_idx]), dtype=np.float32)
+            x_in_val = np.asarray(inner_scaler.transform(x_v[val_idx]), dtype=np.float32)
+            y_in_tr = y_v[tr_idx]
+            y_in_val = y_v[val_idx]
+
+            best_alpha = float(self.alphas[0])
+            best_mse = float("inf")
+            for alpha in self.alphas:
+                cand = Ridge(alpha=float(alpha), solver="lsqr", tol=1e-3, fit_intercept=True)
+                cand.fit(x_in_tr, y_in_tr)
+                pred_val = np.asarray(cand.predict(x_in_val), dtype=np.float64)
+                mse = float(np.mean((y_in_val - pred_val) ** 2))
+                if mse < best_mse:
+                    best_mse = mse
+                    best_alpha = float(alpha)
+
+        scaler = StandardScaler(with_mean=True, with_std=True)
+        x_s = np.asarray(scaler.fit_transform(x_v), dtype=np.float32)
+        model = Ridge(alpha=best_alpha, solver="lsqr", tol=1e-3, fit_intercept=True)
+        model.fit(x_s, y_v)
+        self.selected_alpha_ = best_alpha
+
+        raw_scale = (
+            np.asarray(scaler.scale_, dtype=np.float64)
+            if scaler.scale_ is not None
+            else np.ones(x_v.shape[1], dtype=np.float64)
+        )
+        scale = np.where(raw_scale > 1e-12, raw_scale, 1.0)
+        coef_raw = np.asarray(model.coef_, dtype=np.float64).ravel() / scale
+        norm = float(np.linalg.norm(coef_raw))
+        self.unit_axis_ = coef_raw / norm if norm > 1e-12 else np.zeros_like(coef_raw)
+        self.scaler_ = scaler
         self.model_ = model
         self._is_fitted = True
         return self
 
     def predict_viability(self, x: np.ndarray) -> np.ndarray:
         """Predict cell-intrinsic PRISM viability LFC from transcriptional delta."""
-        if not self._is_fitted or self.model_ is None:
+        if not self._is_fitted or self.model_ is None or self.scaler_ is None:
             raise RuntimeError("PrismViabilityDecomposer must be fit before predict_viability()")
-        return np.asarray(self.model_.predict(_clean_2d(x)), dtype=np.float64)
+        x_s = np.asarray(self.scaler_.transform(self._prep(x)), dtype=np.float32)
+        return np.asarray(self.model_.predict(x_s), dtype=np.float64)
 
     def decompose(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Return (x_viab_component, x_viab_orthogonal, viab_energy_frac, pred_prism_lfc)."""
@@ -197,7 +258,7 @@ class JointMoADecomposer:
     def __init__(
         self,
         null_k: int = 5,
-        ridge_alpha: float = 1000.0,
+        ridge_alpha: float | None = None,
         center_svd: bool = False,
         use_null_plate_offsets: bool = False,
     ) -> None:

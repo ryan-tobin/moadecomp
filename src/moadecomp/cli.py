@@ -21,6 +21,9 @@ from moadecomp.eval.phase0_gate2 import fetch_pie_matrices, run_gate2_kill_test
 from moadecomp.eval.phase0_gate3 import run_gate3_replogle_ablation
 from moadecomp.eval.phase0_plate_check import run_plate_centered_check
 from moadecomp.eval.phase0_sanity import run_phase0_sanity_audit
+from moadecomp.eval.phase3_prism_decomp import run_phase3a_prism_decomp
+from moadecomp.eval.phase3_replogle_ablation import run_phase3b_replogle_ablation
+from moadecomp.eval.phase3_shortcut_audit import run_phase3c_shortcut_audit
 from moadecomp.features.splits import build_phase2_splits
 
 app = typer.Typer(
@@ -367,6 +370,88 @@ def phase2_splits(
         f"[yellow]Naive random split leakage preview (for Phase 4):[/yellow] "
         f"{audit['naive_random_leakage_preview']}"
     )
+
+
+@app.command("phase3-prism")
+def phase3_prism(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to analyze.")] = 5.0,
+    null_k: Annotated[int, typer.Option(help="Number of target-null basis components.")] = 5,
+) -> None:
+    """Run Phase 3A: OOF PRISM viability validation and pan-atlas MoA decomposition."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_phase3a_prism_decomp(exp_cfg, dose_uM=dose_um, null_k=null_k)
+
+    console.print(
+        f"[bold cyan]Phase 3A Complete[/bold cyan] "
+        f"(dose={summary['dose_uM']} uM, drugs={summary['n_drugs_decomposed']})"
+    )
+    console.print(f"Pan-atlas median energy split: {summary['pan_atlas_median_energy_fractions']}")
+    console.print("\n[bold]OOF PRISM Viability Prediction by Split:[/bold]")
+    for axis, m in summary["oof_prism_viability_by_split"].items():
+        console.print(
+            f"  {axis:24s} r={m['pearson_r']:.4f} {m['pearson_r_ci95']} | "
+            f"rho={m['spearman_rho']:.4f} | AUROC={m['cytotoxic_auroc']} | "
+            f"within-drug rho={m['within_cytotoxic_drug_median_rho']}"
+        )
+    console.print(
+        f"\nDrugs killing >=3 target-null lines in single-line PRISM: "
+        f"[bold]{summary['n_drugs_killing_ge3_target_null_lines_in_prism']}[/bold]"
+    )
+
+
+@app.command("phase3-replogle")
+def phase3_replogle(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to evaluate.")] = 5.0,
+) -> None:
+    """Run Phase 3B: 5-fold target_family 7-condition component ablation on Replogle K562."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_phase3b_replogle_ablation(exp_cfg, dose_uM=dose_um)
+    console.print(
+        f"[bold cyan]Phase 3B Replogle K562 Ablation[/bold cyan] "
+        f"(dose={summary['dose_uM']} uM, split={summary['split_axis']})"
+    )
+    for sname, block in summary["strata"].items():
+        console.print(f"\n[bold]{sname}[/bold]")
+        for cname, m in block["conditions"].items():
+            console.print(
+                f"  {cname:24s} n={m['n_drugs']} | mean={m['mean_pct_rank']:.4f} "
+                f"{m['mean_pct_ci95']} | top1%={m['top1pct_recall']:.4f} | "
+                f"top5%={m['top5pct_recall']:.4f} | MRR={m['mrr']:.5f}"
+            )
+
+
+@app.command("phase3-shortcut")
+def phase3_shortcut(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to audit.")] = 5.0,
+    null_k: Annotated[int, typer.Option(help="Number of target-null basis components.")] = 5,
+) -> None:
+    """Run Phase 3C: Perturbation-prediction shortcut and leakage-inflation audit."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_phase3c_shortcut_audit(exp_cfg, dose_uM=dose_um, null_k=null_k)
+    console.print(
+        f"[bold cyan]Phase 3C Shortcut & Leakage Audit[/bold cyan] "
+        f"(dose={summary['dose_uM']} uM, drugs={summary['n_rdkit_valid_drugs_evaluated']}, "
+        f"null_k={summary['null_k']})"
+    )
+    for axis, m in summary["drug_shortcut_audit_by_split"].items():
+        console.print(
+            f"  {axis:24s} r_full={m['pearson_r_Y_full']:.4f} -> "
+            f"r_res={m['pearson_r_Y_residual_from_full']:.4f} "
+            f"(p={m['pearson_r_drop_full_to_residual']['p_two_sided']}) | "
+            f"PDS_full={m['pds_Y_full']:.4f} -> PDS_res={m['pds_Y_residual_from_full']:.4f} | "
+            f"pred_nuis_E={m['median_pred_nuisance_energy_frac']:.3f} vs "
+            f"true_nuis_E={m['median_true_nuisance_energy_frac']:.3f} "
+            f"({m['shortcut_overconcentration_ratio']}x)"
+        )
 
 
 if __name__ == "__main__":
