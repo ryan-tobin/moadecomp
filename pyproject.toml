@@ -30,7 +30,7 @@ dependencies = [
 [project.optional-dependencies]
 bio = ["anndata>=0.10", "scanpy>=1.10", "rdkit>=2024.3"]
 ml = ["lightgbm>=4.4", "xgboost>=2.1", "optuna>=3.6"]
-gpu = ["torch>=2.3", "transformers>=4.42", "safetensors>=0.4"]
+gpu = ["torch>=2.3", "transformers>=4.42", "safetensors>=0.4", "modal>=1.0"]
 dev = [
     "pytest>=8.2",
     "pytest-cov>=5.0",

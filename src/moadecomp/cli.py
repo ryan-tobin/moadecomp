@@ -24,6 +24,8 @@ from moadecomp.eval.phase0_sanity import run_phase0_sanity_audit
 from moadecomp.eval.phase3_prism_decomp import run_phase3a_prism_decomp
 from moadecomp.eval.phase3_replogle_ablation import run_phase3b_replogle_ablation
 from moadecomp.eval.phase3_shortcut_audit import run_phase3c_shortcut_audit
+from moadecomp.eval.phase4_gpu_prep import build_phase4_gpu_bundle
+from moadecomp.eval.phase4_rigor_audit import run_phase4a_rigor_audit
 from moadecomp.features.splits import build_phase2_splits
 
 app = typer.Typer(
@@ -452,6 +454,48 @@ def phase3_shortcut(
             f"true_nuis_E={m['median_true_nuisance_energy_frac']:.3f} "
             f"({m['shortcut_overconcentration_ratio']}x)"
         )
+
+
+@app.command("phase4-rigor")
+def phase4_rigor(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Run Phase 4A: Mean vs target-null disentanglement, dose scaling, shuffles, and QC audit."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_phase4a_rigor_audit(exp_cfg)
+
+    mvn = summary["mean_vs_target_null_disentanglement"]
+    console.print(
+        f"[bold cyan]Phase 4A Rigor Audit Complete[/bold cyan]\n"
+        f"Cosine(global_mean, target_null u1): {mvn['mean_cosine_global_mean_vs_u1']}\n"
+        f"Centered non-mean null (k=4) over-concentration: "
+        f"{mvn['centered_non_mean_null_c4_energy']}\n"
+        f"Murcko shortcut disentanglement: "
+        f"{mvn['murcko_scaffold_shortcut_disentanglement']['metrics']}\n"
+        f"Shuffle negative controls (5 seeds): "
+        f"{summary['negative_control_label_shuffles']['mean_r_residual_shuffled']} r_res, "
+        f"{summary['negative_control_label_shuffles']['mean_pds_residual_shuffled']} pds_res\n"
+        f"Well/QC confounders: {summary['qc_and_well_layout_confounders']['correlations']}"
+    )
+
+
+@app.command("phase4-prep-gpu")
+def phase4_prep_gpu(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Package compact float32/float16 bundle for the 6-H100 Modal GPU sweep."""
+    exp_cfg = load_experiment_config(experiment)
+    meta = build_phase4_gpu_bundle(exp_cfg)
+    mb = meta["bundle_bytes"] / (1024**2)
+    console.print(
+        f"[green]Built Modal GPU bundle:[/green] data/interim/phase4b_gpu_bundle.npz \
+        ({mb:.1f} MB) | "
+        f"drugs={meta['n_drugs']}, cells={meta['n_cells']}, pairs={meta['n_cell_drug_pairs_5uM']}"
+    )
 
 
 if __name__ == "__main__":
