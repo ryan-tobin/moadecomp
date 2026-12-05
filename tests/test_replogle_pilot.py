@@ -1,10 +1,10 @@
-"""Unit tests for Phase 0C leave-target-out subspace projection and paired bootstrap."""
+"""Unit tests for leave-target-out subspace projection and paired bootstrap."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from moadecomp.eval.phase0_gate3 import (
+from moadecomp.eval.replogle_pilot import (
     fit_subspace_basis,
     orthogonal_project_out,
     paired_bootstrap_diff,

@@ -1,10 +1,10 @@
-"""Unit tests for Phase 3C Morgan fingerprints, profile Pearson r, and PDS."""
+"""Unit tests for Morgan fingerprints, profile Pearson r, and PDS."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from moadecomp.eval.phase3_shortcut_audit import (
+from moadecomp.eval.shortcut_audit import (
     perturbation_discrimination_scores,
     profile_pearson_rows,
     smiles_to_morgan_fp,

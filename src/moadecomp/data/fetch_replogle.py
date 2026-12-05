@@ -1,4 +1,4 @@
-"""Phase 0C: Download Replogle et al. (2022) pseudobulk Perturb-seq .h5ad via Figshare+ API."""
+"""Download Replogle et al. (2022) pseudobulk Perturb-seq .h5ad via Figshare+ API."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 
 import requests
 
-from moadecomp.data.phase0_fetch import sha256_file
+from moadecomp.data.fetch_tahoe import sha256_file
 
 REPLOGLE_FIGSHARE_API = "https://api.figshare.com/v2/articles/20029387"
 DEFAULT_REPLOGLE_FILES = [
@@ -61,6 +61,6 @@ def fetch_replogle_bulk(
             "download_url": str(meta["download_url"]),
         }
 
-    receipt_path = raw_dir / "phase0_replogle_receipt.json"
+    receipt_path = raw_dir / "replogle_receipt.json"
     receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     return receipt

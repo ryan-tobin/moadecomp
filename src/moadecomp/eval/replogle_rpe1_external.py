@@ -1,4 +1,4 @@
-"""Phase 5A: Frozen external cross-lineage validation on Replogle RPE1 Perturb-seq."""
+"""Frozen external cross-lineage validation on Replogle RPE1 Perturb-seq."""
 
 from __future__ import annotations
 
@@ -9,16 +9,16 @@ import numpy as np
 import pandas as pd
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_gate2 import parse_pert_key
-from moadecomp.eval.phase0_gate3 import paired_bootstrap_diff
-from moadecomp.eval.phase3_replogle_ablation import (
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.replogle_k562_ablation import (
     _load_replogle_collapsed,
     _rank_single_target,
     _row_l2_normalize,
     _summarize_condition,
 )
+from moadecomp.eval.replogle_pilot import paired_bootstrap_diff
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
+from moadecomp.eval.target_null_audit import parse_pert_key
 from moadecomp.features.subspaces import (
     JointMoADecomposer,
     PrismViabilityDecomposer,
@@ -113,7 +113,7 @@ def _summarize_strata(
     return strata_results
 
 
-def run_phase5a_rpe1_external(
+def run_replogle_rpe1_external(
     cfg: ExperimentConfig,
     dose_uM: float = 5.0,
     expr_min_ctrl_mean: float = 0.1,
@@ -123,7 +123,7 @@ def run_phase5a_rpe1_external(
     raw_dir = cfg.paths.raw_dir
     proc_dir = cfg.paths.processed_dir
     pie_dir = raw_dir / "pie_tahoe100m/preprocessed"
-    out_dir = cfg.paths.results_dir / "phase5"
+    out_dir = cfg.paths.results_dir / "validation"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Load untouched Replogle RPE1 pseudobulk + canonical CRISPRi activity metadata
@@ -231,7 +231,7 @@ def run_phase5a_rpe1_external(
         )
     }
 
-    null_max = cfg.phase0_kill_test.target_null_max_log2_tpm1
+    null_max = cfg.target_null_audit.target_null_max_log2_tpm1
     is_null_row: list[bool] = []
     for d, mid in zip(
         _as_series(row_df, "drug").astype(str).tolist(),
@@ -382,7 +382,7 @@ def run_phase5a_rpe1_external(
     frozen_rows = _evaluate_drugs(row_df, frozen_bundle, fold_id=-1)
     frozen_df = pd.DataFrame(frozen_rows).sort_values(by=["drug"]).reset_index(drop=True)
 
-    n_boot = cfg.phase0_kill_test.bootstrap_resamples
+    n_boot = cfg.target_null_audit.bootstrap_resamples
     summary: dict[str, Any] = {
         "dose_uM": dose_uM,
         "external_cohort": "Replogle et al. 2022 RPE1 (non-malignant diploid epithelial, \
@@ -400,8 +400,8 @@ def run_phase5a_rpe1_external(
         ),
     }
 
-    oof_df.to_csv(out_dir / "phase5a_rpe1_per_drug.csv", index=False)
-    (out_dir / "phase5a_rpe1_external_summary.json").write_text(
+    oof_df.to_csv(out_dir / "replogle_rpe1_per_drug.csv", index=False)
+    (out_dir / "replogle_rpe1_external_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

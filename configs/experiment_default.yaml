@@ -7,13 +7,13 @@ paths:
   processed_dir: "data/processed"
   results_dir: "results"
 
-phase0_kill_test:
+target_null_audit:
   # Expression thresholds on DepMap log2(TPM + 1)
   target_null_max_log2_tpm1: 1.0
   target_high_min_log2_tpm1: 4.0
   min_null_lines_per_drug: 5
   min_high_lines_per_drug: 5
-  # Go / pivot gates
+  # Coverage and target-null audit thresholds
   min_qualifying_single_target_drugs: 40
   min_target_null_persistent_fraction: 0.25
   min_cross_well_replicate_cosine: 0.25

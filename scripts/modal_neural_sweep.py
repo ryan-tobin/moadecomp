@@ -1,7 +1,7 @@
-"""Phase 4B: 6-H100 parallel Modal cloud GPU neural & foundation-model shortcut sweep.
+"""6-H100 parallel Modal cloud GPU neural & foundation-model shortcut sweep.
 
-Run locally after `moadecomp phase4-prep-gpu`:
-    modal run scripts/modal_phase4_sweep.py
+Run locally after `moadecomp prep-gpu-bundle`:
+    modal run scripts/modal_neural_sweep.py
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from typing import Any
 
 import modal
 
-app = modal.App("moadecomp-phase4b-h100")
+app = modal.App("moadecomp-neural-sweep-h100")
 
 gpu_image = modal.Image.debian_slim(python_version="3.11").pip_install(
     "torch>=2.4",
@@ -25,7 +25,7 @@ gpu_image = modal.Image.debian_slim(python_version="3.11").pip_install(
     "huggingface-hub>=0.25",
 )
 
-vol = modal.Volume.from_name("moadecomp-phase4b-vol", create_if_missing=True)
+vol = modal.Volume.from_name("moadecomp-neural-sweep-vol", create_if_missing=True)
 VOL_PATH = "/vol"
 CHEMBERTA_ID = "DeepChem/ChemBERTa-77M-MTR"
 
@@ -573,7 +573,7 @@ def _eval_dual_encoder_pairs(
     timeout=1800,
 )
 def run_h100_task(task_name: str) -> dict[str, Any]:
-    """Execute one of the 6 parallel Phase 4B H100 GPU sweep tasks."""
+    """Execute one of the 6 parallel H100 GPU sweep tasks."""
     import numpy as np
     import torch
 
@@ -586,8 +586,8 @@ def run_h100_task(task_name: str) -> dict[str, Any]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
 
-    data = np.load(f"{VOL_PATH}/phase4b_gpu_bundle.npz")
-    meta = json.loads(Path(f"{VOL_PATH}/phase4b_meta.json").read_text(encoding="utf-8"))
+    data = np.load(f"{VOL_PATH}/gpu_sweep_bundle.npz")
+    meta = json.loads(Path(f"{VOL_PATH}/gpu_sweep_meta.json").read_text(encoding="utf-8"))
     seeds: list[int] = [int(s) for s in meta["multi_seeds"]]
     smiles: list[str] = [str(s) for s in meta["smiles"]]
 
@@ -824,15 +824,15 @@ def run_h100_task(task_name: str) -> dict[str, Any]:
 def main() -> None:
     import pandas as pd
 
-    bundle_local = Path("data/interim/phase4b_gpu_bundle.npz")
-    meta_local = Path("data/interim/phase4b_meta.json")
+    bundle_local = Path("data/interim/gpu_sweep_bundle.npz")
+    meta_local = Path("data/interim/gpu_sweep_meta.json")
     if not bundle_local.exists() or not meta_local.exists():
-        raise FileNotFoundError("Run `moadecomp phase4-prep-gpu` first.")
+        raise FileNotFoundError("Run `moadecomp prep-gpu-bundle` first.")
 
-    print("Uploading compact Phase 4B bundle to Modal Volume...")
+    print("Uploading compact GPU sweep bundle to Modal Volume...")
     with vol.batch_upload(force=True) as batch:
-        batch.put_file(str(bundle_local), "phase4b_gpu_bundle.npz")
-        batch.put_file(str(meta_local), "phase4b_meta.json")
+        batch.put_file(str(bundle_local), "gpu_sweep_bundle.npz")
+        batch.put_file(str(meta_local), "gpu_sweep_meta.json")
 
     tasks = [
         "morgan_mlp_strict",
@@ -859,10 +859,10 @@ def main() -> None:
             f"  [DONE] {tname}: {res['elapsed_sec']}s on {res['gpu']} ({len(res['records'])} runs)"
         )
 
-    out_dir = Path("results/phase4")
+    out_dir = Path("results/rigor")
     out_dir.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(all_records)
-    df.to_csv(out_dir / "phase4b_modal_per_seed.csv", index=False)
+    df.to_csv(out_dir / "modal_gpu_per_seed.csv", index=False)
 
     # Aggregate mean +/- std across seeds per (task, split, loss)
     num_cols = [c for c in df.columns if c not in {"task", "split", "loss", "seed"}]
@@ -890,10 +890,10 @@ def main() -> None:
         "timings_by_task": timings,
         "aggregated_results": agg_summary,
     }
-    (out_dir / "phase4b_modal_gpu_summary.json").write_text(
+    (out_dir / "modal_gpu_sweep_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     print(
-        f"Saved results/phase4/phase4b_modal_gpu_summary.json \
-        (wall={summary['total_wall_clock_sec']}s)"
+        f"Saved results/rigor/modal_gpu_sweep_summary.json "
+        f"(wall={summary['total_wall_clock_sec']}s)"
     )

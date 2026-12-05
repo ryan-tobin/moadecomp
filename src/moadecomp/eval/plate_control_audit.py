@@ -1,4 +1,4 @@
-"""Phase 0B-PlateCheck: Within-plate centering and strict cross-plate verification."""
+"""Within-plate centering and strict cross-plate verification audit."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ import numpy as np
 import pandas as pd
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_gate2 import (
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
+from moadecomp.eval.target_null_audit import (
     _build_well_plate_map,
     cosine_similarity_vec,
     parse_pert_key,
@@ -33,7 +33,7 @@ def canonical_base_drug(name: str) -> str:
     return base if base else name.strip().lower()
 
 
-def run_plate_centered_check(
+def run_plate_control_audit(
     cfg: ExperimentConfig,
     expr_min_ctrl_mean: float = 0.1,
     active_deg_thresh: int = 25,
@@ -41,7 +41,7 @@ def run_plate_centered_check(
     """Center expressed-gene LFCs per (context, plate) and test strict cross-plate replication."""
     raw_dir = cfg.paths.raw_dir
     pie_dir = raw_dir / "pie_tahoe100m/preprocessed"
-    out_dir = cfg.paths.results_dir / "phase0"
+    out_dir = cfg.paths.results_dir / "discovery"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     meta = json.loads((pie_dir / "meta.json").read_text(encoding="utf-8"))
@@ -146,7 +146,7 @@ def run_plate_centered_check(
     drug_to_targets = {
         str(row["drug"]): parse_targets(row["targets"]) for _, row in drug_dedup.iterrows()
     }
-    strata_df = pd.read_csv(out_dir / "phase0_sequenced_drug_strata.csv")
+    strata_df = pd.read_csv(out_dir / "sequenced_drug_strata.csv")
     drug_to_stratum = dict(
         zip(
             _as_series(strata_df, "drug").astype(str).tolist(),
@@ -171,7 +171,7 @@ def run_plate_centered_check(
         cvcl_to_depmap.get(c, "") for c in _as_series(row_df, "ctx_cvcl").tolist()
     ]
 
-    kcfg = cfg.phase0_kill_test
+    kcfg = cfg.target_null_audit
     statuses: list[str] = []
     for d, mid in zip(drugs, _as_series(row_df, "depmap_id").tolist(), strict=True):
         if mid not in valid_models:
@@ -375,8 +375,8 @@ def run_plate_centered_check(
         "top_15_strict_cross_plate_drugs": cross_p.head(15).to_dict(orient="records"),
     }
 
-    rec_df.to_csv(out_dir / "phase0_plate_centered_audit.csv", index=False)
-    (out_dir / "phase0_plate_check_summary.json").write_text(
+    rec_df.to_csv(out_dir / "plate_control_audit.csv", index=False)
+    (out_dir / "plate_control_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

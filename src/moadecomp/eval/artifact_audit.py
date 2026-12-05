@@ -1,4 +1,4 @@
-"""Phase 0B-Sanity: Expressed-gene filtering, drug-centering, and NR3C1 positive control."""
+"""Expressed-gene filtering, drug-centering, and NR3C1 positive control audit."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import pandas as pd
 from huggingface_hub import hf_hub_download
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_fetch import PIE_REPO_ID, sha256_file
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_gate2 import (
+from moadecomp.data.fetch_tahoe import PIE_REPO_ID, sha256_file
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
+from moadecomp.eval.target_null_audit import (
     cosine_similarity_vec,
     parse_pert_key,
     summarize_subspace_svd,
@@ -36,7 +36,7 @@ def fetch_ctrl_means(raw_dir: Path) -> Path:
             local_dir=str(pie_dir),
         )
     )
-    receipt_path = raw_dir / "phase0_ctrl_means_receipt.json"
+    receipt_path = raw_dir / "ctrl_means_receipt.json"
     receipt = {
         "file": "preprocessed/ctrl_means.npy",
         "path": str(local_path),
@@ -47,7 +47,7 @@ def fetch_ctrl_means(raw_dir: Path) -> Path:
     return local_path
 
 
-def run_phase0_sanity_audit(
+def run_artifact_audit(
     cfg: ExperimentConfig,
     expr_min_ctrl_mean: float = 0.1,
     fdr_thresh: float = 0.05,
@@ -57,7 +57,7 @@ def run_phase0_sanity_audit(
     """Audit ctrl_means artifact, expressed-gene DEGs, drug-centered cosines, and NR3C1 control."""
     raw_dir = cfg.paths.raw_dir
     pie_dir = raw_dir / "pie_tahoe100m/preprocessed"
-    out_dir = cfg.paths.results_dir / "phase0"
+    out_dir = cfg.paths.results_dir / "discovery"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     ctrl_path = pie_dir / "ctrl_means.npy"
@@ -116,7 +116,7 @@ def run_phase0_sanity_audit(
     drug_to_targets = {
         str(row["drug"]): parse_targets(row["targets"]) for _, row in drug_dedup.iterrows()
     }
-    strata_df = pd.read_csv(out_dir / "phase0_sequenced_drug_strata.csv")
+    strata_df = pd.read_csv(out_dir / "sequenced_drug_strata.csv")
     drug_to_stratum = dict(
         zip(
             _as_series(strata_df, "drug").astype(str).tolist(),
@@ -196,7 +196,7 @@ def run_phase0_sanity_audit(
         drug_to_stratum.get(d, "unannotated") for d in _as_series(meta_rows, "drug").tolist()
     ]
 
-    kcfg = cfg.phase0_kill_test
+    kcfg = cfg.target_null_audit
     statuses: list[str] = []
     for d, mid in zip(
         _as_series(meta_rows, "drug").tolist(),
@@ -417,7 +417,7 @@ def run_phase0_sanity_audit(
             "expressed_ge_05": round(float(_as_series(res_df, "median_degs_expr05").median()), 1),
         },
         "dexamethasone_nr3c1_positive_control": dex_control,
-        "expressed_centered_gate2": {
+        "expressed_centered_audit": {
             "n_auditable_drugs": n_tot,
             "n_true_persistent": n_true,
             "true_persistent_fraction": round(n_true / n_tot, 4) if n_tot > 0 else 0.0,
@@ -436,8 +436,8 @@ def run_phase0_sanity_audit(
         "bottom_10_drugs": res_df.tail(10).to_dict(orient="records"),
     }
 
-    res_df.to_csv(out_dir / "phase0_sanity_expressed_centered.csv", index=False)
-    (out_dir / "phase0_sanity_summary.json").write_text(
+    res_df.to_csv(out_dir / "artifact_audit_expressed_centered.csv", index=False)
+    (out_dir / "artifact_audit_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

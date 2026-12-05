@@ -1,4 +1,4 @@
-"""Phase 2: Strict anti-leakage split generators and cross-fold integrity audits."""
+"""Strict anti-leakage split generators and cross-fold integrity audits."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import pandas as pd
 from sklearn.model_selection import GroupKFold
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import parse_targets
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.target_coverage import parse_targets
 
 
 def _is_present(val: object) -> bool:
@@ -180,10 +180,10 @@ def verify_zero_target_overlap(folds: np.ndarray, target_strings: list[str]) -> 
     }
 
 
-def build_phase2_splits(cfg: ExperimentConfig) -> dict[str, Any]:
+def build_strict_splits(cfg: ExperimentConfig) -> dict[str, Any]:
     """Generate and audit all strict anti-leakage splits for drugs and cell lines."""
     proc_dir = cfg.paths.processed_dir
-    out_dir = cfg.paths.results_dir / "phase2"
+    out_dir = cfg.paths.results_dir / "splits"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     drugs_df = pd.read_parquet(proc_dir / "drugs_canonical.parquet")
@@ -213,7 +213,7 @@ def build_phase2_splits(cfg: ExperimentConfig) -> dict[str, Any]:
     fold_tfam = assign_group_kfold(tfam_groups, n_splits=n_folds)
     fold_plate_batch = assign_group_kfold(plate_batches_safe, n_splits=n_folds)
 
-    # Naive random split stored ONLY for Phase 4 leakage-inflation audit
+    # Naive random split stored ONLY for leakage-inflation audit
     rng = np.random.default_rng(cfg.seed)
     fold_naive_random = (rng.permutation(len(drugs_df)) % n_folds).astype(np.int32)
 

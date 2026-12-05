@@ -1,10 +1,10 @@
-"""Unit tests for Phase 3A out-of-fold PRISM viability evaluator and cluster bootstrap."""
+"""Unit tests for out-of-fold PRISM viability evaluator and cluster bootstrap."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from moadecomp.eval.phase3_prism_decomp import (
+from moadecomp.eval.prism_deconv import (
     _oof_prism_viability_by_fold,
     evaluate_viability_predictions,
 )

@@ -1,4 +1,4 @@
-"""Phase 0C Gate 3: Cross-modality Replogle Perturb-seq target retrieval ablation."""
+"""Cross-modality Replogle K562 Perturb-seq target retrieval pilot ablation."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ import numpy as np
 import pandas as pd
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_gate2 import _build_well_plate_map, parse_pert_key
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
+from moadecomp.eval.target_null_audit import _build_well_plate_map, parse_pert_key
 
 
 def orthogonal_project_out(vec: np.ndarray, basis: np.ndarray) -> np.ndarray:
@@ -139,7 +139,7 @@ def _rank_target_cosine(
     return pct_rank, target_sim, rank_1based
 
 
-def run_gate3_replogle_ablation(
+def run_replogle_pilot(
     cfg: ExperimentConfig,
     dose_uM: float = 5.0,
     expr_min_ctrl_mean: float = 0.1,
@@ -149,7 +149,7 @@ def run_gate3_replogle_ablation(
     ks = subspace_ks or [1, 3, 5, 10]
     raw_dir = cfg.paths.raw_dir
     pie_dir = raw_dir / "pie_tahoe100m/preprocessed"
-    out_dir = cfg.paths.results_dir / "phase0"
+    out_dir = cfg.paths.results_dir / "discovery"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     rep_path = raw_dir / "replogle2022/K562_gwps_normalized_bulk_01.h5ad"
@@ -273,7 +273,7 @@ def run_gate3_replogle_ablation(
     ]
 
     # Build BOTH target-null pools: uncentered C1 (captures shared DMSO + stress!) and C2 (stress)
-    kcfg = cfg.phase0_kill_test
+    kcfg = cfg.target_null_audit
     null_c1_vecs: list[np.ndarray] = []
     null_c2_vecs: list[np.ndarray] = []
     null_pool_targets: list[set[str]] = []
@@ -415,7 +415,7 @@ def run_gate3_replogle_ablation(
         c0_v = _as_series(df_sub, "c0_raw_pct").to_numpy(dtype=np.float64)
         c1_v = _as_series(df_sub, "c1_expr_pct").to_numpy(dtype=np.float64)
         c0_top5 = (c0_v >= 0.95).astype(np.float64)
-        n_boot = cfg.phase0_kill_test.bootstrap_resamples
+        n_boot = cfg.target_null_audit.bootstrap_resamples
         boots: dict[str, Any] = {
             "C1_minus_C0_pct": paired_bootstrap_diff(c1_v, c0_v, n_resamples=n_boot, seed=cfg.seed),
         }
@@ -444,8 +444,8 @@ def run_gate3_replogle_ablation(
         "ablation": ablation_summary,
     }
 
-    eval_df.to_csv(out_dir / "phase0_gate3_replogle_per_drug.csv", index=False)
-    (out_dir / "phase0_gate3_summary.json").write_text(
+    eval_df.to_csv(out_dir / "replogle_pilot_per_drug.csv", index=False)
+    (out_dir / "replogle_pilot_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

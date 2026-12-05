@@ -1,4 +1,4 @@
-"""Phase 1A: Fetch PRISM 24Q2, Replogle RPE1, copy Chronos, and log unified SHA-256 receipt."""
+"""Fetch PRISM 24Q2, Replogle RPE1, copy Chronos, and log unified SHA-256 receipt."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ import anndata as ad
 import pandas as pd
 import requests
 
-from moadecomp.data.phase0_fetch import sha256_file
-from moadecomp.data.phase0_replogle import fetch_replogle_bulk
+from moadecomp.data.fetch_replogle import fetch_replogle_bulk
+from moadecomp.data.fetch_tahoe import sha256_file
 
 PRISM_FIGSHARE_API = "https://api.figshare.com/v2/articles/25917643"
 PRISM_WANTED_PATTERNS = (
@@ -75,11 +75,11 @@ def _inspect_csv_header(path: Path, max_cols: int = 15) -> dict[str, Any]:
     }
 
 
-def fetch_phase1_assets(
+def fetch_external_assets(
     raw_dir: Path,
     depmap_source_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """Fetch Phase 1 datasets, inspect schemas, and emit consolidated download_receipt.json."""
+    """Fetch external datasets, inspect schemas, and emit consolidated download_receipt.json."""
     depmap_dir = raw_dir / "depmap"
     prism_dir = raw_dir / "prism_24q2"
     depmap_dir.mkdir(parents=True, exist_ok=True)
@@ -113,7 +113,7 @@ def fetch_phase1_assets(
         wanted_suffixes=PRISM_WANTED_PATTERNS,
     )
 
-    # 4. Inspect schemas of new files for Phase 1B canonical mapping
+    # 4. Inspect schemas of new files for canonical ID curation
     schemas: dict[str, Any] = {
         "depmap/CRISPRGeneEffect.csv": _inspect_csv_header(chronos_dst),
     }
@@ -156,7 +156,7 @@ def fetch_phase1_assets(
 
     # Reuse prior SHA-256 for multi-GB .npy files if already recorded to avoid re-hashing 12 GB
     cached_hashes: dict[str, str] = {}
-    for prev_name in ("phase0_pie_matrices_receipt.json", "phase0_receipt.json"):
+    for prev_name in ("download_receipt.json", "pie_matrices_receipt.json", "tahoe_receipt.json"):
         prev_path = raw_dir / prev_name
         if prev_path.exists():
             prev = json.loads(prev_path.read_text(encoding="utf-8"))
@@ -186,7 +186,7 @@ def fetch_phase1_assets(
         "prism_available_figshare_files": prism_res["available_files"],
         "replogle_available_h5ad": replogle_res["available_h5ad"],
         "files": unified_files,
-        "phase1_new_schemas": schemas,
+        "external_schemas": schemas,
     }
     receipt_path = raw_dir / "download_receipt.json"
     receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")

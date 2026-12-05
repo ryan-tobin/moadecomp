@@ -12,7 +12,7 @@ sources:
       - "metadata/sample_metadata.parquet"
       - "metadata/gene_metadata.parquet"
     license: "CC-BY-4.0"
-    phase: 0
+    tier: "core"
     sha256: null
 
   pie_tahoe100m_preprocessed:
@@ -28,7 +28,7 @@ sources:
       - "preprocessed/lfc_true.npy"
       - "preprocessed/fdr.npy"
     license: "CC-BY-4.0"
-    phase: 0
+    tier: "core"
     sha256: null
 
   depmap_ccle_expression:
@@ -37,7 +37,7 @@ sources:
     filename: "OmicsExpressionProteinCodingGenesTPMLogp1.csv"
     url: "https://depmap.org/portal/data_page/?tab=allData"
     license: "CC-BY-4.0"
-    phase: 0
+    tier: "core"
     sha256: null
 
   depmap_model_metadata:
@@ -46,7 +46,7 @@ sources:
     filename: "Model.csv"
     url: "https://depmap.org/portal/data_page/?tab=allData"
     license: "CC-BY-4.0"
-    phase: 0
+    tier: "core"
     sha256: null
 
   depmap_chronos_essentiality:
@@ -55,7 +55,7 @@ sources:
     filename: "CRISPRGeneEffect.csv"
     url: "https://depmap.org/portal/data_page/?tab=allData"
     license: "CC-BY-4.0"
-    phase: 1
+    tier: "external"
     sha256: null
 
   depmap_prism_24q2:
@@ -63,7 +63,7 @@ sources:
     release: "Repurposing_Public_24Q2"
     url: "https://api.figshare.com/v2/articles/25917643"
     license: "CC-BY-4.0"
-    phase: 1
+    tier: "external"
     sha256: null
 
   replogle_perturbseq_2022:
@@ -74,5 +74,5 @@ sources:
       - "K562_gwps_normalized_bulk_01.h5ad"
       - "rpe1_normalized_bulk_01.h5ad"
     license: "CC-BY-4.0"
-    phase: 1
+    tier: "external"
     sha256: null

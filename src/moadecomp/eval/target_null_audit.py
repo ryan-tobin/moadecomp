@@ -1,4 +1,4 @@
-"""Phase 0B Gate 2: Target-null persistence, cross-well replication, and shared subspace audit."""
+"""Target-null persistence, cross-well replication, and shared subspace audit."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ import pandas as pd
 from huggingface_hub import hf_hub_download
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_fetch import PIE_REPO_ID, sha256_file
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
+from moadecomp.data.fetch_tahoe import PIE_REPO_ID, sha256_file
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
 
 PIE_MATRIX_FILES = [
     "preprocessed/lfc_true.npy",
@@ -42,7 +42,7 @@ def fetch_pie_matrices(raw_dir: Path) -> dict[str, Any]:
             "bytes": local_path.stat().st_size,
             "sha256": sha256_file(local_path),
         }
-    out_path = raw_dir / "phase0_pie_matrices_receipt.json"
+    out_path = raw_dir / "pie_matrices_receipt.json"
     out_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     return receipt
 
@@ -181,16 +181,16 @@ def _build_well_plate_map(sample_df: pd.DataFrame) -> dict[tuple[str, float], di
     }
 
 
-def run_gate2_kill_test(
+def run_target_null_audit(
     cfg: ExperimentConfig,
     fdr_thresh: float = 0.05,
     lfc_thresh: float = 0.5,
     active_deg_thresh: int = 25,
 ) -> dict[str, Any]:
-    """Execute Phase 0B Gate 2 target-null persistence, cross-well, and SVD subspace audit."""
+    """Execute target-null persistence, cross-well replication, and SVD subspace audit."""
     raw_dir = cfg.paths.raw_dir
     pie_dir = raw_dir / "pie_tahoe100m/preprocessed"
-    out_dir = cfg.paths.results_dir / "phase0"
+    out_dir = cfg.paths.results_dir / "discovery"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     meta = json.loads((pie_dir / "meta.json").read_text(encoding="utf-8"))
@@ -225,7 +225,7 @@ def run_gate2_kill_test(
         str(row["drug"]): parse_targets(row["targets"]) for _, row in drug_dedup.iterrows()
     }
 
-    strata_df = pd.read_csv(out_dir / "phase0_sequenced_drug_strata.csv")
+    strata_df = pd.read_csv(out_dir / "sequenced_drug_strata.csv")
     drug_to_stratum = dict(
         zip(
             _as_series(strata_df, "drug").astype(str).tolist(),
@@ -256,7 +256,7 @@ def run_gate2_kill_test(
     ]
 
     # 2. Assign target expression status per (drug, depmap_id)
-    kcfg = cfg.phase0_kill_test
+    kcfg = cfg.target_null_audit
     null_max = kcfg.target_null_max_log2_tpm1
     high_min = kcfg.target_high_min_log2_tpm1
     valid_models = set(expr_df.index.tolist())
@@ -534,11 +534,11 @@ def run_gate2_kill_test(
         ]
     )
 
-    gate2_passed = persistent_frac >= kcfg.min_target_null_persistent_fraction
+    audit_passed = persistent_frac >= kcfg.min_target_null_persistent_fraction
 
     summary: dict[str, Any] = {
-        "gate2_passed": gate2_passed,
-        "gate2_threshold_persistent_frac": kcfg.min_target_null_persistent_fraction,
+        "audit_passed": audit_passed,
+        "threshold_persistent_frac": kcfg.min_target_null_persistent_fraction,
         "active_deg_threshold": active_deg_thresh,
         "fdr_threshold": fdr_thresh,
         "lfc_threshold": lfc_thresh,
@@ -572,9 +572,9 @@ def run_gate2_kill_test(
         "top_15_persistent_target_null_drugs": cd_df.head(15).to_dict(orient="records"),
     }
 
-    dd_df.to_csv(out_dir / "phase0_gate2_drug_dose_stats.csv", index=False)
-    cd_df.to_csv(out_dir / "phase0_gate2_cross_dose_audit.csv", index=False)
-    (out_dir / "phase0_gate2_summary.json").write_text(
+    dd_df.to_csv(out_dir / "target_null_drug_dose_stats.csv", index=False)
+    cd_df.to_csv(out_dir / "target_null_cross_dose_audit.csv", index=False)
+    (out_dir / "target_null_audit_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

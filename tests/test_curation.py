@@ -1,8 +1,8 @@
-"""Unit tests for Phase 1B RDKit parent standardization and scaffold grouping."""
+"""Unit tests for RDKit parent standardization and scaffold grouping."""
 
 from __future__ import annotations
 
-from moadecomp.data.curate_phase1 import standardize_smiles_rdkit
+from moadecomp.data.curate import standardize_smiles_rdkit
 
 
 def test_rdkit_collapses_salt_forms_to_same_parent_and_scaffold() -> None:

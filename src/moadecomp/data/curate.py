@@ -1,4 +1,4 @@
-"""Phase 1B: Canonical 1:1 ID mapping, RDKit standardization, PRISM & Replogle curation."""
+"""Canonical 1:1 ID mapping, RDKit standardization, PRISM & Replogle curation."""
 
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ from rdkit.Chem.MolStandardize import rdMolStandardize
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_plate_check import canonical_base_drug
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.plate_control_audit import canonical_base_drug
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
 
 rdBase.DisableLog("rdApp.*")
 
@@ -315,7 +315,7 @@ def _curate_drugs_and_prism(
     expr_genes = set(expr_seq.columns.tolist())
     chronos_genes = set(chronos_seq.columns.tolist())
 
-    kcfg = cfg.phase0_kill_test
+    kcfg = cfg.target_null_audit
     rows: list[dict[str, Any]] = []
     n_rdkit_fail = 0
     discordant_examples: list[dict[str, Any]] = []
@@ -599,11 +599,11 @@ def _curate_replogle_targets(raw_dir: Path) -> tuple[pd.DataFrame, dict[str, Any
     return pd.DataFrame(rows), screen_logs
 
 
-def run_phase1_curation(cfg: ExperimentConfig) -> dict[str, Any]:
-    """Build all Phase 1 canonical parquet tables and write curation_exclusion_log.json."""
+def run_curation(cfg: ExperimentConfig) -> dict[str, Any]:
+    """Build all canonical parquet tables and write curation_exclusion_log.json."""
     raw_dir = cfg.paths.raw_dir
     proc_dir = cfg.paths.processed_dir
-    out_dir = cfg.paths.results_dir / "phase1"
+    out_dir = cfg.paths.results_dir / "curation"
     proc_dir.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
 

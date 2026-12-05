@@ -11,24 +11,25 @@ from rich.table import Table
 
 from moadecomp import __version__
 from moadecomp.config import load_data_manifest, load_experiment_config
-from moadecomp.data.curate_phase1 import run_phase1_curation
-from moadecomp.data.fetch_phase1 import fetch_phase1_assets
-from moadecomp.data.phase0_fetch import fetch_phase0_assets
-from moadecomp.data.phase0_pie import run_phase0_pie_inspection
-from moadecomp.data.phase0_replogle import fetch_replogle_bulk
-from moadecomp.eval.phase0_gate1 import run_gate1_audit
-from moadecomp.eval.phase0_gate2 import fetch_pie_matrices, run_gate2_kill_test
-from moadecomp.eval.phase0_gate3 import run_gate3_replogle_ablation
-from moadecomp.eval.phase0_plate_check import run_plate_centered_check
-from moadecomp.eval.phase0_sanity import run_phase0_sanity_audit
-from moadecomp.eval.phase3_prism_decomp import run_phase3a_prism_decomp
-from moadecomp.eval.phase3_replogle_ablation import run_phase3b_replogle_ablation
-from moadecomp.eval.phase3_shortcut_audit import run_phase3c_shortcut_audit
-from moadecomp.eval.phase4_gpu_prep import build_phase4_gpu_bundle
-from moadecomp.eval.phase4_rigor_audit import run_phase4a_rigor_audit
-from moadecomp.eval.phase5_clinical_catalog import run_phase5b_clinical_and_catalog
-from moadecomp.eval.phase5_rpe1_external import run_phase5a_rpe1_external
-from moadecomp.features.splits import build_phase2_splits
+from moadecomp.data.curate import run_curation
+from moadecomp.data.fetch_external import fetch_external_assets
+from moadecomp.data.fetch_replogle import fetch_replogle_bulk
+from moadecomp.data.fetch_tahoe import fetch_tahoe_assets
+from moadecomp.data.inspect_pie import run_pie_inspection
+from moadecomp.eval.artifact_audit import run_artifact_audit
+from moadecomp.eval.clinical_catalog import run_clinical_catalog
+from moadecomp.eval.gpu_bundle import build_gpu_sweep_bundle
+from moadecomp.eval.plate_control_audit import run_plate_control_audit
+from moadecomp.eval.prism_deconv import run_prism_deconv
+from moadecomp.eval.replogle_k562_ablation import run_replogle_k562_ablation
+from moadecomp.eval.replogle_pilot import run_replogle_pilot
+from moadecomp.eval.replogle_rpe1_external import run_replogle_rpe1_external
+from moadecomp.eval.rigor_audit import run_rigor_audit
+from moadecomp.eval.shortcut_audit import run_shortcut_audit
+from moadecomp.eval.target_coverage import run_target_coverage_audit
+from moadecomp.eval.target_null_audit import fetch_pie_matrices, run_target_null_audit
+from moadecomp.features.splits import build_strict_splits
+from moadecomp.viz.figures import generate_all_figures_and_tables
 
 app = typer.Typer(
     name="moadecomp",
@@ -42,7 +43,7 @@ console = Console()
 def info() -> None:
     """Display package version and active workflow status."""
     console.print(f"[bold cyan]moadecomp[/bold cyan] v{__version__}")
-    console.print("Workflow: Phase-gated computational biology pipeline (Phase 0A active)")
+    console.print("Workflow: Target-null causal auditing and MoA deconvolution pipeline")
 
 
 @app.command("verify-config")
@@ -61,23 +62,23 @@ def verify_config(
     table = Table(title=f"{data_cfg.project} Data Manifest (v{data_cfg.manifest_version})")
     table.add_column("Source", style="cyan")
     table.add_column("Provider")
-    table.add_column("Phase", justify="right")
+    table.add_column("Tier", justify="right")
     table.add_column("SHA-256 Pinned")
     for name, src in data_cfg.sources.items():
         pinned = "yes" if src.sha256 else "pending"
-        table.add_row(name, src.provider, str(src.phase), pinned)
+        table.add_row(name, src.provider, src.tier, pinned)
 
     console.print(table)
     console.print(
         f"[green]Config valid.[/green] Seed={exp_cfg.seed}, "
         f"well_grouping={exp_cfg.splits.enforce_well_grouping}, "
-        f"null_thresh<={exp_cfg.phase0_kill_test.target_null_max_log2_tpm1}, "
-        f"high_thresh>={exp_cfg.phase0_kill_test.target_high_min_log2_tpm1}"
+        f"null_thresh<={exp_cfg.target_null_audit.target_null_max_log2_tpm1}, "
+        f"high_thresh>={exp_cfg.target_null_audit.target_high_min_log2_tpm1}"
     )
 
 
-@app.command("phase0-fetch")
-def phase0_fetch(
+@app.command("fetch-tahoe")
+def fetch_tahoe(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
@@ -88,7 +89,7 @@ def phase0_fetch(
 ) -> None:
     """Download Tahoe-100M metadata, inventory pseudobulk paths, and log SHA-256 receipt."""
     exp_cfg = load_experiment_config(experiment)
-    out = fetch_phase0_assets(
+    out = fetch_tahoe_assets(
         raw_dir=exp_cfg.paths.raw_dir,
         depmap_source_dir=depmap_source_dir,
     )
@@ -99,23 +100,25 @@ def phase0_fetch(
         console.print(f"  columns={meta['columns']}")
 
 
-@app.command("phase0-gate1")
-def phase0_gate1(
+@app.command("audit-coverage")
+def audit_coverage(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
 ) -> None:
-    """Run Phase 0A Gate 1: single-target drug target-null vs. target-high coverage audit."""
+    """Audit single-target drug target-null vs. target-high coverage across Tahoe-100M."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_gate1_audit(exp_cfg)
+    summary = run_target_coverage_audit(exp_cfg)
 
     cmap = summary["cell_line_mapping"]
     dc = summary["drug_coverage_counts"]
     status = (
-        "[bold green]PASS[/bold green]" if summary["gate1_passed"] else "[bold red]FAIL[/bold red]"
+        "[bold green]PASS[/bold green]"
+        if summary["coverage_passed"]
+        else "[bold red]FAIL[/bold red]"
     )
 
-    console.print(f"\nPhase 0A Gate 1 Status: {status}")
+    console.print(f"\nTarget Coverage Audit Status: {status}")
     console.print(
         f"Cell lines mapped to DepMap expression: "
         f"{cmap['n_matched_depmap_expression']} / {cmap['n_tahoe_unique_cell_lines']}"
@@ -125,20 +128,23 @@ def phase0_gate1(
         f"Single-target: {dc['n_drugs_single_target']} | "
         f"In DepMap expr: {dc['n_single_target_in_depmap_expr']} | "
         f"Qualifying (>=5 null & >=5 high): [bold]{dc['n_qualifying_drugs']}[/bold] "
-        f"(gate >= {summary['gate1_threshold_min_drugs']})"
+        f"(min >= {summary['coverage_threshold_min_drugs']})"
     )
-    console.print("Wrote results/phase0/gate1_coverage_summary.json and gate1_qualifying_drugs.csv")
+    console.print(
+        "Wrote results/discovery/target_coverage_summary.json and "
+        "target_coverage_qualifying_drugs.csv"
+    )
 
 
-@app.command("phase0-inspect-pie")
-def phase0_inspect_pie(
+@app.command("inspect-pie")
+def inspect_pie(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
 ) -> None:
     """Inspect PIE_tahoe100m sizes/schema and audit target-null strata on sequenced lines."""
     exp_cfg = load_experiment_config(experiment)
-    report = run_phase0_pie_inspection(exp_cfg)
+    report = run_pie_inspection(exp_cfg)
 
     ps = report["pie_schema"]
     cj = report["context_join"]
@@ -163,8 +169,8 @@ def phase0_inspect_pie(
     console.print(f"\n[bold green]Sequenced 3-Stratum Counts:[/bold green] {sc}")
 
 
-@app.command("phase0-fetch-pie")
-def phase0_fetch_pie(
+@app.command("fetch-pie")
+def fetch_pie(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
@@ -179,8 +185,8 @@ def phase0_fetch_pie(
         )
 
 
-@app.command("phase0-gate2")
-def phase0_gate2(
+@app.command("audit-target-null")
+def audit_target_null(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
@@ -188,29 +194,30 @@ def phase0_gate2(
         int, typer.Option(help="Minimum median DEGs in target-null lines to call active.")
     ] = 25,
 ) -> None:
-    """Run Phase 0B Gate 2: target-null persistence, cross-well replication, and SVD audit."""
+    """Run target-null persistence, cross-well replication, and shared subspace SVD audit."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_gate2_kill_test(exp_cfg, active_deg_thresh=active_deg_thresh)
+    summary = run_target_null_audit(exp_cfg, active_deg_thresh=active_deg_thresh)
 
     status = (
-        "[bold green]PASS[/bold green]" if summary["gate2_passed"] else "[bold red]FAIL[/bold red]"
+        "[bold green]PASS[/bold green]" if summary["audit_passed"] else "[bold red]FAIL[/bold red]"
     )
     ov = summary["overall_target_null_audit"]
-    console.print(f"\nPhase 0B Gate 2 Status: {status}")
+    console.print(f"\nTarget-Null Persistence Audit Status: {status}")
     console.print(
         f"Persistent target-null drugs (Strata A+B+C): "
         f"[bold]{ov['n_persistent_target_null_drugs']} / {ov['n_auditable_drugs_strata_abc']}[/bold] "  # noqa: E501
-        f"({ov['persistent_fraction']:.1%}, gate >= {summary['gate2_threshold_persistent_frac']:.0%})"  # noqa: E501
+        f"({ov['persistent_fraction']:.1%}, min >= {summary['threshold_persistent_frac']:.0%})"
     )
     console.print(f"Stratum breakdown: {summary['stratum_breakdown']}")
     console.print(f"SVD shared subspace: {summary['target_null_shared_subspace_svd']}")
     console.print(
-        "Wrote results/phase0/phase0_gate2_summary.json and phase0_gate2_cross_dose_audit.csv"
+        "Wrote results/discovery/target_null_audit_summary.json and "
+        "target_null_cross_dose_audit.csv"
     )
 
 
-@app.command("phase0-sanity")
-def phase0_sanity(
+@app.command("audit-artifacts")
+def audit_artifacts(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
@@ -218,16 +225,16 @@ def phase0_sanity(
         float, typer.Option(help="Minimum median ctrl_mean across contexts for expressed genes.")
     ] = 0.1,
 ) -> None:
-    """Run Phase 0B sanity check: ctrl_means artifact, drug-centering, and NR3C1 control."""
+    """Run artifact audit: ctrl_means filtering, drug-centering, and NR3C1 positive control."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_phase0_sanity_audit(exp_cfg, expr_min_ctrl_mean=expr_min_ctrl_mean)
+    summary = run_artifact_audit(exp_cfg, expr_min_ctrl_mean=expr_min_ctrl_mean)
 
-    ec = summary["expressed_centered_gate2"]
+    ec = summary["expressed_centered_audit"]
     console.print(f"[bold]ctrl_means shape:[/bold] {summary['ctrl_means_shape']}")
     console.print(f"Suspect PC1 gene ctrl_means: {summary['suspect_pc1_genes_median_ctrl_mean']}")
     console.print(
-        f"Expressed genes (>= {expr_min_ctrl_mean}): {summary['n_genes_expressed_ge_01']} / \
-        {summary['n_genes_total']}"
+        f"Expressed genes (>= {expr_min_ctrl_mean}): {summary['n_genes_expressed_ge_01']} / "
+        f"{summary['n_genes_total']}"
     )
     console.print(f"Median DEGs drop: {summary['median_degs_drop_all_to_expr01_to_expr05']}")
     console.print(
@@ -235,24 +242,23 @@ def phase0_sanity(
     )
     console.print(
         f"[bold cyan]Expressed & Drug-Centered Persistent Target-Null:[/bold cyan] "
-        f"{ec['n_true_persistent']} / {ec['n_auditable_drugs']} \
-        ({ec['true_persistent_fraction']:.1%}) | "
-        f"self cos={ec['median_self_centered_cosine']} vs random \
-        cos={ec['random_unrelated_centered_cosine_median']}"
+        f"{ec['n_true_persistent']} / {ec['n_auditable_drugs']} "
+        f"({ec['true_persistent_fraction']:.1%}) | "
+        f"self cos={ec['median_self_centered_cosine']} vs random "
+        f"cos={ec['random_unrelated_centered_cosine_median']}"
     )
     console.print(f"Expressed SVD: {summary['expressed_centered_svd']}")
 
 
-@app.command("phase0-plate-check")
-def phase0_plate_check(
+@app.command("audit-plate-control")
+def audit_plate_control(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
 ) -> None:
-    """Verify target-null persistence after within-(context, plate) centering and \
-        cross-plate check."""
+    """Verify target-null persistence after within-(context, plate) centering and cross-plate."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_plate_centered_check(exp_cfg)
+    summary = run_plate_control_audit(exp_cfg)
     cp = summary["strict_cross_plate_dose_pairs"]
     sp = summary["same_plate_dose_pairs"]
     console.print(f"[bold]Same-plate dose pairs:[/bold] {sp}")
@@ -261,8 +267,8 @@ def phase0_plate_check(
     console.print(f"[bold]Cross-plate SVD:[/bold] {summary['strict_cross_plate_svd']}")
 
 
-@app.command("phase0-fetch-replogle")
-def phase0_fetch_replogle(
+@app.command("fetch-replogle")
+def fetch_replogle(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
@@ -277,19 +283,19 @@ def phase0_fetch_replogle(
         )
 
 
-@app.command("phase0-gate3")
-def phase0_gate3(
+@app.command("eval-replogle-pilot")
+def eval_replogle_pilot(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
     dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to evaluate.")] = 5.0,
 ) -> None:
-    """Run Phase 0C Gate 3: Replogle K562 cross-modality target retrieval ablation."""
+    """Run Replogle K562 cross-modality target retrieval pilot ablation."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_gate3_replogle_ablation(exp_cfg, dose_uM=dose_um)
+    summary = run_replogle_pilot(exp_cfg, dose_uM=dose_um)
 
     console.print(
-        f"[bold cyan]Gate 3 Replogle K562 Retrieval[/bold cyan] "
+        f"[bold cyan]Replogle K562 Pilot Target Retrieval[/bold cyan] "
         f"(dose={summary['dose_uM']} uM, targets={summary['n_replogle_targets_valid']}, "
         f"shared_expr_genes={summary['n_shared_genes_expressed']}, "
         f"null_basis_drugs={summary['n_null_pool_drugs_for_basis']})"
@@ -301,8 +307,8 @@ def phase0_gate3(
         console.print(f"  Bootstrap CIs: {block['paired_bootstrap']}")
 
 
-@app.command("phase1-fetch")
-def phase1_fetch(
+@app.command("fetch-external")
+def fetch_external(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
@@ -312,7 +318,7 @@ def phase1_fetch(
 ) -> None:
     """Fetch PRISM 24Q2 + Replogle RPE1, copy Chronos, and write unified download_receipt.json."""
     exp_cfg = load_experiment_config(experiment)
-    receipt = fetch_phase1_assets(
+    receipt = fetch_external_assets(
         raw_dir=exp_cfg.paths.raw_dir,
         depmap_source_dir=depmap_source_dir,
     )
@@ -321,23 +327,23 @@ def phase1_fetch(
         f"data/raw/download_receipt.json"
     )
     console.print(f"PRISM Figshare files: {receipt['prism_available_figshare_files']}")
-    for name, schema in receipt["phase1_new_schemas"].items():
+    for name, schema in receipt["external_schemas"].items():
         console.print(f"\n[bold]{name}[/bold]: {schema}")
 
 
-@app.command("phase1-curate")
-def phase1_curate(
+@app.command("curate")
+def curate(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
 ) -> None:
-    """Build Phase 1 canonical 1:1 tables and write curation_exclusion_log.json."""
+    """Build canonical 1:1 tables and write curation_exclusion_log.json."""
     exp_cfg = load_experiment_config(experiment)
-    log = run_phase1_curation(exp_cfg)
+    log = run_curation(exp_cfg)
     cl = log["cell_lines"]
     dp = log["drugs_and_prism"]
     console.print(
-        f"[green]Phase 1 Curation Complete.[/green] "
+        f"[green]Curation Complete.[/green] "
         f"Cells: {cl['n_in_depmap_expr']}/{cl['n_sequenced_contexts']} expr, "
         f"{cl['n_in_depmap_chronos']} chronos, {cl['n_in_prism_24q2']} PRISM "
         f"(rescued={cl['n_rescued_via_model_csv']})"
@@ -353,16 +359,16 @@ def phase1_curate(
     console.print(f"Replogle active targets: {log['replogle_screens']}")
 
 
-@app.command("phase2-splits")
-def phase2_splits(
+@app.command("build-splits")
+def build_splits(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
 ) -> None:
-    """Build and audit all Phase 2 strict anti-leakage splits."""
+    """Build and audit all strict anti-leakage splits."""
     exp_cfg = load_experiment_config(experiment)
-    audit = build_phase2_splits(exp_cfg)
-    console.print("[green]Phase 2 Strict Anti-Leakage Splits Built & Audited:[/green]")
+    audit = build_strict_splits(exp_cfg)
+    console.print("[green]Strict Anti-Leakage Splits Built & Audited:[/green]")
     for axis in (
         "murcko_scaffold_split",
         "target_family_split",
@@ -371,25 +377,25 @@ def phase2_splits(
     ):
         console.print(f"  [bold]{axis}[/bold]: {audit[axis]}")
     console.print(
-        f"[yellow]Naive random split leakage preview (for Phase 4):[/yellow] "
+        f"[yellow]Naive random split leakage preview (for leakage audit):[/yellow] "
         f"{audit['naive_random_leakage_preview']}"
     )
 
 
-@app.command("phase3-prism")
-def phase3_prism(
+@app.command("eval-prism")
+def eval_prism(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
     dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to analyze.")] = 5.0,
     null_k: Annotated[int, typer.Option(help="Number of target-null basis components.")] = 5,
 ) -> None:
-    """Run Phase 3A: OOF PRISM viability validation and pan-atlas MoA decomposition."""
+    """Run OOF PRISM viability validation and pan-atlas MoA decomposition."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_phase3a_prism_decomp(exp_cfg, dose_uM=dose_um, null_k=null_k)
+    summary = run_prism_deconv(exp_cfg, dose_uM=dose_um, null_k=null_k)
 
     console.print(
-        f"[bold cyan]Phase 3A Complete[/bold cyan] "
+        f"[bold cyan]PRISM Viability & Pan-Atlas MoA Decomposition Complete[/bold cyan] "
         f"(dose={summary['dose_uM']} uM, drugs={summary['n_drugs_decomposed']})"
     )
     console.print(f"Pan-atlas median energy split: {summary['pan_atlas_median_energy_fractions']}")
@@ -406,18 +412,18 @@ def phase3_prism(
     )
 
 
-@app.command("phase3-replogle")
-def phase3_replogle(
+@app.command("eval-replogle-k562")
+def eval_replogle_k562(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
     dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to evaluate.")] = 5.0,
 ) -> None:
-    """Run Phase 3B: 5-fold target_family 7-condition component ablation on Replogle K562."""
+    """Run 5-fold target_family 7-condition component ablation on Replogle K562."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_phase3b_replogle_ablation(exp_cfg, dose_uM=dose_um)
+    summary = run_replogle_k562_ablation(exp_cfg, dose_uM=dose_um)
     console.print(
-        f"[bold cyan]Phase 3B Replogle K562 Ablation[/bold cyan] "
+        f"[bold cyan]Replogle K562 Ablation[/bold cyan] "
         f"(dose={summary['dose_uM']} uM, split={summary['split_axis']})"
     )
     for sname, block in summary["strata"].items():
@@ -430,19 +436,19 @@ def phase3_replogle(
             )
 
 
-@app.command("phase3-shortcut")
-def phase3_shortcut(
+@app.command("eval-shortcuts")
+def eval_shortcuts(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
     dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to audit.")] = 5.0,
     null_k: Annotated[int, typer.Option(help="Number of target-null basis components.")] = 5,
 ) -> None:
-    """Run Phase 3C: Perturbation-prediction shortcut and leakage-inflation audit."""
+    """Run perturbation-prediction shortcut and leakage-inflation audit."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_phase3c_shortcut_audit(exp_cfg, dose_uM=dose_um, null_k=null_k)
+    summary = run_shortcut_audit(exp_cfg, dose_uM=dose_um, null_k=null_k)
     console.print(
-        f"[bold cyan]Phase 3C Shortcut & Leakage Audit[/bold cyan] "
+        f"[bold cyan]Shortcut & Leakage Audit[/bold cyan] "
         f"(dose={summary['dose_uM']} uM, drugs={summary['n_rdkit_valid_drugs_evaluated']}, "
         f"null_k={summary['null_k']})"
     )
@@ -458,19 +464,19 @@ def phase3_shortcut(
         )
 
 
-@app.command("phase4-rigor")
-def phase4_rigor(
+@app.command("eval-rigor")
+def eval_rigor(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
 ) -> None:
-    """Run Phase 4A: Mean vs target-null disentanglement, dose scaling, shuffles, and QC audit."""
+    """Run rigor audit: mean vs target-null disentanglement, dose scaling, shuffles, and QC."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_phase4a_rigor_audit(exp_cfg)
+    summary = run_rigor_audit(exp_cfg)
 
     mvn = summary["mean_vs_target_null_disentanglement"]
     console.print(
-        f"[bold cyan]Phase 4A Rigor Audit Complete[/bold cyan]\n"
+        f"[bold cyan]Rigor Audit Complete[/bold cyan]\n"
         f"Cosine(global_mean, target_null u1): {mvn['mean_cosine_global_mean_vs_u1']}\n"
         f"Centered non-mean null (k=4) over-concentration: "
         f"{mvn['centered_non_mean_null_c4_energy']}\n"
@@ -483,35 +489,35 @@ def phase4_rigor(
     )
 
 
-@app.command("phase4-prep-gpu")
-def phase4_prep_gpu(
+@app.command("prep-gpu-bundle")
+def prep_gpu_bundle(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
 ) -> None:
     """Package compact float32/float16 bundle for the 6-H100 Modal GPU sweep."""
     exp_cfg = load_experiment_config(experiment)
-    meta = build_phase4_gpu_bundle(exp_cfg)
+    meta = build_gpu_sweep_bundle(exp_cfg)
     mb = meta["bundle_bytes"] / (1024**2)
     console.print(
-        f"[green]Built Modal GPU bundle:[/green] data/interim/phase4b_gpu_bundle.npz \
-        ({mb:.1f} MB) | "
+        f"[green]Built Modal GPU bundle:[/green] data/interim/gpu_sweep_bundle.npz "
+        f"({mb:.1f} MB) | "
         f"drugs={meta['n_drugs']}, cells={meta['n_cells']}, pairs={meta['n_cell_drug_pairs_5uM']}"
     )
 
 
-@app.command("phase5-rpe1")
-def phase5_rpe1(
+@app.command("eval-replogle-rpe1")
+def eval_replogle_rpe1(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
     dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to evaluate.")] = 5.0,
 ) -> None:
-    """Run Phase 5A: Frozen external validation on untouched Replogle RPE1 Perturb-seq."""
+    """Run frozen external validation on untouched Replogle RPE1 Perturb-seq."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_phase5a_rpe1_external(exp_cfg, dose_uM=dose_um)
+    summary = run_replogle_rpe1_external(exp_cfg, dose_uM=dose_um)
     console.print(
-        f"[bold cyan]Phase 5A External Validation: Replogle RPE1[/bold cyan] "
+        f"[bold cyan]External Validation: Replogle RPE1[/bold cyan] "
         f"(targets={summary['n_replogle_rpe1_targets']}, "
         f"active={summary['n_crispri_active_rpe1_targets']}, "
         f"shared_expr_genes={summary['n_shared_genes_expressed']})"
@@ -528,8 +534,8 @@ def phase5_rpe1(
                 )
 
 
-@app.command("phase5-clinical")
-def phase5_clinical(
+@app.command("eval-clinical")
+def eval_clinical(
     experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
         "configs/experiment_default.yaml"
     ),
@@ -537,12 +543,12 @@ def phase5_clinical(
         bool, typer.Option(help="Re-query ChEMBL & Open Targets even if local cache exists.")
     ] = False,
 ) -> None:
-    """Run Phase 5B/5C: Open Targets & ChEMBL clinical safety audit and export Table S2."""
+    """Run Open Targets & ChEMBL clinical safety audit and export Table S2."""
     exp_cfg = load_experiment_config(experiment)
-    summary = run_phase5b_clinical_and_catalog(exp_cfg, force_refresh=force_refresh)
+    summary = run_clinical_catalog(exp_cfg, force_refresh=force_refresh)
     cc = summary["clinical_counts_mapped_parents"]
     console.print(
-        f"[bold cyan]Phase 5B Clinical Audit & Table S2 Complete[/bold cyan]\n"
+        f"[bold cyan]Clinical Safety Audit & Table S2 Complete[/bold cyan]\n"
         f"Mapped parents: {summary['n_unique_parents_mapped_chembl']} / "
         f"{summary['n_unique_parents_total']} ChEMBL | "
         f"{summary['n_unique_parents_mapped_opentargets']} Open Targets\n"
@@ -552,11 +558,28 @@ def phase5_clinical(
         f"Approved-only safety warning vs nuis_frac: "
         f"{summary['tests_approved_parents_only']['nuis_frac_safety_warning_vs_none']}\n"
         f"Target-null PRISM killers (>=3) spotlight: "
-        f"{len(summary['tests_target_null_prism_killers']['spotlight_target_null_killers_ge3'])} \
-            drugs\n"
+        f"{len(summary['tests_target_null_prism_killers']['spotlight_target_null_killers_ge3'])} "
+        f"drugs\n"
         f"Exported: {summary['supplementary_table_s2_path']} "
         f"({summary['n_rows_supplementary_table_s2']} rows)"
     )
+
+
+@app.command("make-figures")
+def make_figures(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Generate all 6 publication figures (PNG + PDF) and summary Tables 1-2."""
+    exp_cfg = load_experiment_config(experiment)
+    out = generate_all_figures_and_tables(exp_cfg)
+    console.print("[bold green]Generated 6 publication figures (PNG + PDF):[/bold green]")
+    for key, paths in out["figures"].items():
+        console.print(f"  {key}: {', '.join(paths)}")
+    console.print("[bold green]Generated summary tables:[/bold green]")
+    for key, path in out["tables"].items():
+        console.print(f"  {key}: {path}")
 
 
 if __name__ == "__main__":

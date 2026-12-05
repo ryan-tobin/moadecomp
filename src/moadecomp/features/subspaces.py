@@ -1,4 +1,4 @@
-"""Phase 2: Fold-isolated MoA subspace decomposers (zero test-fold leakage)."""
+"""Fold-isolated MoA subspace decomposers (zero test-fold leakage)."""
 
 from __future__ import annotations
 

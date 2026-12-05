@@ -1,4 +1,4 @@
-"""Phase 0A Gate 1: Target-null vs. target-high drug coverage audit across Tahoe-100M."""
+"""Target-null vs. target-high drug coverage audit across Tahoe-100M."""
 
 from __future__ import annotations
 
@@ -198,23 +198,23 @@ def evaluate_drug_coverage(
                 "expr_median": round(float(vals.median()), 4),
                 "expr_max": round(float(vals.max()), 4),
                 "expr_iqr": round(float(vals.quantile(0.75) - vals.quantile(0.25)), 4),
-                "qualifies_gate1": qualifies,
+                "qualifies_coverage": qualifies,
             }
         )
 
     out_df = pd.DataFrame(rows)
     if not out_df.empty:
         out_df = out_df.sort_values(
-            by=["qualifies_gate1", "n_null_lines", "n_high_lines", "drug"],
+            by=["qualifies_coverage", "n_null_lines", "n_high_lines", "drug"],
             ascending=[False, False, False, True],
         ).reset_index(drop=True)
     return out_df, counts
 
 
-def run_gate1_audit(cfg: ExperimentConfig) -> dict[str, Any]:
-    """Run full Phase 0A Gate 1 audit and write CSV + JSON outputs."""
+def run_target_coverage_audit(cfg: ExperimentConfig) -> dict[str, Any]:
+    """Run full target-null vs. target-high coverage audit and write CSV + JSON outputs."""
     raw_dir = cfg.paths.raw_dir
-    out_dir = cfg.paths.results_dir / "phase0"
+    out_dir = cfg.paths.results_dir / "discovery"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     cell_df = pd.read_parquet(raw_dir / "tahoe100m/metadata/cell_line_metadata.parquet")
@@ -248,7 +248,7 @@ def run_gate1_audit(cfg: ExperimentConfig) -> dict[str, Any]:
     unmapped_rows = _as_dataframe(unique_cells[~depmap_series.isin(expr_index_list)])
     expr_subset = _as_dataframe(expr_df.loc[matched_ids])
 
-    kcfg = cfg.phase0_kill_test
+    kcfg = cfg.target_null_audit
     drug_audit_df, drug_counts = evaluate_drug_coverage(
         drug_df=drug_df,
         expr_subset=expr_subset,
@@ -268,11 +268,11 @@ def run_gate1_audit(cfg: ExperimentConfig) -> dict[str, Any]:
         },
     }
 
-    gate1_passed = drug_counts["n_qualifying_drugs"] >= kcfg.min_qualifying_single_target_drugs
+    coverage_passed = drug_counts["n_qualifying_drugs"] >= kcfg.min_qualifying_single_target_drugs
 
     summary: dict[str, Any] = {
-        "gate1_passed": gate1_passed,
-        "gate1_threshold_min_drugs": kcfg.min_qualifying_single_target_drugs,
+        "coverage_passed": coverage_passed,
+        "coverage_threshold_min_drugs": kcfg.min_qualifying_single_target_drugs,
         "thresholds": kcfg.model_dump(),
         "detected_columns": {
             "cell_name": cell_name_col,
@@ -291,14 +291,14 @@ def run_gate1_audit(cfg: ExperimentConfig) -> dict[str, Any]:
         "sample_metadata_summary": sample_summary,
     }
 
-    drug_audit_df.to_csv(out_dir / "gate1_single_target_drugs.csv", index=False)
+    drug_audit_df.to_csv(out_dir / "target_coverage_single_target_drugs.csv", index=False)
     qualifying = (
-        _as_dataframe(drug_audit_df[_as_series(drug_audit_df, "qualifies_gate1")])
+        _as_dataframe(drug_audit_df[_as_series(drug_audit_df, "qualifies_coverage")])
         if not drug_audit_df.empty
         else drug_audit_df
     )
-    qualifying.to_csv(out_dir / "gate1_qualifying_drugs.csv", index=False)
-    (out_dir / "gate1_coverage_summary.json").write_text(
+    qualifying.to_csv(out_dir / "target_coverage_qualifying_drugs.csv", index=False)
+    (out_dir / "target_coverage_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

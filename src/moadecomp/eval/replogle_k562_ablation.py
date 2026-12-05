@@ -1,4 +1,4 @@
-"""Phase 3B: Strict 5-fold target-family cross-modality ablation on Replogle K562."""
+"""Strict 5-fold target-family cross-modality ablation on Replogle K562."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import numpy as np
 import pandas as pd
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_gate2 import parse_pert_key
-from moadecomp.eval.phase0_gate3 import paired_bootstrap_diff
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.replogle_pilot import paired_bootstrap_diff
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
+from moadecomp.eval.target_null_audit import parse_pert_key
 from moadecomp.features.subspaces import (
     JointMoADecomposer,
     PrismViabilityDecomposer,
@@ -117,7 +117,7 @@ def _summarize_condition(
     }
 
 
-def run_phase3b_replogle_ablation(
+def run_replogle_k562_ablation(
     cfg: ExperimentConfig,
     dose_uM: float = 5.0,
     expr_min_ctrl_mean: float = 0.1,
@@ -127,7 +127,7 @@ def run_phase3b_replogle_ablation(
     raw_dir = cfg.paths.raw_dir
     proc_dir = cfg.paths.processed_dir
     pie_dir = raw_dir / "pie_tahoe100m/preprocessed"
-    out_dir = cfg.paths.results_dir / "phase3"
+    out_dir = cfg.paths.results_dir / "benchmarks"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Load Replogle K562 bulk & canonical target activity metadata
@@ -251,7 +251,7 @@ def run_phase3b_replogle_ablation(
         )
     }
 
-    null_max = cfg.phase0_kill_test.target_null_max_log2_tpm1
+    null_max = cfg.target_null_audit.target_null_max_log2_tpm1
     is_null_row: list[bool] = []
     for d, mid in zip(
         _as_series(row_df, "drug").astype(str).tolist(),
@@ -394,7 +394,7 @@ def run_phase3b_replogle_ablation(
         ),
     }
 
-    n_boot = cfg.phase0_kill_test.bootstrap_resamples
+    n_boot = cfg.target_null_audit.bootstrap_resamples
     strata_results: dict[str, Any] = {}
     for sname, df_sub in subsets.items():
         if df_sub.empty:
@@ -441,8 +441,8 @@ def run_phase3b_replogle_ablation(
         "strata": strata_results,
     }
 
-    eval_df.to_csv(out_dir / "phase3b_replogle_k562_per_drug.csv", index=False)
-    (out_dir / "phase3b_replogle_k562_summary.json").write_text(
+    eval_df.to_csv(out_dir / "replogle_k562_per_drug.csv", index=False)
+    (out_dir / "replogle_k562_ablation_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

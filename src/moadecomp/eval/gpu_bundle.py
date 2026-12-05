@@ -1,4 +1,4 @@
-"""Phase 4B prep: Package compact, zero-leakage numpy bundle for Modal H100 GPU sweeps."""
+"""Package compact, zero-leakage numpy bundle for Modal H100 GPU sweeps."""
 
 from __future__ import annotations
 
@@ -9,14 +9,14 @@ import numpy as np
 import pandas as pd
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_gate2 import parse_pert_key
-from moadecomp.eval.phase3_shortcut_audit import smiles_to_morgan_fp
-from moadecomp.eval.phase4_rigor_audit import _load_dose_drug_matrices
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.rigor_audit import _load_dose_drug_matrices
+from moadecomp.eval.shortcut_audit import smiles_to_morgan_fp
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
+from moadecomp.eval.target_null_audit import parse_pert_key
 
 
-def build_phase4_gpu_bundle(
+def build_gpu_sweep_bundle(
     cfg: ExperimentConfig,
     expr_min_ctrl_mean: float = 0.1,
 ) -> dict[str, Any]:
@@ -114,7 +114,7 @@ def build_phase4_gpu_bundle(
         )
     }
     depmap_genes = set(expr_df.columns.tolist())
-    null_max = cfg.phase0_kill_test.target_null_max_log2_tpm1
+    null_max = cfg.target_null_audit.target_null_max_log2_tpm1
 
     for r_i, (d_raw, dose_val) in enumerate(parsed):
         if dose_val is None or abs(float(dose_val) - 5.0) > 1e-6:
@@ -144,7 +144,7 @@ def build_phase4_gpu_bundle(
 
     x_fp = smiles_to_morgan_fp(smiles_5, radius=2, n_bits=1024).astype(np.float32)
 
-    bundle_path = interim_dir / "phase4b_gpu_bundle.npz"
+    bundle_path = interim_dir / "gpu_sweep_bundle.npz"
     np.savez_compressed(
         bundle_path,
         x_fp=x_fp,
@@ -180,6 +180,6 @@ def build_phase4_gpu_bundle(
         "smiles": smiles_5,
         "bundle_bytes": bundle_path.stat().st_size,
     }
-    meta_path = interim_dir / "phase4b_meta.json"
+    meta_path = interim_dir / "gpu_sweep_meta.json"
     meta_path.write_text(json.dumps(meta_out, indent=2), encoding="utf-8")
     return meta_out

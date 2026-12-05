@@ -11,22 +11,22 @@ from scipy.stats import spearmanr
 from sklearn.linear_model import Ridge
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_gate2 import parse_pert_key
-from moadecomp.eval.phase0_gate3 import paired_bootstrap_diff
-from moadecomp.eval.phase3_prism_decomp import _safe_stat_float
-from moadecomp.eval.phase3_replogle_ablation import (
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.prism_deconv import _safe_stat_float
+from moadecomp.eval.replogle_k562_ablation import (
     _load_replogle_collapsed,
     _rank_single_target,
     _row_l2_normalize,
 )
-from moadecomp.eval.phase3_shortcut_audit import (
+from moadecomp.eval.replogle_pilot import paired_bootstrap_diff
+from moadecomp.eval.shortcut_audit import (
     _evaluate_drug_split_shortcut,
     perturbation_discrimination_scores,
     profile_pearson_rows,
     smiles_to_morgan_fp,
 )
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
+from moadecomp.eval.target_null_audit import parse_pert_key
 from moadecomp.features.subspaces import TargetNullSubspaceDecomposer
 
 
@@ -112,7 +112,7 @@ def _load_dose_drug_matrices(
             strict=True,
         )
     }
-    null_max = cfg.phase0_kill_test.target_null_max_log2_tpm1
+    null_max = cfg.target_null_audit.target_null_max_log2_tpm1
 
     drug_list = _as_series(valid_drugs, "drug").astype(str).tolist()
     smiles_list = _as_series(valid_drugs, "parent_smiles").astype(str).tolist()
@@ -256,7 +256,7 @@ def _audit_mean_vs_target_null(
         y_eval_by_v["null_proj_k5"][te] = dec_k5.transform(y_te)
         p_eval_by_v["null_proj_k5"][te] = dec_k5.transform(p_full)
 
-    n_boot = cfg.phase0_kill_test.bootstrap_resamples
+    n_boot = cfg.target_null_audit.bootstrap_resamples
     scaff_table: dict[str, Any] = {}
     r_by_v: dict[str, np.ndarray] = {}
     pds_by_v: dict[str, np.ndarray] = {}
@@ -468,8 +468,8 @@ def _audit_negative_control_shuffles(
 
 
 def _audit_qc_and_well_confounders(cfg: ExperimentConfig) -> dict[str, Any]:
-    """Check correlation of Phase 3A null_energy_frac with well order, mito %, and gene count."""
-    pan_df = pd.read_csv(cfg.paths.results_dir / "phase3/pan_atlas_moa_decomposition.csv")
+    """Check correlation of pan-atlas null_energy_frac with well order, mito %, and gene count."""
+    pan_df = pd.read_csv(cfg.paths.results_dir / "benchmarks/pan_atlas_moa_decomposition.csv")
     samples_df = pd.read_parquet(cfg.paths.processed_dir / "samples_canonical.parquet")
     smp_5 = _as_dataframe(
         samples_df[
@@ -499,9 +499,9 @@ def _audit_qc_and_well_confounders(cfg: ExperimentConfig) -> dict[str, Any]:
     return out
 
 
-def run_phase4a_rigor_audit(cfg: ExperimentConfig) -> dict[str, Any]:
-    """Execute complete Phase 4A rigor audit and save phase4a_rigor_summary.json."""
-    out_dir = cfg.paths.results_dir / "phase4"
+def run_rigor_audit(cfg: ExperimentConfig) -> dict[str, Any]:
+    """Execute complete rigor audit and save rigor_audit_summary.json."""
+    out_dir = cfg.paths.results_dir / "rigor"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     bundle_5 = _load_dose_drug_matrices(cfg, dose_uM=5.0)
@@ -574,7 +574,7 @@ def run_phase4a_rigor_audit(cfg: ExperimentConfig) -> dict[str, Any]:
         "negative_control_label_shuffles": shuffles,
         "qc_and_well_layout_confounders": qc_confounders,
     }
-    (out_dir / "phase4a_rigor_summary.json").write_text(
+    (out_dir / "rigor_audit_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

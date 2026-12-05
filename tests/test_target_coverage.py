@@ -1,4 +1,4 @@
-"""Unit tests for Phase 0A target parsing, DepMap normalization, and Gate 1 coverage math."""
+"""Unit tests for target parsing, DepMap normalization, and target-null coverage math."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from moadecomp.eval.phase0_gate1 import (
+from moadecomp.eval.target_coverage import (
     evaluate_drug_coverage,
     load_depmap_expression,
     normalize_depmap_gene_col,
@@ -80,4 +80,4 @@ def test_evaluate_drug_coverage_counts_and_exclusions() -> None:
     assert counts["n_single_target_in_depmap_expr"] == 2
     assert counts["n_qualifying_drugs"] == 1
     assert out_df.loc[0, "drug"] == "d_pass"
-    assert bool(out_df.loc[0, "qualifies_gate1"]) is True
+    assert bool(out_df.loc[0, "qualifies_coverage"]) is True

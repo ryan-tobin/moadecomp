@@ -1,4 +1,4 @@
-"""Phase 0B-Step 1: Inspect PIE_tahoe100m schema and audit target-null strata on sequenced lines."""
+"""Inspect PIE_tahoe100m schema and audit target-null strata on sequenced lines."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import pandas as pd
 from huggingface_hub import HfApi, hf_hub_download
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_fetch import PIE_REPO_ID, sha256_file
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
+from moadecomp.data.fetch_tahoe import PIE_REPO_ID, sha256_file
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
 
 PIE_SMALL_FILES = [
     "preprocessed/meta.json",
@@ -113,7 +113,7 @@ def fetch_pie_small_metadata(raw_dir: Path) -> dict[str, Any]:
         "sample_pert_keys": pert_keys[:15],
         "sample_gene_keys": gene_keys[:10],
     }
-    out_path = raw_dir / "phase0_pie_schema.json"
+    out_path = raw_dir / "pie_schema.json"
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
@@ -216,10 +216,10 @@ def audit_sequenced_strata(
     return out_df, counts
 
 
-def run_phase0_pie_inspection(cfg: ExperimentConfig) -> dict[str, Any]:
+def run_pie_inspection(cfg: ExperimentConfig) -> dict[str, Any]:
     """Fetch PIE small metadata and re-audit drug strata on the exact sequenced cell lines."""
     raw_dir = cfg.paths.raw_dir
-    out_dir = cfg.paths.results_dir / "phase0"
+    out_dir = cfg.paths.results_dir / "discovery"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     pie_schema = fetch_pie_small_metadata(raw_dir)
@@ -262,7 +262,7 @@ def run_phase0_pie_inspection(cfg: ExperimentConfig) -> dict[str, Any]:
     ]
     expr_seq = _as_dataframe(expr_df.loc[seq_depmap_ids])
 
-    kcfg = cfg.phase0_kill_test
+    kcfg = cfg.target_null_audit
     strata_df, strata_counts = audit_sequenced_strata(
         drug_df=drug_df,
         expr_sequenced=expr_seq,
@@ -272,7 +272,7 @@ def run_phase0_pie_inspection(cfg: ExperimentConfig) -> dict[str, Any]:
         min_high=kcfg.min_high_lines_per_drug,
     )
 
-    strata_df.to_csv(out_dir / "phase0_sequenced_drug_strata.csv", index=False)
+    strata_df.to_csv(out_dir / "sequenced_drug_strata.csv", index=False)
     report: dict[str, Any] = {
         "pie_schema": pie_schema,
         "context_join": {
@@ -283,7 +283,7 @@ def run_phase0_pie_inspection(cfg: ExperimentConfig) -> dict[str, Any]:
         },
         "sequenced_strata_counts": strata_counts,
     }
-    (out_dir / "phase0_pie_inspection.json").write_text(
+    (out_dir / "pie_inspection.json").write_text(
         json.dumps(report, indent=2), encoding="utf-8"
     )
     return report

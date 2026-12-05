@@ -1,4 +1,4 @@
-"""Phase 3A: Out-of-fold PRISM viability anchoring and pan-atlas MoA decomposition."""
+"""Out-of-fold PRISM viability anchoring and pan-atlas MoA decomposition."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from scipy.stats import pearsonr, spearmanr
 from sklearn.metrics import r2_score, roc_auc_score
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_gate2 import parse_pert_key
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
+from moadecomp.eval.target_null_audit import parse_pert_key
 from moadecomp.features.subspaces import JointMoADecomposer, PrismViabilityDecomposer
 
 
@@ -116,7 +116,7 @@ def _oof_prism_viability_by_fold(
     return oof
 
 
-def run_phase3a_prism_decomp(
+def run_prism_deconv(
     cfg: ExperimentConfig,
     dose_uM: float = 5.0,
     expr_min_ctrl_mean: float = 0.1,
@@ -127,10 +127,10 @@ def run_phase3a_prism_decomp(
     raw_dir = cfg.paths.raw_dir
     proc_dir = cfg.paths.processed_dir
     pie_dir = raw_dir / "pie_tahoe100m/preprocessed"
-    out_dir = cfg.paths.results_dir / "phase3"
+    out_dir = cfg.paths.results_dir / "benchmarks"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Load canonical Phase 1-2 tables
+    # 1. Load canonical curated and split tables
     drugs_df = pd.read_parquet(proc_dir / "drugs_canonical.parquet")
     cells_df = pd.read_parquet(proc_dir / "cell_lines_canonical.parquet")
     prism_df = pd.read_parquet(proc_dir / "prism_tahoe_viability.parquet")
@@ -205,7 +205,7 @@ def run_phase3a_prism_decomp(
             strict=True,
         )
     }
-    null_max = cfg.phase0_kill_test.target_null_max_log2_tpm1
+    null_max = cfg.target_null_audit.target_null_max_log2_tpm1
     is_target_null: list[bool] = []
     for d, mid in zip(
         _as_series(row_meta, "drug").astype(str).tolist(),
@@ -480,7 +480,7 @@ def run_phase3a_prism_decomp(
     }
 
     pan_df.to_csv(out_dir / "pan_atlas_moa_decomposition.csv", index=False)
-    (out_dir / "phase3a_prism_summary.json").write_text(
+    (out_dir / "prism_deconv_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

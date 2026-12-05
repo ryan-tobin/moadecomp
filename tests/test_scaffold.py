@@ -9,7 +9,7 @@ from typer.testing import CliRunner
 
 from moadecomp import __version__
 from moadecomp.cli import app
-from moadecomp.config import Phase0KillTestConfig, load_data_manifest, load_experiment_config
+from moadecomp.config import TargetNullAuditConfig, load_data_manifest, load_experiment_config
 
 runner = CliRunner()
 
@@ -27,7 +27,7 @@ def test_default_configs_load() -> None:
 
 def test_invalid_expression_thresholds_rejected() -> None:
     with pytest.raises(ValueError, match="strictly greater"):
-        Phase0KillTestConfig(target_null_max_log2_tpm1=4.0, target_high_min_log2_tpm1=2.0)
+        TargetNullAuditConfig(target_null_max_log2_tpm1=4.0, target_high_min_log2_tpm1=2.0)
 
 
 def test_cli_verify_config() -> None:

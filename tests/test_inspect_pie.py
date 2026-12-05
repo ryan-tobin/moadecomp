@@ -1,10 +1,10 @@
-"""Unit tests for Phase 0B 3-stratum target-null classification on sequenced cell lines."""
+"""Unit tests for 3-stratum target-null classification on sequenced cell lines."""
 
 from __future__ import annotations
 
 import pandas as pd
 
-from moadecomp.data.phase0_pie import audit_sequenced_strata
+from moadecomp.data.inspect_pie import audit_sequenced_strata
 
 
 def test_audit_sequenced_strata_classifies_abc() -> None:

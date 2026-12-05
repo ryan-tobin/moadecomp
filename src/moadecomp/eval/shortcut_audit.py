@@ -12,10 +12,10 @@ from rdkit.Chem import rdFingerprintGenerator
 from sklearn.linear_model import Ridge
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_gate1 import load_depmap_expression, parse_targets
-from moadecomp.eval.phase0_gate2 import parse_pert_key
-from moadecomp.eval.phase0_gate3 import paired_bootstrap_diff
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.replogle_pilot import paired_bootstrap_diff
+from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
+from moadecomp.eval.target_null_audit import parse_pert_key
 from moadecomp.features.subspaces import TargetNullSubspaceDecomposer
 
 rdBase.DisableLog("rdApp.*")
@@ -192,18 +192,18 @@ def _evaluate_drug_split_shortcut(
     }
 
 
-def run_phase3c_shortcut_audit(
+def run_shortcut_audit(
     cfg: ExperimentConfig,
     dose_uM: float = 5.0,
     expr_min_ctrl_mean: float = 0.1,
     null_k: int = 5,
     ridge_alpha: float = 100.0,
 ) -> dict[str, Any]:
-    """Run Phase 3C perturbation-model shortcut and leakage-inflation audit."""
+    """Run perturbation-model shortcut and leakage-inflation audit."""
     raw_dir = cfg.paths.raw_dir
     proc_dir = cfg.paths.processed_dir
     pie_dir = raw_dir / "pie_tahoe100m/preprocessed"
-    out_dir = cfg.paths.results_dir / "phase3"
+    out_dir = cfg.paths.results_dir / "benchmarks"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     drugs_df = pd.read_parquet(proc_dir / "drugs_canonical.parquet")
@@ -269,7 +269,7 @@ def run_phase3c_shortcut_audit(
             strict=True,
         )
     }
-    null_max = cfg.phase0_kill_test.target_null_max_log2_tpm1
+    null_max = cfg.target_null_audit.target_null_max_log2_tpm1
 
     drug_list = _as_series(valid_drugs, "drug").astype(str).tolist()
     smiles_list = _as_series(valid_drugs, "parent_smiles").astype(str).tolist()
@@ -320,7 +320,7 @@ def run_phase3c_shortcut_audit(
         "naive_random_audit_only": "fold_naive_random_audit_only",
     }
 
-    n_boot = cfg.phase0_kill_test.bootstrap_resamples
+    n_boot = cfg.target_null_audit.bootstrap_resamples
     split_results: dict[str, Any] = {}
     for axis_name, col in split_axes.items():
         folds = _as_series(vd, col).astype(int).to_numpy()
@@ -346,7 +346,7 @@ def run_phase3c_shortcut_audit(
         "drug_shortcut_audit_by_split": split_results,
     }
 
-    (out_dir / "phase3c_shortcut_audit_summary.json").write_text(
+    (out_dir / "shortcut_audit_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

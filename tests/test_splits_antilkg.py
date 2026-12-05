@@ -1,4 +1,4 @@
-"""Phase 2 automated anti-leakage and test-fold mutation-invariance tests."""
+"""Automated anti-leakage and test-fold mutation-invariance tests."""
 
 import numpy as np
 import pandas as pd

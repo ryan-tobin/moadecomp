@@ -1,10 +1,10 @@
-"""Unit tests for Phase 0B Gate 2 parsing, cosine similarity, and SVD subspace summary."""
+"""Unit tests for target-null audit parsing, cosine similarity, and SVD subspace summary."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from moadecomp.eval.phase0_gate2 import (
+from moadecomp.eval.target_null_audit import (
     cosine_similarity_vec,
     parse_pert_key,
     summarize_subspace_svd,

@@ -1,4 +1,4 @@
-"""Phase 5B & 5C: Open Targets / ChEMBL clinical safety audit & pan-atlas catalog."""
+"""Open Targets / ChEMBL clinical safety audit & pan-atlas catalog."""
 
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ from rdkit import Chem, rdBase
 from scipy.stats import fisher_exact, mannwhitneyu, spearmanr
 
 from moadecomp.config import ExperimentConfig
-from moadecomp.data.phase0_pie import _as_dataframe, _as_series
-from moadecomp.eval.phase0_plate_check import canonical_base_drug
+from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.plate_control_audit import canonical_base_drug
 
 rdBase.DisableLog("rdApp.*")
 
@@ -401,19 +401,19 @@ def _fisher_2x2(a_pos_flag: np.ndarray, b_group_flag: np.ndarray) -> dict[str, A
     }
 
 
-def run_phase5b_clinical_and_catalog(
+def run_clinical_catalog(
     cfg: ExperimentConfig,
     force_refresh: bool = False,
 ) -> dict[str, Any]:
-    """Run Phase 5B clinical safety audit and export Phase 5C pan-atlas Supplementary Table S2."""
+    """Run clinical safety audit and export pan-atlas Supplementary Table S2."""
     raw_dir = cfg.paths.raw_dir
     proc_dir = cfg.paths.processed_dir
     res_dir = cfg.paths.results_dir
-    out_dir = res_dir / "phase5"
+    out_dir = res_dir / "validation"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     drugs_df = pd.read_parquet(proc_dir / "drugs_canonical.parquet")
-    pan_df = pd.read_csv(res_dir / "phase3/pan_atlas_moa_decomposition.csv")
+    pan_df = pd.read_csv(res_dir / "benchmarks/pan_atlas_moa_decomposition.csv")
 
     cache_path = raw_dir / "opentargets/tahoe_drugs_clinical_cache.json"
     receipt_path = raw_dir / "download_receipt.json"
@@ -495,8 +495,8 @@ def run_phase5b_clinical_and_catalog(
     clin_df = pd.DataFrame(clin_rows)
 
     # Merge Replogle K562 & RPE1 rank gains for Supplementary Table S2
-    k562_path = res_dir / "phase3/phase3b_replogle_k562_per_drug.csv"
-    rpe1_path = out_dir / "phase5a_rpe1_per_drug.csv"
+    k562_path = res_dir / "benchmarks/replogle_k562_per_drug.csv"
+    rpe1_path = out_dir / "replogle_rpe1_per_drug.csv"
 
     s2 = pan_df.merge(
         _as_dataframe(drugs_df[["drug", "parent_smiles", "murcko_scaffold"]]),
@@ -692,7 +692,7 @@ def run_phase5b_clinical_and_catalog(
         "n_rows_supplementary_table_s2": int(len(s2)),
     }
 
-    (out_dir / "phase5b_clinical_translation_summary.json").write_text(
+    (out_dir / "clinical_translation_summary.json").write_text(
         json.dumps(summary, indent=2), encoding="utf-8"
     )
     return summary

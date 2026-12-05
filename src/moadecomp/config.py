@@ -16,7 +16,7 @@ class PathsConfig(BaseModel):
     results_dir: Path = Path("results")
 
 
-class Phase0KillTestConfig(BaseModel):
+class TargetNullAuditConfig(BaseModel):
     target_null_max_log2_tpm1: float = Field(default=1.0, ge=0.0)
     target_high_min_log2_tpm1: float = Field(default=4.0, gt=0.0)
     min_null_lines_per_drug: int = Field(default=5, ge=2)
@@ -27,7 +27,7 @@ class Phase0KillTestConfig(BaseModel):
     bootstrap_resamples: int = Field(default=2000, ge=100)
 
     @model_validator(mode="after")
-    def _check_expression_gap(self) -> Phase0KillTestConfig:
+    def _check_expression_gap(self) -> TargetNullAuditConfig:
         if self.target_high_min_log2_tpm1 <= self.target_null_max_log2_tpm1:
             raise ValueError(
                 "target_high_min_log2_tpm1 must be strictly greater than target_null_max_log2_tpm1"
@@ -47,14 +47,14 @@ class ExperimentConfig(BaseModel):
     seed: int = 42
     multi_seeds: list[int] = Field(default_factory=lambda: [42, 137, 2026])
     paths: PathsConfig = Field(default_factory=PathsConfig)
-    phase0_kill_test: Phase0KillTestConfig = Field(default_factory=Phase0KillTestConfig)
+    target_null_audit: TargetNullAuditConfig = Field(default_factory=TargetNullAuditConfig)
     splits: SplitsConfig = Field(default_factory=SplitsConfig)
 
 
 class DataSourceEntry(BaseModel):
     provider: str
     license: str
-    phase: int = Field(ge=0, le=7)
+    tier: str
     sha256: str | None = None
     repo_id: str | None = None
     revision: str | None = None

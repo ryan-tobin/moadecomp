@@ -1,4 +1,4 @@
-"""Phase 0A data fetching, HuggingFace inventory, and SHA-256 receipt logging."""
+"""Tahoe-100M metadata fetching, HuggingFace inventory, and SHA-256 receipt logging."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def inventory_hf_pseudobulk_files() -> dict[str, list[str]]:
     return inventory
 
 
-def fetch_phase0_assets(
+def fetch_tahoe_assets(
     raw_dir: Path,
     depmap_source_dir: Path | None = None,
 ) -> dict[str, Any]:
@@ -112,11 +112,11 @@ def fetch_phase0_assets(
                 "sha256": sha256_file(dst),
             }
 
-    # 3. Inventory remote pseudobulk/DE paths for Phase 0B
+    # 3. Inventory remote pseudobulk/DE paths
     inventory = inventory_hf_pseudobulk_files()
-    inv_path = raw_dir / "phase0_hf_inventory.json"
+    inv_path = raw_dir / "tahoe_hf_inventory.json"
     inv_path.write_text(json.dumps(inventory, indent=2), encoding="utf-8")
 
-    receipt_path = raw_dir / "phase0_receipt.json"
+    receipt_path = raw_dir / "tahoe_receipt.json"
     receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     return {"receipt_path": str(receipt_path), "inventory_path": str(inv_path), "receipt": receipt}
