@@ -1,4 +1,4 @@
-manifest_version: "0.1.0"
+manifest_version: "0.2.0"
 project: "moadecomp"
 
 sources:
@@ -15,11 +15,18 @@ sources:
     phase: 0
     sha256: null
 
-  tahoe100m_pseudobulk:
+  pie_tahoe100m_preprocessed:
     provider: "huggingface"
-    repo_id: "tahoebio/Tahoe-100M"
+    repo_id: "arcinstitute/PIE_tahoe100m"
     revision: "main"
-    path_prefix: "metadata/pseudobulk_differential_expression/"
+    files:
+      - "preprocessed/meta.json"
+      - "preprocessed/contexts.yaml"
+      - "preprocessed/pert_ids.npy"
+      - "preprocessed/ctx_ids.npy"
+      - "preprocessed/ctrl_means.npy"
+      - "preprocessed/lfc_true.npy"
+      - "preprocessed/fdr.npy"
     license: "CC-BY-4.0"
     phase: 0
     sha256: null
@@ -42,19 +49,30 @@ sources:
     phase: 0
     sha256: null
 
-  depmap_prism_viability:
-    provider: "depmap_prism"
-    release: "PRISM_Repurposing_Public_24Q2"
-    filename: "Repurposing_Public_24Q2_Extended_Primary_Data_Matrix.csv"
+  depmap_chronos_essentiality:
+    provider: "depmap"
+    release: "24Q4"
+    filename: "CRISPRGeneEffect.csv"
     url: "https://depmap.org/portal/data_page/?tab=allData"
     license: "CC-BY-4.0"
-    phase: 0
+    phase: 1
     sha256: null
 
-  replogle_perturbseq:
+  depmap_prism_24q2:
     provider: "figshare"
-    study: "Replogle et al. 2022 (K562/RPE1 gwps pseudobulk)"
-    url: "https://plus.figshare.com/articles/dataset/_Mapping_information-rich_genotype-phenotype_landscapes_with_genome-scale_Perturb-seq_Replogle_et_al_2022_processed_Perturb-seq_datasets/20029387"
+    release: "Repurposing_Public_24Q2"
+    url: "https://api.figshare.com/v2/articles/25917643"
     license: "CC-BY-4.0"
-    phase: 0
+    phase: 1
+    sha256: null
+
+  replogle_perturbseq_2022:
+    provider: "figshare"
+    study: "Replogle et al. 2022 (K562 gwps + RPE1 pseudobulk)"
+    url: "https://api.figshare.com/v2/articles/20029387"
+    files:
+      - "K562_gwps_normalized_bulk_01.h5ad"
+      - "rpe1_normalized_bulk_01.h5ad"
+    license: "CC-BY-4.0"
+    phase: 1
     sha256: null

@@ -11,6 +11,8 @@ from rich.table import Table
 
 from moadecomp import __version__
 from moadecomp.config import load_data_manifest, load_experiment_config
+from moadecomp.data.curate_phase1 import run_phase1_curation
+from moadecomp.data.fetch_phase1 import fetch_phase1_assets
 from moadecomp.data.phase0_fetch import fetch_phase0_assets
 from moadecomp.data.phase0_pie import run_phase0_pie_inspection
 from moadecomp.data.phase0_replogle import fetch_replogle_bulk
@@ -289,6 +291,58 @@ def phase0_gate3(
         for cname, metrics in block["conditions"].items():
             console.print(f"  {cname}: {metrics}")
         console.print(f"  Bootstrap CIs: {block['paired_bootstrap']}")
+
+
+@app.command("phase1-fetch")
+def phase1_fetch(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    depmap_source_dir: Annotated[
+        Path | None, typer.Option(help="Directory containing existing DepMap raw CSVs.")
+    ] = None,
+) -> None:
+    """Fetch PRISM 24Q2 + Replogle RPE1, copy Chronos, and write unified download_receipt.json."""
+    exp_cfg = load_experiment_config(experiment)
+    receipt = fetch_phase1_assets(
+        raw_dir=exp_cfg.paths.raw_dir,
+        depmap_source_dir=depmap_source_dir,
+    )
+    console.print(
+        f"[green]Verified {receipt['n_files_verified']} raw files[/green] -> "
+        f"data/raw/download_receipt.json"
+    )
+    console.print(f"PRISM Figshare files: {receipt['prism_available_figshare_files']}")
+    for name, schema in receipt["phase1_new_schemas"].items():
+        console.print(f"\n[bold]{name}[/bold]: {schema}")
+
+
+@app.command("phase1-curate")
+def phase1_curate(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+) -> None:
+    """Build Phase 1 canonical 1:1 tables and write curation_exclusion_log.json."""
+    exp_cfg = load_experiment_config(experiment)
+    log = run_phase1_curation(exp_cfg)
+    cl = log["cell_lines"]
+    dp = log["drugs_and_prism"]
+    console.print(
+        f"[green]Phase 1 Curation Complete.[/green] "
+        f"Cells: {cl['n_in_depmap_expr']}/{cl['n_sequenced_contexts']} expr, "
+        f"{cl['n_in_depmap_chronos']} chronos, {cl['n_in_prism_24q2']} PRISM "
+        f"(rescued={cl['n_rescued_via_model_csv']})"
+    )
+    console.print(
+        f"Drugs: {dp['n_tahoe_drugs_total']} total -> {dp['n_unique_parent_compounds']} "
+        f"unique parents ({dp['n_salt_duplicate_entries_collapsed']} salt duplicates collapsed), "
+        f"{dp['n_unique_murcko_scaffolds']} Murcko scaffolds, "
+        f"{dp['n_matched_prism_matrix_drugs']} matched in PRISM "
+        f"({dp['n_prism_viability_drug_cell_pairs']} drug-cell pairs)"
+    )
+    console.print(f"Tahoe vs PRISM target concordance: {dp['target_concordance_counts']}")
+    console.print(f"Replogle active targets: {log['replogle_screens']}")
 
 
 if __name__ == "__main__":
