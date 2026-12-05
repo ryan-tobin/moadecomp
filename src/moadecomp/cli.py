@@ -26,6 +26,8 @@ from moadecomp.eval.phase3_replogle_ablation import run_phase3b_replogle_ablatio
 from moadecomp.eval.phase3_shortcut_audit import run_phase3c_shortcut_audit
 from moadecomp.eval.phase4_gpu_prep import build_phase4_gpu_bundle
 from moadecomp.eval.phase4_rigor_audit import run_phase4a_rigor_audit
+from moadecomp.eval.phase5_clinical_catalog import run_phase5b_clinical_and_catalog
+from moadecomp.eval.phase5_rpe1_external import run_phase5a_rpe1_external
 from moadecomp.features.splits import build_phase2_splits
 
 app = typer.Typer(
@@ -495,6 +497,65 @@ def phase4_prep_gpu(
         f"[green]Built Modal GPU bundle:[/green] data/interim/phase4b_gpu_bundle.npz \
         ({mb:.1f} MB) | "
         f"drugs={meta['n_drugs']}, cells={meta['n_cells']}, pairs={meta['n_cell_drug_pairs_5uM']}"
+    )
+
+
+@app.command("phase5-rpe1")
+def phase5_rpe1(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to evaluate.")] = 5.0,
+) -> None:
+    """Run Phase 5A: Frozen external validation on untouched Replogle RPE1 Perturb-seq."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_phase5a_rpe1_external(exp_cfg, dose_uM=dose_um)
+    console.print(
+        f"[bold cyan]Phase 5A External Validation: Replogle RPE1[/bold cyan] "
+        f"(targets={summary['n_replogle_rpe1_targets']}, "
+        f"active={summary['n_crispri_active_rpe1_targets']}, "
+        f"shared_expr_genes={summary['n_shared_genes_expressed']})"
+    )
+    for mode in ("oof_target_family_5fold", "frozen_full_tahoe_deployment"):
+        console.print(f"\n[bold underline]{mode}[/bold underline]")
+        for sname, block in summary[mode].items():
+            console.print(f"\n[bold]{sname}[/bold]")
+            for cname, m in block["conditions"].items():
+                console.print(
+                    f"  {cname:24s} n={m['n_drugs']} | mean={m['mean_pct_rank']:.4f} "
+                    f"{m['mean_pct_ci95']} | top1%={m['top1pct_recall']:.4f} | "
+                    f"top5%={m['top5pct_recall']:.4f} | MRR={m['mrr']:.5f}"
+                )
+
+
+@app.command("phase5-clinical")
+def phase5_clinical(
+    experiment: Annotated[Path, typer.Option(help="Path to experiment YAML.")] = Path(
+        "configs/experiment_default.yaml"
+    ),
+    force_refresh: Annotated[
+        bool, typer.Option(help="Re-query ChEMBL & Open Targets even if local cache exists.")
+    ] = False,
+) -> None:
+    """Run Phase 5B/5C: Open Targets & ChEMBL clinical safety audit and export Table S2."""
+    exp_cfg = load_experiment_config(experiment)
+    summary = run_phase5b_clinical_and_catalog(exp_cfg, force_refresh=force_refresh)
+    cc = summary["clinical_counts_mapped_parents"]
+    console.print(
+        f"[bold cyan]Phase 5B Clinical Audit & Table S2 Complete[/bold cyan]\n"
+        f"Mapped parents: {summary['n_unique_parents_mapped_chembl']} / "
+        f"{summary['n_unique_parents_total']} ChEMBL | "
+        f"{summary['n_unique_parents_mapped_opentargets']} Open Targets\n"
+        f"Clinical counts: {cc}\n"
+        f"All-parent safety warning vs nuis_frac: "
+        f"{summary['tests_all_mapped_parents']['nuis_frac_safety_warning_vs_none']}\n"
+        f"Approved-only safety warning vs nuis_frac: "
+        f"{summary['tests_approved_parents_only']['nuis_frac_safety_warning_vs_none']}\n"
+        f"Target-null PRISM killers (>=3) spotlight: "
+        f"{len(summary['tests_target_null_prism_killers']['spotlight_target_null_killers_ge3'])} \
+            drugs\n"
+        f"Exported: {summary['supplementary_table_s2_path']} "
+        f"({summary['n_rows_supplementary_table_s2']} rows)"
     )
 
 
