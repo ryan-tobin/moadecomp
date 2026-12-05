@@ -53,6 +53,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["data", "results", ".venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -67,3 +68,5 @@ pythonVersion = "3.11"
 typeCheckingMode = "standard"
 venvPath = "."
 venv = ".venv"
+include = ["src", "tests"]
+exclude = ["data", "results", ".venv", "**/__pycache__", "**/.*"]
