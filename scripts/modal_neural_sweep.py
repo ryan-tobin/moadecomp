@@ -527,6 +527,7 @@ def _eval_dual_encoder_pairs(
         c_idx_use = c_idx_use[perm]
 
     r_full_all: list[float] = []
+    r_cell_off_sub_all: list[float] = []
     r_res_all: list[float] = []
     r_all5_all: list[float] = []
     true_nuis_e: list[float] = []
@@ -538,6 +539,8 @@ def _eval_dual_encoder_pairs(
     pds_res_all: list[float] = []
     pds_all5_all: list[float] = []
     within_drug_cell_rs: list[float] = []
+    within_drug_inter_rs: list[float] = []
+    dummy_cell_mean_rs: list[float] = []
 
     for f in sorted(set(pair_folds.tolist())):
         te = pair_folds == int(f)
@@ -569,6 +572,13 @@ def _eval_dual_encoder_pairs(
         y_tr = y_pair[tr].astype(np.float32)
         y_te = y_pair[te].astype(np.float64)
 
+        # Static per-cell-line training means mu_c (using true pair_cell_idx on training fold)
+        tr_global_mean = y_tr.mean(axis=0).astype(np.float64)
+        tr_c_ids = pair_cell_idx[tr]
+        mu_c: dict[int, Any] = {}
+        for cid in np.unique(tr_c_ids).tolist():
+            mu_c[int(cid)] = y_tr[tr_c_ids == int(cid)].mean(axis=0).astype(np.float64)
+
         # Fit target-null and all-drug bases strictly on training-fold drug means
         tr_null_rows = y_pair[tr & pair_is_null].astype(np.float32)
         tr_null_d = pair_drug_idx[tr & pair_is_null]
@@ -580,11 +590,6 @@ def _eval_dual_encoder_pairs(
         b_all5 = _fit_svd_basis(tr_all_drug_means, k=null_k)
         tr_drug_mean = tr_all_drug_means.mean(axis=0, keepdims=True)
         b_gm1 = _unit_vec(tr_drug_mean)
-
-        _, y_tr_res = _decompose(y_tr, b_null5)
-        res_mean = y_tr_res.mean(axis=0, keepdims=True)
-        _, y_tr_a5_res = _decompose(y_tr, b_all5)
-        a5_mean = y_tr_a5_res.mean(axis=0, keepdims=True)
 
         p_te = _train_residual_mlp(
             x_tr,
@@ -601,18 +606,29 @@ def _eval_dual_encoder_pairs(
 
         y_te_nuis, y_te_res = _decompose(y_te, b_null5)
         p_nuis, p_res = _decompose(p_te, b_null5)
-        _, y_te_a5_res = _decompose(y_te, b_all5)
-        _, p_a5_res = _decompose(p_te, b_all5)
 
         r_full_all.extend(_profile_pearson(y_te, p_te).tolist())
-        r_res_all.extend(_profile_pearson(y_te_res - res_mean, p_res - res_mean).tolist())
-        r_all5_all.extend(_profile_pearson(y_te_a5_res - a5_mean, p_a5_res - a5_mean).tolist())
 
-        # Within-drug across-cell generalization (independent of memorized drug identity!)
+        # Subtract training cell-line static offset mu_c (when test cell seen in train)
+        te_cells = pair_cell_idx[te]
+        cell_offset_mat = np.vstack(
+            [mu_c.get(int(cid), tr_global_mean) for cid in te_cells.tolist()]
+        )
+        y_te_csub = y_te - cell_offset_mat
+        p_te_csub = p_te - cell_offset_mat
+        r_cell_off_sub_all.extend(_profile_pearson(y_te_csub, p_te_csub).tolist())
+
+        # Within-drug across-cell r: raw vs. cell-offset-subtracted interaction vs. dummy mu_c
         te_drugs = pair_drug_idx[te]
         within_drug_cell_rs.extend(_within_drug_across_cell_r(y_te, p_te, te_drugs, min_cells=5))
+        within_drug_inter_rs.extend(
+            _within_drug_across_cell_r(y_te_csub, p_te_csub, te_drugs, min_cells=5)
+        )
+        dummy_cell_mean_rs.extend(
+            _within_drug_across_cell_r(y_te, cell_offset_mat, te_drugs, min_cells=5)
+        )
 
-        # Per-drug consensus PDS within test fold across all 5 matched-rank controls
+        # Per-drug consensus PDS AND consensus residual r within test fold (zero shrinkage bias!)
         if len(np.unique(te_drugs)) >= 5:
             yt_d = _group_mean_by_id(y_te, te_drugs)
             yp_d = _group_mean_by_id(p_te, te_drugs)
@@ -631,6 +647,9 @@ def _eval_dual_encoder_pairs(
             m_a5 = ytr_a5.mean(axis=0, keepdims=True)
             _, ytd_a5 = _decompose(yt_d, b_all5)
             _, ypd_a5 = _decompose(yp_d, b_all5)
+
+            r_res_all.extend(_profile_pearson(ytd_n5 - m_n5, ypd_n5 - m_n5).tolist())
+            r_all5_all.extend(_profile_pearson(ytd_a5 - m_a5, ypd_a5 - m_a5).tolist())
 
             pds_full_all.extend(_within_fold_pds(yt_d, yp_d).tolist())
             pds_gm_sub_all.extend(
@@ -656,10 +675,17 @@ def _eval_dual_encoder_pairs(
     med_pred_e = float(np.median(pred_nuis_e))
     return {
         "r_full": round(float(np.mean(r_full_all)), 4),
-        "r_residual_centered": round(float(np.mean(r_res_all)), 4),
-        "r_all_drugs_svd_k5": round(float(np.mean(r_all5_all)), 4),
+        "r_cell_offset_subtracted": round(float(np.mean(r_cell_off_sub_all)), 4),
+        "r_residual_centered": round(float(np.mean(r_res_all)), 4) if r_res_all else 0.0,
+        "r_all_drugs_svd_k5": round(float(np.mean(r_all5_all)), 4) if r_all5_all else 0.0,
         "within_drug_across_cell_median_r": (
             round(float(np.median(within_drug_cell_rs)), 4) if within_drug_cell_rs else 0.0
+        ),
+        "within_drug_cell_interaction_r": (
+            round(float(np.median(within_drug_inter_rs)), 4) if within_drug_inter_rs else 0.0
+        ),
+        "dummy_cell_mean_within_drug_r": (
+            round(float(np.median(dummy_cell_mean_rs)), 4) if dummy_cell_mean_rs else 0.0
         ),
         "pds_full_within_fold": round(float(np.mean(pds_full_all)), 4) if pds_full_all else 0.5,
         "pds_global_mean_sub_within_fold": (
@@ -693,7 +719,12 @@ def run_h100_task(task_name: str) -> dict[str, Any]:
     import torch
 
     t0 = time.time()
-    ckpt_dir = Path(f"{VOL_PATH}/results_v2")
+    v3_tasks = {"dual_encoder_drug_splits", "dual_encoder_cell_splits"}
+    ckpt_dir = (
+        Path(f"{VOL_PATH}/results_v3")
+        if task_name in v3_tasks
+        else Path(f"{VOL_PATH}/results_v2")
+    )
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = ckpt_dir / f"{task_name}.json"
     if ckpt_path.exists():
@@ -1032,7 +1063,7 @@ def main() -> None:
         agg_summary.append(row)
 
     summary = {
-        "sweep_version": "v2_leak_free_matched_rank",
+        "sweep_version": "v3_dual_encoder_consensus_r_and_cell_interaction",
         "total_wall_clock_sec": round(time.time() - t_start, 1),
         "n_parallel_h100_tasks": len(tasks),
         "timings_by_task": timings,

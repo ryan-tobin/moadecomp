@@ -522,7 +522,7 @@ def run_shortcut_audit(
     y_null_only = y_null_only[keep]
     has_null = has_null[keep]
 
-    parent_ids = _as_series(vd, "parent_id").astype(str).tolist()
+    parent_stereo_ids = _as_series(vd, "parent_stereo_id").astype(str).tolist()
     is_expr_de = (
         _as_series(vd, "stratum")
         .isin(["D_ubiquitous_or_mid_single", "E_multi_target_expressed"])
@@ -554,7 +554,7 @@ def run_shortcut_audit(
             ridge_alpha=ridge_alpha,
             n_boot=n_boot,
             seed=cfg.seed,
-            parent_ids=parent_ids,
+            parent_ids=parent_stereo_ids,
             is_expr_de_mask=is_expr_de,
             log_umi=log_umi,
         )
@@ -565,7 +565,7 @@ def run_shortcut_audit(
         "ridge_alpha": ridge_alpha,
         "n_expressed_genes": n_genes,
         "n_rdkit_valid_drugs_evaluated": int(len(vd)),
-        "n_unique_parents_evaluated": len(set(parent_ids)),
+        "n_unique_parents_evaluated": len(set(parent_stereo_ids)),
         "n_target_null_basis_drugs": int(has_null.sum()),
         "drug_shortcut_audit_by_split": split_results,
     }

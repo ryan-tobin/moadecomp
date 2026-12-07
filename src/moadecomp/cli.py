@@ -71,7 +71,7 @@ def verify_config(
     console.print(table)
     console.print(
         f"[green]Config valid.[/green] Seed={exp_cfg.seed}, "
-        f"well_grouping={exp_cfg.splits.enforce_well_grouping}, "
+        f"plate_triplet_grouping={exp_cfg.splits.enforce_plate_triplet_grouping}, "
         f"null_thresh<={exp_cfg.target_null_audit.target_null_max_log2_tpm1}, "
         f"high_thresh>={exp_cfg.target_null_audit.target_high_min_log2_tpm1}"
     )

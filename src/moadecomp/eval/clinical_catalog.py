@@ -15,6 +15,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from rdkit import Chem, rdBase
+from rich.progress import track
 from scipy.stats import fisher_exact, mannwhitneyu, spearmanr
 
 from moadecomp.config import ExperimentConfig
@@ -40,7 +41,7 @@ def _http_json(
     url: str,
     payload: dict[str, Any] | None = None,
     retries: int = 4,
-    timeout: float = 30.0,
+    timeout: float = 60.0,
 ) -> dict[str, Any]:
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     data_bytes: bytes | None = None
@@ -126,18 +127,19 @@ def _fetch_and_cache_clinical_metadata(
     receipt_path: Path,
     force_refresh: bool = False,
 ) -> dict[str, Any]:
-    """Map unique Tahoe parent compounds to ChEMBL + Open Targets and cache locally."""
+    """Map unique Tahoe parent_stereo_id compounds to ChEMBL + Open Targets and cache."""
     if cache_path.exists() and not force_refresh:
         return json.loads(cache_path.read_text(encoding="utf-8"))
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # 1. Build unique parent list with RDKit full 27-char InChIKey + representative base name
+    # 1. Build unique parent_stereo_id list (359 entries) with RDKit 27-char InChIKey + names
     parents: list[dict[str, str]] = []
-    for pid_key, grp in drugs_df.groupby("parent_id", sort=True):
-        pid = str(pid_key)
+    for psid_key, grp in drugs_df.groupby("parent_stereo_id", sort=True):
+        psid = str(psid_key)
+        pid = str(_as_series(grp, "parent_id").iloc[0])
         smi = str(_as_series(grp, "parent_smiles").iloc[0] or "")
-        drug_names = _as_series(grp, "drug").astype(str).tolist()
+        drug_names = sorted(_as_series(grp, "drug").astype(str).tolist())
         base_name = canonical_base_drug(drug_names[0])
         ik_full = ""
         if smi:
@@ -146,6 +148,7 @@ def _fetch_and_cache_clinical_metadata(
                 ik_full = str(Chem.MolToInchiKey(mol) or "")
         parents.append(
             {
+                "parent_stereo_id": psid,
                 "parent_id": pid,
                 "inchikey_full": ik_full,
                 "base_name": base_name,
@@ -153,15 +156,71 @@ def _fetch_and_cache_clinical_metadata(
             }
         )
 
-    # 2. Tier 1: Batch ChEMBL lookup by exact 27-char standard_inchi_key
+    # Load existing cache for incremental stereo upgrade (avoids redundant slow EBI hits)
+    existing: dict[str, Any] | None = None
+    if cache_path.exists():
+        existing = json.loads(cache_path.read_text(encoding="utf-8"))
+    old_pmap: dict[str, dict[str, Any]] = (
+        dict(existing.get("parent_mappings", {})) if existing is not None else {}
+    )
+    old_warns: dict[str, list[dict[str, Any]]] = (
+        dict(existing.get("chembl_warnings", {})) if existing is not None else {}
+    )
+    old_ot: dict[str, dict[str, Any]] = (
+        dict(existing.get("opentargets_drugs", {})) if existing is not None else {}
+    )
+
+    # Identify flat-SMILES InChIKey collisions & multi-stereoisomer parent_ids
+    ik_counts: dict[str, int] = {}
+    pid_stereo_sets: dict[str, set[str]] = {}
+    for p in parents:
+        pid_stereo_sets.setdefault(p["parent_id"], set()).add(p["parent_stereo_id"])
+        if p["inchikey_full"]:
+            ik_counts[p["inchikey_full"]] = ik_counts.get(p["inchikey_full"], 0) + 1
+    multi_stereo_pids = {pid for pid, sset in pid_stereo_sets.items() if len(sset) > 1}
+    colliding_flat_psids = {
+        p["parent_stereo_id"]
+        for p in parents
+        if ":" in p["parent_stereo_id"]
+        or ("-UHFFFAOYSA-" in p["inchikey_full"] and ik_counts.get(p["inchikey_full"], 0) > 1)
+    }
+
+    reused_mappings: dict[str, dict[str, Any]] = {}
+    to_fetch: list[dict[str, str]] = []
+    for p in parents:
+        psid = p["parent_stereo_id"]
+        pid = p["parent_id"]
+        if psid not in colliding_flat_psids and pid not in multi_stereo_pids:
+            old_ent = old_pmap.get(psid) or old_pmap.get(pid)
+            if old_ent and str(old_ent.get("resolved_chembl_id") or ""):
+                reused_mappings[psid] = dict(old_ent)
+                continue
+        to_fetch.append(p)
+
+    # 2. Tier 1: Batch ChEMBL lookup by exact 27-char standard_inchi_key (non-colliding only!)
+    chembl_available = True
     ik_to_mols: dict[str, list[dict[str, Any]]] = {}
-    valid_iks = sorted({p["inchikey_full"] for p in parents if p["inchikey_full"]})
-    for start in range(0, len(valid_iks), 35):
-        batch = valid_iks[start : start + 35]
+    valid_iks = sorted(
+        {
+            p["inchikey_full"]
+            for p in to_fetch
+            if p["inchikey_full"] and p["parent_stereo_id"] not in colliding_flat_psids
+        }
+    )
+    for start in track(
+        range(0, len(valid_iks), 12), description="ChEMBL Tier 1 (exact InChIKey)"
+    ):
+        if not chembl_available:
+            break
+        batch = valid_iks[start : start + 12]
         qs = urllib.parse.urlencode(
             {"molecule_structures__standard_inchi_key__in": ",".join(batch), "limit": 200}
         )
-        res = _http_json(f"{CHEMBL_BASE}/molecule.json?{qs}")
+        try:
+            res = _http_json(f"{CHEMBL_BASE}/molecule.json?{qs}", retries=2, timeout=20.0)
+        except RuntimeError:
+            chembl_available = False
+            break
         for m in res.get("molecules", []):
             ik = str((m.get("molecule_structures") or {}).get("standard_inchi_key") or "")
             if ik:
@@ -170,36 +229,20 @@ def _fetch_and_cache_clinical_metadata(
 
     parent_to_chembl: dict[str, dict[str, Any]] = {}
     unmapped: list[dict[str, str]] = []
-    for p in parents:
-        mols = ik_to_mols.get(p["inchikey_full"], [])
+    for p in to_fetch:
+        psid = p["parent_stereo_id"]
+        mols = (
+            ik_to_mols.get(p["inchikey_full"], [])
+            if psid not in colliding_flat_psids
+            else []
+        )
         if mols:
             best = _pick_best_chembl_mol(mols)
-            parent_to_chembl[p["parent_id"]] = {"match_tier": "chembl_inchikey_exact", "mol": best}
+            parent_to_chembl[psid] = {"match_tier": "chembl_inchikey_exact", "mol": best}
         else:
             unmapped.append(p)
 
-    # 3. Tier 2: Connectivity-block (14-char) fallback in ChEMBL
-    still_unmapped: list[dict[str, str]] = []
-    for p in unmapped:
-        pid = p["parent_id"]
-        if len(pid) == 14 and pid.isupper() and pid.isalpha():
-            qs = urllib.parse.urlencode(
-                {"molecule_structures__standard_inchi_key__istartswith": pid, "limit": 20}
-            )
-            try:
-                res = _http_json(f"{CHEMBL_BASE}/molecule.json?{qs}")
-                mols = res.get("molecules", [])
-            except RuntimeError:
-                mols = []
-            if mols:
-                best = _pick_best_chembl_mol(mols)
-                parent_to_chembl[pid] = {"match_tier": "chembl_inchikey_conn14", "mol": best}
-                time.sleep(0.1)
-                continue
-            time.sleep(0.1)
-        still_unmapped.append(p)
-
-    # 4. Tier 3: Open Targets exact-name drug search fallback for biologics/salts/inorganics
+    # 3. Tier 2: Exact drug-name lookup via ChEMBL pref_name__iexact & Open Targets BEFORE conn14
     ot_search_q = """
     query searchDrug($q: String!) {
       search(queryString: $q, entityNames: ["drug"], page: {index: 0, size: 5}) {
@@ -207,136 +250,233 @@ def _fetch_and_cache_clinical_metadata(
       }
     }
     """
-    for p in still_unmapped:
-        pid = p["parent_id"]
-        query_name = p["base_name"] or p["raw_name"]
-        try:
-            res = _http_json(
-                OT_GRAPHQL, payload={"query": ot_search_q, "variables": {"q": query_name}}
-            )
-            hits = ((res.get("data") or {}).get("search") or {}).get("hits") or []
-        except RuntimeError:
-            hits = []
-        norm_q = _norm_key(query_name)
-        matched_id = ""
-        matched_name = ""
-        for h in hits:
-            if _norm_key(str(h.get("name") or "")) == norm_q:
-                matched_id = str(h.get("id") or "")
-                matched_name = str(h.get("name") or "")
-                break
-        if matched_id:
-            parent_to_chembl[pid] = {
-                "match_tier": "opentargets_name_exact",
-                "mol": {"molecule_chembl_id": matched_id, "pref_name": matched_name},
-            }
-        time.sleep(0.08)
+    salt_paren_re = re.compile(
+        r"\s*\([^)]*(?:hydrochloride|chloride|sulfate|maleate|mesylate|hydrate|"
+        r"hemihydrate|tartrate|citrate|fumarate|phosphate|sodium|potassium|"
+        r"calcium|acetate|bromide|tosylate|besylate)[^)]*\)\s*$",
+        flags=re.IGNORECASE,
+    )
+    still_unmapped: list[dict[str, str]] = []
+    for p in track(unmapped, description="ChEMBL/OT Tier 2 (exact name)"):
+        psid = p["parent_stereo_id"]
+        desalted = salt_paren_re.sub("", p["raw_name"]).strip()
+        candidates: list[str] = []
+        for nm in (desalted, p["raw_name"], p["base_name"]):
+            cleaned = nm.strip()
+            if cleaned and cleaned not in candidates:
+                candidates.append(cleaned)
+        matched_mol: dict[str, Any] | None = None
+        matched_tier = ""
+        if chembl_available:
+            for q_name in candidates:
+                qs = urllib.parse.urlencode({"pref_name__iexact": q_name, "limit": 10})
+                try:
+                    res = _http_json(
+                        f"{CHEMBL_BASE}/molecule.json?{qs}", retries=2, timeout=20.0
+                    )
+                    mols = res.get("molecules", [])
+                except RuntimeError as exc:
+                    mols = []
+                    if "HTTP Error 5" in str(exc) or "timed out" in str(exc).lower():
+                        chembl_available = False
+                        break
+                if mols:
+                    matched_mol = _pick_best_chembl_mol(mols)
+                    matched_tier = "chembl_name_exact"
+                    break
+                time.sleep(0.08)
 
-    # Collect unique parent ChEMBL IDs (preferring hierarchy parent_chembl_id when available)
-    parent_id_to_cid: dict[str, str] = {}
-    for pid, entry in parent_to_chembl.items():
+        if matched_mol is None:
+            for q_name in candidates:
+                try:
+                    res = _http_json(
+                        OT_GRAPHQL, payload={"query": ot_search_q, "variables": {"q": q_name}}
+                    )
+                    hits = ((res.get("data") or {}).get("search") or {}).get("hits") or []
+                except RuntimeError:
+                    hits = []
+                norm_q = _norm_key(q_name)
+                for h in hits:
+                    if _norm_key(str(h.get("name") or "")) == norm_q:
+                        matched_mol = {
+                            "molecule_chembl_id": str(h.get("id") or ""),
+                            "pref_name": str(h.get("name") or ""),
+                        }
+                        matched_tier = "opentargets_name_exact"
+                        break
+                if matched_mol is not None:
+                    break
+                time.sleep(0.08)
+
+        if matched_mol is not None:
+            parent_to_chembl[psid] = {"match_tier": matched_tier, "mol": matched_mol}
+        else:
+            still_unmapped.append(p)
+
+    # 4. Tier 3: Connectivity-block (14-char) fallback in ChEMBL ONLY after exact-name fails
+    for p in track(still_unmapped, description="ChEMBL Tier 3 (conn14 fallback)"):
+        psid = p["parent_stereo_id"]
+        pid = p["parent_id"]
+        if chembl_available and len(pid) == 14 and pid.isupper() and pid.isalpha():
+            qs = urllib.parse.urlencode(
+                {"molecule_structures__standard_inchi_key__istartswith": pid, "limit": 20}
+            )
+            try:
+                res = _http_json(f"{CHEMBL_BASE}/molecule.json?{qs}", retries=2, timeout=20.0)
+                mols = res.get("molecules", [])
+            except RuntimeError as exc:
+                mols = []
+                if "HTTP Error 5" in str(exc) or "timed out" in str(exc).lower():
+                    chembl_available = False
+            if mols:
+                best = _pick_best_chembl_mol(mols)
+                parent_to_chembl[psid] = {"match_tier": "chembl_inchikey_conn14", "mol": best}
+            time.sleep(0.1)
+        elif ":" not in psid and pid in old_pmap and str(old_pmap[pid].get("resolved_chembl_id")):
+            reused_mappings[psid] = dict(old_pmap[pid])
+
+    # Merge reused mappings with newly resolved mappings (strictly keyed by parent_stereo_id)
+    final_mappings: dict[str, dict[str, Any]] = dict(reused_mappings)
+    new_cids_set: set[str] = set()
+    for psid, entry in parent_to_chembl.items():
         mol = entry["mol"]
         hier = mol.get("molecule_hierarchy") or {}
         cid = str(hier.get("parent_chembl_id") or mol.get("molecule_chembl_id") or "")
         if cid:
-            parent_id_to_cid[pid] = cid
-            entry["resolved_chembl_id"] = cid
+            new_cids_set.add(cid)
+        final_mappings[psid] = {
+            "match_tier": entry["match_tier"],
+            "resolved_chembl_id": cid,
+            "chembl_pref_name": mol.get("pref_name"),
+            "chembl_max_phase": mol.get("max_phase"),
+            "chembl_withdrawn_flag": mol.get("withdrawn_flag"),
+            "chembl_black_box_warning": mol.get("black_box_warning"),
+            "chembl_first_approval": mol.get("first_approval"),
+            "chembl_molecule_type": mol.get("molecule_type"),
+        }
 
-    all_cids = sorted(set(parent_id_to_cid.values()))
+    all_cids = sorted(
+        {
+            str(ent.get("resolved_chembl_id") or "")
+            for ent in final_mappings.values()
+            if str(ent.get("resolved_chembl_id") or "")
+        }
+    )
+    cids_for_warns = (
+        sorted(c for c in new_cids_set if c not in old_warns)
+        if existing is not None
+        else all_cids
+    )
+    cids_for_ot = (
+        sorted(c for c in new_cids_set if c not in old_ot)
+        if existing is not None
+        else all_cids
+    )
 
     # 5. Batch fetch ChEMBL drug warnings (Withdrawn & Black Box Warning records)
-    chembl_warnings: dict[str, list[dict[str, Any]]] = {}
-    for start in range(0, len(all_cids), 40):
-        batch = all_cids[start : start + 40]
-        qs = urllib.parse.urlencode({"molecule_chembl_id__in": ",".join(batch), "limit": 500})
-        res = _http_json(f"{CHEMBL_BASE}/drug_warning.json?{qs}")
-        for w in res.get("drug_warnings", []):
-            cid = str(w.get("molecule_chembl_id") or "")
-            if cid:
-                chembl_warnings.setdefault(cid, []).append(
-                    {
-                        "warning_type": w.get("warning_type"),
-                        "warning_class": w.get("warning_class"),
-                        "warning_description": w.get("warning_description"),
-                        "warning_country": w.get("warning_country"),
-                        "warning_year": w.get("warning_year"),
-                    }
+    chembl_warnings: dict[str, list[dict[str, Any]]] = dict(old_warns)
+    if chembl_available and cids_for_warns:
+        for start in track(range(0, len(cids_for_warns), 25), description="ChEMBL drug warnings"):
+            batch = cids_for_warns[start : start + 25]
+            qs = urllib.parse.urlencode({"molecule_chembl_id__in": ",".join(batch), "limit": 500})
+            try:
+                res = _http_json(
+                    f"{CHEMBL_BASE}/drug_warning.json?{qs}", retries=2, timeout=20.0
                 )
-        time.sleep(0.15)
+            except RuntimeError:
+                chembl_available = False
+                break
+            for w in res.get("drug_warnings", []):
+                cid = str(w.get("molecule_chembl_id") or "")
+                if cid:
+                    chembl_warnings.setdefault(cid, []).append(
+                        {
+                            "warning_type": w.get("warning_type"),
+                            "warning_class": w.get("warning_class"),
+                            "warning_description": w.get("warning_description"),
+                            "warning_country": w.get("warning_country"),
+                            "warning_year": w.get("warning_year"),
+                        }
+                    )
+            time.sleep(0.15)
 
     # 6. Introspect live Open Targets Drug schema & batch fetch rich clinical annotations
-    intro = _http_json(
-        OT_GRAPHQL,
-        payload={"query": '{ __type(name: "Drug") { fields { name } } }'},
+    ot_drugs: dict[str, dict[str, Any]] = dict(old_ot)
+    select_parts: list[str] = (
+        list(existing.get("ot_drug_fields_queried", [])) if existing is not None else []
     )
-    ot_fields = {
-        str(f["name"])
-        for f in (((intro.get("data") or {}).get("__type") or {}).get("fields") or [])
-    }
+    if cids_for_ot:
+        intro = _http_json(
+            OT_GRAPHQL,
+            payload={"query": '{ __type(name: "Drug") { fields { name } } }'},
+        )
+        ot_fields = {
+            str(f["name"])
+            for f in (((intro.get("data") or {}).get("__type") or {}).get("fields") or [])
+        }
+        stage_field = (
+            "maximumClinicalStage"
+            if "maximumClinicalStage" in ot_fields
+            else (
+                "maximumClinicalTrialPhase" if "maximumClinicalTrialPhase" in ot_fields else ""
+            )
+        )
+        select_parts = ["id", "name"]
+        for cand in (
+            stage_field,
+            "drugType",
+            "isApproved",
+            "hasBeenWithdrawn",
+            "blackBoxWarning",
+            "yearOfFirstApproval",
+        ):
+            if cand and cand in ot_fields:
+                select_parts.append(cand)
+        if "drugWarnings" in ot_fields:
+            select_parts.append(
+                "drugWarnings { warningType toxicityClass description year country }"
+            )
+        if "indications" in ot_fields:
+            select_parts.append("indications { count }")
+        if "adverseEvents" in ot_fields:
+            select_parts.append("adverseEvents(page: {index: 0, size: 1}) { count }")
 
-    stage_field = (
-        "maximumClinicalStage"
-        if "maximumClinicalStage" in ot_fields
-        else ("maximumClinicalTrialPhase" if "maximumClinicalTrialPhase" in ot_fields else "")
+        ot_query = (
+            "query batchDrugs($ids: [String!]!) { drugs(chemblIds: $ids) { "
+            + " ".join(select_parts)
+            + " } }"
+        )
+        for start in track(
+            range(0, len(cids_for_ot), 25), description="Open Targets clinical batch"
+        ):
+            batch = cids_for_ot[start : start + 25]
+            res = _http_json(
+                OT_GRAPHQL, payload={"query": ot_query, "variables": {"ids": batch}}
+            )
+            for d_obj in (res.get("data") or {}).get("drugs") or []:
+                if isinstance(d_obj, dict) and d_obj.get("id"):
+                    ot_drugs[str(d_obj["id"])] = d_obj
+            time.sleep(0.15)
+
+    n_mapped_chembl = sum(
+        1 for ent in final_mappings.values() if str(ent.get("resolved_chembl_id") or "")
     )
-    select_parts = ["id", "name"]
-    for cand in (
-        stage_field,
-        "drugType",
-        "isApproved",
-        "hasBeenWithdrawn",
-        "blackBoxWarning",
-        "yearOfFirstApproval",
-    ):
-        if cand and cand in ot_fields:
-            select_parts.append(cand)
-    if "drugWarnings" in ot_fields:
-        select_parts.append("drugWarnings { warningType toxicityClass description year country }")
-    if "indications" in ot_fields:
-        select_parts.append("indications { count }")
-    if "adverseEvents" in ot_fields:
-        select_parts.append("adverseEvents(page: {index: 0, size: 1}) { count }")
-
-    ot_query = (
-        "query batchDrugs($ids: [String!]!) { drugs(chemblIds: $ids) { "
-        + " ".join(select_parts)
-        + " } }"
-    )
-
-    ot_drugs: dict[str, dict[str, Any]] = {}
-    for start in range(0, len(all_cids), 40):
-        batch = all_cids[start : start + 40]
-        res = _http_json(OT_GRAPHQL, payload={"query": ot_query, "variables": {"ids": batch}})
-        for d_obj in (res.get("data") or {}).get("drugs") or []:
-            if isinstance(d_obj, dict) and d_obj.get("id"):
-                ot_drugs[str(d_obj["id"])] = d_obj
-        time.sleep(0.15)
-
     payload_out: dict[str, Any] = {
+        "cache_key": "parent_stereo_id",
         "fetched_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "sources": {"chembl_rest": CHEMBL_BASE, "opentargets_graphql": OT_GRAPHQL},
         "ot_drug_fields_queried": select_parts,
         "n_unique_parents": len(parents),
-        "n_mapped_chembl": len(parent_id_to_cid),
+        "n_mapped_chembl": n_mapped_chembl,
         "n_mapped_opentargets": len(ot_drugs),
-        "parent_mappings": {
-            pid: {
-                "match_tier": entry["match_tier"],
-                "resolved_chembl_id": entry.get("resolved_chembl_id", ""),
-                "chembl_pref_name": entry["mol"].get("pref_name"),
-                "chembl_max_phase": entry["mol"].get("max_phase"),
-                "chembl_withdrawn_flag": entry["mol"].get("withdrawn_flag"),
-                "chembl_black_box_warning": entry["mol"].get("black_box_warning"),
-                "chembl_first_approval": entry["mol"].get("first_approval"),
-                "chembl_molecule_type": entry["mol"].get("molecule_type"),
-            }
-            for pid, entry in sorted(parent_to_chembl.items())
-        },
+        "parent_mappings": {k: final_mappings[k] for k in sorted(final_mappings)},
         "chembl_warnings": chembl_warnings,
         "opentargets_drugs": ot_drugs,
     }
 
-    cache_path.write_text(json.dumps(payload_out, indent=2), encoding="utf-8")
+    cache_path.write_text(
+        json.dumps(_sanitize_json(payload_out), indent=2, allow_nan=False), encoding="utf-8"
+    )
 
     # Log SHA-256 into unified data/raw/download_receipt.json
     if receipt_path.exists():
@@ -349,7 +489,9 @@ def _fetch_and_cache_clinical_metadata(
             "fetched_utc": payload_out["fetched_utc"],
         }
         receipt["n_files_verified"] = len(files_map)
-        receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        receipt_path.write_text(
+            json.dumps(_sanitize_json(receipt), indent=2, allow_nan=False), encoding="utf-8"
+        )
 
     return payload_out
 
@@ -425,10 +567,17 @@ def run_clinical_catalog(
     chembl_warns: dict[str, list[dict[str, Any]]] = cache["chembl_warnings"]
     ot_drugs: dict[str, dict[str, Any]] = cache["opentargets_drugs"]
 
-    # Build per-parent clinical annotation table
+    # Build per-parent_stereo_id clinical annotation table (359 entries)
+    psid_to_pid = dict(
+        zip(
+            _as_series(drugs_df, "parent_stereo_id").astype(str).tolist(),
+            _as_series(drugs_df, "parent_id").astype(str).tolist(),
+            strict=True,
+        )
+    )
     clin_rows: list[dict[str, Any]] = []
-    for pid in sorted(_as_series(drugs_df, "parent_id").astype(str).unique().tolist()):
-        pm = parent_maps.get(pid, {})
+    for psid in sorted(_as_series(drugs_df, "parent_stereo_id").astype(str).unique().tolist()):
+        pm = parent_maps.get(psid) or parent_maps.get(psid_to_pid.get(psid, ""), {})
         cid = str(pm.get("resolved_chembl_id") or "")
         ot = ot_drugs.get(cid, {}) if cid else {}
         cw_list = chembl_warns.get(cid, []) if cid else []
@@ -472,7 +621,7 @@ def run_clinical_catalog(
 
         clin_rows.append(
             {
-                "parent_id": pid,
+                "parent_stereo_id": psid,
                 "chembl_id": cid,
                 "chembl_match_tier": str(pm.get("match_tier") or "unmapped"),
                 "ot_drug_name": str(ot.get("name") or pm.get("chembl_pref_name") or ""),
@@ -494,15 +643,34 @@ def run_clinical_catalog(
         )
     clin_df = pd.DataFrame(clin_rows)
 
+    # Load 5.0 uM non-DMSO QC covariates for stereo-dedup QC+RMS regression
+    samples_df = pd.read_parquet(proc_dir / "samples_canonical.parquet")
+    smp_5 = _as_dataframe(
+        samples_df[
+            (~_as_series(samples_df, "is_dmso_control"))
+            & ((_as_series(samples_df, "dose_uM") - 5.0).abs() < 1e-6)
+        ]
+    )
+    qc_by_drug = smp_5.groupby("drug", as_index=False).agg(
+        mean_tscp_count=("mean_tscp_count", "mean"),
+        mean_gene_count=("mean_gene_count", "mean"),
+    )
+    if not isinstance(qc_by_drug, pd.DataFrame):
+        raise TypeError(f"Expected DataFrame from groupby.agg, got {type(qc_by_drug).__name__}")
+
     # Merge Replogle K562 & RPE1 rank gains for Supplementary Table S2
     k562_path = res_dir / "benchmarks/replogle_k562_per_drug.csv"
     rpe1_path = out_dir / "replogle_rpe1_per_drug.csv"
 
-    s2 = pan_df.merge(
-        _as_dataframe(drugs_df[["drug", "parent_smiles", "murcko_scaffold"]]),
-        on="drug",
-        how="left",
-    ).merge(clin_df, on="parent_id", how="left")
+    s2 = (
+        pan_df.merge(
+            _as_dataframe(drugs_df[["drug", "parent_smiles", "murcko_scaffold"]]),
+            on="drug",
+            how="left",
+        )
+        .merge(clin_df, on="parent_stereo_id", how="left")
+        .merge(qc_by_drug, on="drug", how="left")
+    )
 
     # Compute canonical approval union: OT isApproved | ChEMBL max_phase >= 4.0 | Tahoe approved
     ot_appr_col = _as_series(s2, "ot_is_approved").fillna(False).astype(bool)
@@ -580,10 +748,14 @@ def run_clinical_catalog(
                 "drug": str(_as_series(grp, "drug").iloc[0]),
                 "chembl_id": cid,
                 "stratum": str(_as_series(grp, "stratum").iloc[0]),
+                "target_concordance": str(_as_series(grp, "target_concordance").iloc[0]),
                 "moa_fine": str(_as_series(grp, "moa_fine").iloc[0]),
                 "mean_nuis_frac": float(_as_series(grp, "mean_nuisance_energy_frac").mean()),
                 "mean_res_frac": float(_as_series(grp, "mean_residual_energy_frac").mean()),
                 "mean_rms_lfc": float(_as_series(grp, "mean_rms_lfc_expr").mean()),
+                "mean_tscp_count": float(_as_series(grp, "mean_tscp_count").mean()),
+                "mean_gene_count": float(_as_series(grp, "mean_gene_count").mean()),
+                "mean_null_obs_prism_lfc": float(_as_series(grp, "mean_null_obs_prism_lfc").mean()),
                 "max_prism_cytotoxic_lines": int(
                     _as_series(grp, "n_prism_cytotoxic_lines").fillna(0).max()
                 ),
@@ -651,6 +823,41 @@ def run_clinical_catalog(
     null_kill_ge3 = null_kills >= 3
     null_kill_ge1 = null_kills >= 1
 
+    # QC+RMS covariate-adjusted regression on the EXACT stereo-deduplicated parents (Fig. 6b & 6c)
+    cov_pdf = _as_dataframe(
+        pdf.dropna(subset=["mean_nuis_frac", "mean_tscp_count", "mean_gene_count", "mean_rms_lfc"])
+    ).copy()
+    x_cov_p = np.column_stack(
+        [
+            np.ones(len(cov_pdf), dtype=np.float64),
+            np.log1p(_as_series(cov_pdf, "mean_tscp_count").to_numpy(dtype=np.float64)),
+            np.log1p(_as_series(cov_pdf, "mean_gene_count").to_numpy(dtype=np.float64)),
+            _as_series(cov_pdf, "mean_rms_lfc").to_numpy(dtype=np.float64),
+        ]
+    )
+    y_cov_p = _as_series(cov_pdf, "mean_nuis_frac").to_numpy(dtype=np.float64)
+    beta_p, *_ = np.linalg.lstsq(x_cov_p, y_cov_p, rcond=None)
+    y_res_p = y_cov_p - x_cov_p @ beta_p
+    r2_cov_p = 1.0 - float(np.var(y_res_p) / max(float(np.var(y_cov_p)), 1e-12))
+    appr_cov_mask = _as_series(cov_pdf, "is_approved").to_numpy(dtype=bool)
+    mwu_raw_appr_p = mannwhitneyu(
+        y_cov_p[appr_cov_mask], y_cov_p[~appr_cov_mask], alternative="two-sided"
+    )
+    mwu_adj_appr_p = mannwhitneyu(
+        y_res_p[appr_cov_mask], y_res_p[~appr_cov_mask], alternative="two-sided"
+    )
+    approved_qc_rms_adj = {
+        "n_parents": int(len(cov_pdf)),
+        "n_approved": int(np.sum(appr_cov_mask)),
+        "n_investigational": int(np.sum(~appr_cov_mask)),
+        "r2": round(r2_cov_p, 4),
+        "raw_p": round(_safe_float(mwu_raw_appr_p.pvalue), 6),
+        "adj_p": round(_safe_float(mwu_adj_appr_p.pvalue), 6),
+        "resid_median_diff": round(
+            float(np.median(y_res_p[appr_cov_mask]) - np.median(y_res_p[~appr_cov_mask])), 4
+        ),
+    }
+
     # Spotlight table of drugs killing >=3 target-null lines in PRISM (strictly >=5 measured!)
     spotlight_df = _as_dataframe(
         pdf[
@@ -667,6 +874,8 @@ def run_clinical_catalog(
                 "drug",
                 "chembl_id",
                 "stratum",
+                "target_concordance",
+                "mean_null_obs_prism_lfc",
                 "max_null_prism_cytotoxic_lines",
                 "max_null_prism_measured",
                 "n_union_null_1_0_prism_measured",
@@ -708,6 +917,7 @@ def run_clinical_catalog(
             "nuis_frac_approved_vs_investigational": _mwu_summary(
                 nuis[appr_flag], nuis[~appr_flag]
             ),
+            "approved_vs_investigational_qc_rms_adjusted": approved_qc_rms_adj,
             "rms_lfc_safety_warning_vs_none": _mwu_summary(rms[safe_flag], rms[~safe_flag]),
             "faers_ae_vs_nuis_frac_spearman": {
                 "n": int(np.sum(faers_valid)),

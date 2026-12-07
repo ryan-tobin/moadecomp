@@ -12,6 +12,7 @@ from sklearn.model_selection import GroupKFold
 
 from moadecomp.config import ExperimentConfig
 from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.plate_control_audit import _sanitize_json
 from moadecomp.eval.target_coverage import parse_targets
 
 
@@ -289,5 +290,7 @@ def build_strict_splits(cfg: ExperimentConfig) -> dict[str, Any]:
         },
     }
 
-    (out_dir / "splits_audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
+    (out_dir / "splits_audit.json").write_text(
+        json.dumps(_sanitize_json(audit), indent=2, allow_nan=False), encoding="utf-8"
+    )
     return audit

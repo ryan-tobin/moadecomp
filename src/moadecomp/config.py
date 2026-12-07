@@ -36,7 +36,7 @@ class TargetNullAuditConfig(BaseModel):
 
 
 class SplitsConfig(BaseModel):
-    enforce_well_grouping: bool = True
+    enforce_plate_triplet_grouping: bool = True
     primary_axes: list[str] = Field(
         default_factory=lambda: [
             "murcko_scaffold",

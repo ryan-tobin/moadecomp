@@ -20,8 +20,8 @@ target_null_audit:
   bootstrap_resamples: 2000
 
 splits:
-  # Never split cell lines from the same physical well across train/test (arXiv:2611.01604)
-  enforce_well_grouping: true
+  # Never split drugs from the same dose-triplet plate batch across train/test
+  enforce_plate_triplet_grouping: true
   primary_axes:
     - "murcko_scaffold"
     - "target_family"

@@ -31,7 +31,7 @@ def run_replogle_rpe1_external(
     cfg: ExperimentConfig,
     dose_uM: float = 5.0,
     expr_min_ctrl_mean: float = 0.1,
-    null_ks: tuple[int, ...] = (1, 3, 5, 10),
+    null_ks: tuple[int, ...] = (1, 3, 5, 10, 20),
 ) -> dict[str, Any]:
     """Evaluate frozen Tahoe-trained moadecomp & matched baselines on untouched Replogle RPE1."""
     raw_dir = cfg.paths.raw_dir
@@ -204,9 +204,8 @@ def run_replogle_rpe1_external(
             "mu_tr": mu_tr,
             "b_gm1": _unit_vec(mu_tr),
             "b_umi1": _umi_slope_vec(x_all_tr, np.asarray(all_drug_umis, dtype=np.float64)),
-            "b_all1": _svd_basis(x_all_tr, 1),
-            "b_all5": _svd_basis(x_all_tr, 5),
-            "b_de5": _svd_basis(x_de_tr, 5),
+            "b_all_by_k": {k: _svd_basis(x_all_tr, k) for k in null_ks},
+            "b_de_by_k": {k: _svd_basis(x_de_tr, k) for k in null_ks},
             "b_null_c4": _svd_basis(x_null_tr.astype(np.float64) - mu_tr[None, :], 4),
             "b_all_c4": _svd_basis(x_all_tr - mu_tr[None, :], 4),
             "m4_models": {
@@ -231,9 +230,8 @@ def run_replogle_rpe1_external(
         mu_tr: np.ndarray = bundle["mu_tr"]
         b_gm1: np.ndarray = bundle["b_gm1"]
         b_umi1: np.ndarray = bundle["b_umi1"]
-        b_all1: np.ndarray = bundle["b_all1"]
-        b_all5: np.ndarray = bundle["b_all5"]
-        b_de5: np.ndarray = bundle["b_de5"]
+        b_all_by_k: dict[int, np.ndarray] = bundle["b_all_by_k"]
+        b_de_by_k: dict[int, np.ndarray] = bundle["b_de_by_k"]
         b_null_c4: np.ndarray = bundle["b_null_c4"]
         b_all_c4: np.ndarray = bundle["b_all_c4"]
         m4_models: dict[int, TargetNullSubspaceDecomposer] = bundle["m4_models"]
@@ -283,13 +281,19 @@ def run_replogle_rpe1_external(
                 "GlobalMeanSub": (v_gm_sub, rep_expr_norm),
                 "GlobalMeanProj_k1": (_proj_out(v_m1[None, :], b_gm1)[0], rep_expr_norm),
                 "UMI_Slope_Proj_k1": (_proj_out(v_m1[None, :], b_umi1)[0], rep_expr_norm),
-                "AllDrugs_SVD_k1": (_proj_out(v_m1[None, :], b_all1)[0], rep_expr_norm),
-                "AllDrugs_SVD_k5": (_proj_out(v_m1[None, :], b_all5)[0], rep_expr_norm),
-                "TargetExprDE_k5": (_proj_out(v_m1[None, :], b_de5)[0], rep_expr_norm),
                 "GMSub_plus_NullC4": (_proj_out(v_gm_sub[None, :], b_null_c4)[0], rep_expr_norm),
                 "GMSub_plus_AllC4": (_proj_out(v_gm_sub[None, :], b_all_c4)[0], rep_expr_norm),
                 "M5_prism_viab_proj": (v_m5, rep_expr_norm),
             }
+            for k in null_ks:
+                cond_vecs[f"AllDrugs_SVD_k{k}"] = (
+                    _proj_out(v_m1[None, :], b_all_by_k[k])[0],
+                    rep_expr_norm,
+                )
+                cond_vecs[f"TargetExprDE_k{k}"] = (
+                    _proj_out(v_m1[None, :], b_de_by_k[k])[0],
+                    rep_expr_norm,
+                )
             for k, model in m4_models.items():
                 cond_vecs[f"M4_null_proj_k{k}"] = (model.transform(v_m1[None, :])[0], rep_expr_norm)
             for k, jmodel in m6_models.items():
@@ -313,9 +317,8 @@ def run_replogle_rpe1_external(
         "GlobalMeanProj_k1",
         "UMI_Slope_Proj_k1",
         *[f"M4_null_proj_k{k}" for k in null_ks],
-        "AllDrugs_SVD_k1",
-        "AllDrugs_SVD_k5",
-        "TargetExprDE_k5",
+        *[f"AllDrugs_SVD_k{k}" for k in null_ks],
+        *[f"TargetExprDE_k{k}" for k in null_ks],
         "GMSub_plus_NullC4",
         "GMSub_plus_AllC4",
         "M5_prism_viab_proj",
@@ -354,6 +357,33 @@ def run_replogle_rpe1_external(
         seed=cfg.seed,
     )
 
+    def _extract_rank_block(strata: dict[str, Any], stratum_key: str) -> dict[str, Any]:
+        conds = strata.get(stratum_key, {}).get("conditions", {})
+        block: dict[str, Any] = {}
+        for family, prefix in (
+            ("TargetNull", "M4_null_proj_k"),
+            ("AllDrugs_SVD", "AllDrugs_SVD_k"),
+            ("TargetExprDE", "TargetExprDE_k"),
+        ):
+            block[family] = {
+                f"k{k}": {
+                    "mean_pct_rank": conds[f"{prefix}{k}"]["mean_pct_rank"],
+                    "mean_pct_ci95": conds[f"{prefix}{k}"]["mean_pct_ci95"],
+                    "top5pct_recall": conds[f"{prefix}{k}"]["top5pct_recall"],
+                    "mrr": conds[f"{prefix}{k}"]["mrr"],
+                }
+                for k in null_ks
+                if f"{prefix}{k}" in conds
+            }
+        return block
+
+    rank_sensitivity_rpe1: dict[str, Any] = {
+        "ks": list(null_ks),
+        "oof_active_dedup_parents": _extract_rank_block(oof_strata, "active_dedup_parents"),
+        "oof_all_dedup_parents": _extract_rank_block(oof_strata, "all_dedup_parents"),
+        "frozen_active_dedup_parents": _extract_rank_block(frozen_strata, "active_dedup_parents"),
+    }
+
     summary: dict[str, Any] = {
         "dose_uM": dose_uM,
         "external_cohort": (
@@ -365,6 +395,7 @@ def run_replogle_rpe1_external(
         "n_shared_genes_all": int(len(pie_idx_all)),
         "n_shared_genes_expressed": int(len(pie_idx_expr)),
         "n_tahoe_target_null_basis_drugs_full": int(frozen_bundle["n_null_drugs"]),
+        "rank_sensitivity_rpe1": rank_sensitivity_rpe1,
         "oof_target_family_5fold": oof_strata,
         "frozen_full_tahoe_deployment": frozen_strata,
     }

@@ -188,7 +188,6 @@ def _load_dose_drug_matrices(
         "has_null": has_null[present_mask],
         "is_expr_de": is_expr_de,
         "log_umi": log_umi,
-        "parent_ids": _as_series(vd, "parent_id").astype(str).tolist(),
         "parent_stereo_ids": _as_series(vd, "parent_stereo_id").astype(str).tolist(),
         "expr_genes": expr_genes,
     }
@@ -231,13 +230,16 @@ def _audit_rank_sweep_both(
     bundle: dict[str, Any],
     ks: tuple[int, ...] = (0, 1, 2, 3, 5, 10, 20),
     ridge_alpha: float = 100.0,
+    n_random_reps: int = 5,
+    seed: int = 42,
 ) -> dict[str, Any]:
-    """Within-fold PDS & centered r rank sensitivity for BOTH TargetNull_k and AllDrugs_SVD_k."""
+    """Within-fold PDS & centered r rank sweep for 4 basis sources (k = 0..20)."""
     vd: pd.DataFrame = bundle["drugs_df"]
     x_fp: np.ndarray = bundle["x_fp"]
     y_full: np.ndarray = bundle["y_consensus"]
     y_null: np.ndarray = bundle["y_null_only"]
     has_null: np.ndarray = bundle["has_null"]
+    is_de: np.ndarray = bundle["is_expr_de"]
     folds = _as_series(vd, "fold_murcko_scaffold").astype(int).to_numpy()
     n_drugs = int(y_full.shape[0])
 
@@ -249,9 +251,61 @@ def _audit_rank_sweep_both(
         reg = Ridge(alpha=ridge_alpha, fit_intercept=True).fit(x_fp[tr], y_full[tr])
         preds_by_fold[int(f)] = np.asarray(reg.predict(x_fp[te]), dtype=np.float64)
 
-    out: dict[str, Any] = {"TargetNull": {}, "AllDrugs_SVD": {}}
-    for mode in ("TargetNull", "AllDrugs_SVD"):
+    modes = ("TargetNull", "AllDrugs_SVD", "TargetExprDE_SVD", "RandomSubset85_SVD")
+    out: dict[str, Any] = {m: {} for m in modes}
+    for mode in modes:
         for k in ks:
+            if mode == "RandomSubset85_SVD" and k > 0:
+                pds_reps: list[float] = []
+                r_reps: list[float] = []
+                te_reps: list[float] = []
+                pe_reps: list[float] = []
+                for rep_i in range(n_random_reps):
+                    pds_all = np.zeros(n_drugs, dtype=np.float64)
+                    r_all = np.zeros(n_drugs, dtype=np.float64)
+                    true_e = np.zeros(n_drugs, dtype=np.float64)
+                    pred_e = np.zeros(n_drugs, dtype=np.float64)
+                    for f in sorted(set(folds.tolist())):
+                        te = folds == int(f)
+                        tr = ~te
+                        p_te = preds_by_fold[int(f)]
+                        y_te = y_full[te]
+                        tr_idxs = np.where(tr)[0]
+                        n_sub = min(int((tr & has_null).sum()), int(len(tr_idxs)))
+                        rng = np.random.default_rng(seed + 1000 * rep_i + int(f))
+                        pick = rng.choice(tr_idxs, size=n_sub, replace=False)
+                        basis = _svd_basis(y_full[pick], k)
+                        tr_res_mean = _proj_out(y_full[tr], basis).mean(axis=0, keepdims=True)
+                        yt_c = _proj_out(y_te, basis) - tr_res_mean
+                        yp_c = _proj_out(p_te, basis) - tr_res_mean
+                        pds_all[te] = perturbation_discrimination_scores(yt_c, yp_c)
+                        r_all[te] = profile_pearson_rows(yt_c, yp_c)
+                        y_nuis = (y_te @ basis.T) @ basis
+                        p_nuis = (p_te @ basis.T) @ basis
+                        te_tot = np.sum(y_te**2, axis=1)
+                        pe_tot = np.sum(p_te**2, axis=1)
+                        true_e[te] = np.where(
+                            te_tot > 1e-12,
+                            np.sum(y_nuis**2, axis=1) / np.maximum(te_tot, 1e-12),
+                            0.0,
+                        )
+                        pred_e[te] = np.where(
+                            pe_tot > 1e-12,
+                            np.sum(p_nuis**2, axis=1) / np.maximum(pe_tot, 1e-12),
+                            0.0,
+                        )
+                    pds_reps.append(float(np.mean(pds_all)))
+                    r_reps.append(float(np.mean(r_all)))
+                    te_reps.append(float(np.median(true_e)))
+                    pe_reps.append(float(np.median(pred_e)))
+                out[mode][f"k{k}"] = {
+                    "within_fold_pds": round(float(np.mean(pds_reps)), 4),
+                    "centered_r": round(float(np.mean(r_reps)), 4),
+                    "true_nuis_E": round(float(np.mean(te_reps)), 4),
+                    "pred_nuis_E": round(float(np.mean(pe_reps)), 4),
+                }
+                continue
+
             pds_all = np.zeros(n_drugs, dtype=np.float64)
             r_all = np.zeros(n_drugs, dtype=np.float64)
             true_e = np.zeros(n_drugs, dtype=np.float64)
@@ -265,7 +319,12 @@ def _audit_rank_sweep_both(
                     pds_all[te] = perturbation_discrimination_scores(y_te, p_te)
                     r_all[te] = profile_pearson_rows(y_te, p_te)
                     continue
-                src = y_null[tr & has_null] if mode == "TargetNull" else y_full[tr]
+                if mode == "TargetNull":
+                    src = y_null[tr & has_null]
+                elif mode == "TargetExprDE_SVD":
+                    src = y_full[tr & is_de]
+                else:
+                    src = y_full[tr]
                 basis = _svd_basis(src, k)
                 tr_res_mean = _proj_out(y_full[tr], basis).mean(axis=0, keepdims=True)
                 yt_c = _proj_out(y_te, basis) - tr_res_mean
@@ -306,7 +365,7 @@ def _audit_negative_control_shuffles(
     has_null: np.ndarray = bundle["has_null"]
     is_de: np.ndarray = bundle["is_expr_de"]
     log_umi: np.ndarray = bundle["log_umi"]
-    parent_ids: list[str] = bundle["parent_ids"]
+    parent_stereo_ids: list[str] = bundle["parent_stereo_ids"]
 
     split_specs = {
         "murcko_scaffold": "fold_murcko_scaffold",
@@ -331,7 +390,7 @@ def _audit_negative_control_shuffles(
                 ridge_alpha=ridge_alpha,
                 n_boot=20,
                 seed=s,
-                parent_ids=parent_ids,
+                parent_ids=parent_stereo_ids,
                 is_expr_de_mask=is_de,
                 log_umi=log_umi,
             )
@@ -480,7 +539,7 @@ def run_rigor_audit(cfg: ExperimentConfig) -> dict[str, Any]:
             ridge_alpha=100.0,
             n_boot=cfg.target_null_audit.bootstrap_resamples,
             seed=cfg.seed,
-            parent_ids=bundle_5["parent_ids"],
+            parent_ids=bundle_5["parent_stereo_ids"],
             is_expr_de_mask=bundle_5["is_expr_de"],
             log_umi=bundle_5["log_umi"],
         )
@@ -501,7 +560,7 @@ def run_rigor_audit(cfg: ExperimentConfig) -> dict[str, Any]:
                 ridge_alpha=100.0,
                 n_boot=500,
                 seed=cfg.seed,
-                parent_ids=b["parent_ids"],
+                parent_ids=b["parent_stereo_ids"],
                 is_expr_de_mask=b["is_expr_de"],
                 log_umi=b["log_umi"],
             ),
@@ -515,14 +574,16 @@ def run_rigor_audit(cfg: ExperimentConfig) -> dict[str, Any]:
                 ridge_alpha=100.0,
                 n_boot=500,
                 seed=cfg.seed,
-                parent_ids=b["parent_ids"],
+                parent_ids=b["parent_stereo_ids"],
                 is_expr_de_mask=b["is_expr_de"],
                 log_umi=b["log_umi"],
             ),
         }
 
-    # 4. Fixed within-fold rank sensitivity sweep (k = 0..20) for TargetNull & AllDrugs_SVD
-    rank_sweep = _audit_rank_sweep_both(bundle_5, ks=(0, 1, 2, 3, 5, 10, 20), ridge_alpha=100.0)
+    # 4. Fixed within-fold rank sensitivity sweep (k = 0..20) for all 4 basis sources
+    rank_sweep = _audit_rank_sweep_both(
+        bundle_5, ks=(0, 1, 2, 3, 5, 10, 20), ridge_alpha=100.0, seed=cfg.seed
+    )
 
     # 5. 5-seed label-shuffle negative controls across all 3 strict splits & all 9 baselines
     shuffles = _audit_negative_control_shuffles(bundle_5, seeds=cfg.multi_seeds)

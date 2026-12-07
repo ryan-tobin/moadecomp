@@ -409,22 +409,29 @@ def run_plate_control_audit(
     smp_ordered["well_order_in_plate"] = smp_ordered.groupby("plate").cumcount().astype(int)
     smp_non_dmso = _as_dataframe(smp_ordered[~_as_series(smp_ordered, "is_dmso")])
 
-    # Map (plate, drug, round(dose, 4)) -> plate-centered consensus vector across all contexts
+    # Map (plate, drug, round(dose, 4)) -> plate-centered consensus vector & per-cell row map
     row_df["dose_round"] = np.round(_as_series(row_df, "dose_uM").to_numpy(dtype=float), 4)
     pdd_to_vec: dict[tuple[str, str, float], np.ndarray] = {}
+    pdd_to_ctx: dict[tuple[str, str, float], dict[str, int]] = {}
     for gkey, grp in row_df.groupby(["plate", "drug", "dose_round"], sort=False):
         if not isinstance(gkey, tuple) or len(gkey) != 3:
             continue
         p_k, d_k, dose_k = gkey
         idxs = _as_series(grp, "row_idx").astype(int).to_numpy()
         if len(idxs) >= 5:
-            pdd_to_vec[(str(p_k), str(d_k), float(dose_k))] = np.nanmean(
-                lfc_plate_centered[idxs], axis=0
+            key_t = (str(p_k), str(d_k), float(dose_k))
+            pdd_to_vec[key_t] = np.nanmean(lfc_plate_centered[idxs], axis=0)
+            pdd_to_ctx[key_t] = dict(
+                zip(
+                    _as_series(grp, "ctx_cvcl").astype(str).tolist(),
+                    idxs.tolist(),
+                    strict=True,
+                )
             )
 
     low_plates = [2, 5, 8, 11]
     high_plates = [3, 6, 9, 12]
-    well_entry: dict[tuple[int, int], tuple[str, str, np.ndarray]] = {}
+    well_entry: dict[tuple[int, int], tuple[str, str, np.ndarray, dict[str, int]]] = {}
     for _, wrow in smp_non_dmso.iterrows():
         pnum = int(wrow["plate_num"])
         if pnum not in low_plates and pnum not in high_plates:
@@ -432,12 +439,28 @@ def run_plate_control_audit(
         wpos = int(wrow["well_order_in_plate"])
         dname = str(wrow["drug"])
         d_rnd = round(float(wrow["dose_uM"]), 4)
-        vec = pdd_to_vec.get((f"plate{pnum}", dname, d_rnd))
-        if vec is not None:
-            well_entry[(pnum, wpos)] = (dname, canonical_base_drug(dname), vec)
+        key_t = (f"plate{pnum}", dname, d_rnd)
+        vec = pdd_to_vec.get(key_t)
+        ctx_m = pdd_to_ctx.get(key_t)
+        if vec is not None and ctx_m is not None:
+            well_entry[(pnum, wpos)] = (dname, canonical_base_drug(dname), vec, ctx_m)
+
+    def _matched_n10_cos(m1: dict[str, int], m2: dict[str, int], n_match: int = 10) -> float:
+        shared_c = sorted(set(m1) & set(m2))
+        if len(shared_c) < n_match:
+            return float("nan")
+        pick_c = rng.choice(len(shared_c), size=n_match, replace=False)
+        i1 = [m1[shared_c[int(ci)]] for ci in pick_c.tolist()]
+        i2 = [m2[shared_c[int(ci)]] for ci in pick_c.tolist()]
+        return cosine_similarity_vec(
+            np.nanmean(lfc_plate_centered[i1], axis=0),
+            np.nanmean(lfc_plate_centered[i2], axis=0),
+        )
 
     within_same_drug_same_well: list[float] = []
+    within_same_drug_same_well_n10: list[float] = []
     cross_diff_drug_same_well: list[float] = []
+    cross_diff_drug_same_well_n10: list[float] = []
     cross_diff_drug_mismatched_pool: list[tuple[tuple[int, int], tuple[int, int]]] = []
 
     low_keys_by_plate: dict[int, list[int]] = {p: [] for p in low_plates}
@@ -453,15 +476,20 @@ def run_plate_control_audit(
             same_triplet = p_hi == p_lo + 1
             shared_w = sorted(set(low_keys_by_plate[p_lo]) & set(high_keys_by_plate[p_hi]))
             for w in shared_w:
-                d1, b1, v1 = well_entry[(p_lo, w)]
-                d2, b2, v2 = well_entry[(p_hi, w)]
+                d1, b1, v1, m1 = well_entry[(p_lo, w)]
+                d2, b2, v2, m2 = well_entry[(p_hi, w)]
                 c = cosine_similarity_vec(v1, v2)
-                if not np.isfinite(c):
-                    continue
+                c10 = _matched_n10_cos(m1, m2, n_match=10)
                 if same_triplet and d1 == d2:
-                    within_same_drug_same_well.append(c)
+                    if np.isfinite(c):
+                        within_same_drug_same_well.append(c)
+                    if np.isfinite(c10):
+                        within_same_drug_same_well_n10.append(c10)
                 elif (not same_triplet) and d1 != d2 and b1 != b2:
-                    cross_diff_drug_same_well.append(c)
+                    if np.isfinite(c):
+                        cross_diff_drug_same_well.append(c)
+                    if np.isfinite(c10):
+                        cross_diff_drug_same_well_n10.append(c10)
             if not same_triplet:
                 for w1 in low_keys_by_plate[p_lo]:
                     for w2 in high_keys_by_plate[p_hi]:
@@ -469,32 +497,50 @@ def run_plate_control_audit(
                             cross_diff_drug_mismatched_pool.append(((p_lo, w1), (p_hi, w2)))
 
     cross_diff_drug_mismatch_well: list[float] = []
+    cross_diff_drug_mismatch_well_n10: list[float] = []
     if cross_diff_drug_mismatched_pool:
         n_pick = min(2000, len(cross_diff_drug_mismatched_pool))
         pick_idx = rng.choice(len(cross_diff_drug_mismatched_pool), size=n_pick, replace=False)
         for pi in pick_idx.tolist():
             k1, k2 = cross_diff_drug_mismatched_pool[int(pi)]
-            d1, b1, v1 = well_entry[k1]
-            d2, b2, v2 = well_entry[k2]
+            d1, b1, v1, m1 = well_entry[k1]
+            d2, b2, v2, m2 = well_entry[k2]
             if d1 != d2 and b1 != b2:
                 c = cosine_similarity_vec(v1, v2)
                 if np.isfinite(c):
                     cross_diff_drug_mismatch_well.append(c)
+                c10 = _matched_n10_cos(m1, m2, n_match=10)
+                if np.isfinite(c10):
+                    cross_diff_drug_mismatch_well_n10.append(c10)
 
-    well_ctrl_p: float | None = None
-    if len(cross_diff_drug_same_well) >= 5 and len(cross_diff_drug_mismatch_well) >= 5:
-        mwu_w = mannwhitneyu(
-            cross_diff_drug_same_well,
-            cross_diff_drug_mismatch_well,
-            alternative="two-sided",
-        )
-        well_ctrl_p = round(float(np.asarray(mwu_w.pvalue, dtype=np.float64).reshape(-1)[0]), 6)
+    def _mwu_two_sided(a: list[float], b: list[float]) -> float | None:
+        if len(a) < 5 or len(b) < 5:
+            return None
+        res = mannwhitneyu(a, b, alternative="two-sided")
+        return round(float(np.asarray(res.pvalue, dtype=np.float64).reshape(-1)[0]), 6)
 
-    well_position_control: dict[str, Any] = {
+    well_ctrl_full: dict[str, Any] = {
         "within_triplet_same_drug_same_well": _dist_summary(within_same_drug_same_well),
         "cross_triplet_diff_drug_same_well": _dist_summary(cross_diff_drug_same_well),
         "cross_triplet_diff_drug_mismatched_well": _dist_summary(cross_diff_drug_mismatch_well),
-        "same_well_vs_mismatched_well_mwu_p": well_ctrl_p,
+        "same_well_vs_mismatched_well_mwu_p": _mwu_two_sided(
+            cross_diff_drug_same_well, cross_diff_drug_mismatch_well
+        ),
+    }
+    well_ctrl_n10: dict[str, Any] = {
+        "n_lines_matched": 10,
+        "within_triplet_same_drug_same_well": _dist_summary(within_same_drug_same_well_n10),
+        "cross_triplet_diff_drug_same_well": _dist_summary(cross_diff_drug_same_well_n10),
+        "cross_triplet_diff_drug_mismatched_well": _dist_summary(
+            cross_diff_drug_mismatch_well_n10
+        ),
+        "same_well_vs_mismatched_well_mwu_p": _mwu_two_sided(
+            cross_diff_drug_same_well_n10, cross_diff_drug_mismatch_well_n10
+        ),
+    }
+    rt_well_barcode_control: dict[str, Any] = {
+        "full_50_lines": well_ctrl_full,
+        "matched_n10_lines": well_ctrl_n10,
     }
 
     # 2. Strict-zero (log2(TPM+1) <= 0.05) + union (tahoe u prism) non-discordant survivor count
@@ -587,7 +633,8 @@ def run_plate_control_audit(
                 round(float(np.quantile(rand_pc, 0.90)), 4) if rand_pc else None
             ),
         },
-        "well_position_cross_triplet_control": well_position_control,
+        "well_position_cross_triplet_control": well_ctrl_full,
+        "unpaired_cross_triplet_rt_well_barcode_control": rt_well_barcode_control,
         "cross_triplet_salt_replicate_summary": salt_cross_triplet_summary,
         "strict_zero_union_target_survivors": {
             "n_orig_cross_plate_persistent": int(len(cp_pers)),

@@ -16,7 +16,7 @@ from rdkit.Chem.Scaffolds import MurckoScaffold
 
 from moadecomp.config import ExperimentConfig
 from moadecomp.data.inspect_pie import _as_dataframe, _as_series
-from moadecomp.eval.plate_control_audit import canonical_base_drug
+from moadecomp.eval.plate_control_audit import _sanitize_json, canonical_base_drug
 from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
 
 rdBase.DisableLog("rdApp.*")
@@ -718,6 +718,6 @@ def run_curation(cfg: ExperimentConfig) -> dict[str, Any]:
         "replogle_screens": replogle_log,
     }
     (out_dir / "curation_exclusion_log.json").write_text(
-        json.dumps(audit_log, indent=2), encoding="utf-8"
+        json.dumps(_sanitize_json(audit_log), indent=2, allow_nan=False), encoding="utf-8"
     )
     return audit_log

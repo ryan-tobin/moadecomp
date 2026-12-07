@@ -166,17 +166,25 @@ def _build_fig1_target_null_mirage(res_dir: Path, fig_dir: Path) -> list[str]:
         plate["strict_cross_plate_dose_pairs"]["random_unrelated_plate_centered_cos_median"]
     )
     salt_med = float(plate["cross_triplet_salt_replicate_summary"]["median"])
-    well_same = float(
-        plate["well_position_cross_triplet_control"]["cross_triplet_diff_drug_same_well"]["median"]
-    )
+    rt_ctrl = plate.get("unpaired_cross_triplet_rt_well_barcode_control", {})
+    if "matched_n10_lines" in rt_ctrl:
+        well_same = float(
+            rt_ctrl["matched_n10_lines"]["cross_triplet_diff_drug_same_well"]["median"]
+        )
+        well_lbl = f"Unpaired same-well (RT barcode, {well_same:.3f})"
+    else:
+        well_same = float(
+            plate["well_position_cross_triplet_control"]["cross_triplet_diff_drug_same_well"][
+                "median"
+            ]
+        )
+        well_lbl = f"Unpaired same-well (RT barcode, {well_same:.3f})"
     sz = plate["strict_zero_union_target_survivors"]
     ax_b.axvline(r_med, color=OI_DARK, ls="--", lw=1.1, label=f"Random median ({r_med:.3f})")
     ax_b.axvline(
         salt_med, color=OI_PURPLE, ls="-.", lw=1.3, label=f"Cross-triplet salts ({salt_med:.3f})"
     )
-    ax_b.axvline(
-        well_same, color=OI_BLUE, ls=":", lw=1.3, label=f"Same-well diff-drug ({well_same:.3f})"
-    )
+    ax_b.axvline(well_same, color=OI_BLUE, ls=":", lw=1.3, label=well_lbl)
     ax_b.set_xlabel("Plate-centered cross-dose cosine in target-null lines")
     ax_b.set_ylabel("Number of target-null drugs")
     ax_b.set_title("Paired plate-triplet persistence vs. cross-triplet controls")
@@ -401,14 +409,23 @@ def _build_fig2_prism_validation(res_dir: Path, fig_dir: Path) -> list[str]:
     for b, d_obj in zip(bars, spot_sorted, strict=True):
         is_strict = bool(d_obj.get("is_strict_union_null_killer_1_0", False))
         bbw = " | BBW" if bool(d_obj["has_bbox"]) else ""
-        tag = f"Strict union{bbw}" if is_strict else f"Discordant/Tahoe-only{bbw}"
+        conc = str(d_obj.get("target_concordance", ""))
+        mean_lfc = d_obj.get("mean_null_obs_prism_lfc")
+        if is_strict:
+            tag = f"Strict union{bbw}"
+        elif conc == "discordant":
+            tag = f"Discordant target{bbw}"
+        elif mean_lfc is not None and float(mean_lfc) > 0.0:
+            tag = f"Net growth (mean LFC > 0){bbw}"
+        else:
+            tag = f"Union-target expressed{bbw}"
         ax_b.text(
             b.get_width() + 0.25,
             b.get_y() + b.get_height() / 2.0,
             tag,
             va="center",
             ha="left",
-            fontsize=7.0,
+            fontsize=6.9,
             color=OI_VERMILION if is_strict else OI_DARK,
             fontweight="bold" if is_strict else "normal",
         )
@@ -724,6 +741,7 @@ def _build_fig4_dose_and_dual_encoder(res_dir: Path, fig_dir: Path) -> list[str]
     pds_tn = [float(r["pds_residual_within_fold_mean"]) for r in rows_b]
     pds_all = [float(r["pds_all_drugs_svd_k5_within_fold_mean"]) for r in rows_b]
     wd_cell_r = [float(r["within_drug_across_cell_median_r_mean"]) for r in rows_b]
+    wd_inter_r = [r.get("within_drug_cell_interaction_r_mean") for r in rows_b]
 
     ax_b.bar(xb - 1.5 * wb, pds_f, width=wb, color=OI_GREY, label="Raw PDS")
     ax_b.bar(xb - 0.5 * wb, pds_gm, width=wb, color=OI_ORANGE, label="GlobalMeanSub")
@@ -732,15 +750,16 @@ def _build_fig4_dose_and_dual_encoder(res_dir: Path, fig_dir: Path) -> list[str]
     ax_b.axhline(0.50, color=OI_DARK, ls="--", lw=0.8)
     ax_b.axvline(2.5, color=OI_VERMILION, ls=":", lw=1.1, alpha=0.8)
     ax_b.text(1.0, 0.90, "Drugs seen in train", ha="center", fontsize=7.2, color=OI_GREY)
-    ax_b.text(4.5, 0.72, "Novel drugs held out", ha="center", fontsize=7.2, color=OI_VERMILION)
-    for b, wdr in zip(bars_a5, wd_cell_r, strict=True):
+    ax_b.text(4.5, 0.74, "Novel drugs held out", ha="center", fontsize=7.2, color=OI_VERMILION)
+    for b, wdr, wdi in zip(bars_a5, wd_cell_r, wd_inter_r, strict=True):
+        lbl_txt = f"r_c={wdr:.2f}\nint={float(wdi):.2f}" if wdi is not None else f"r_c={wdr:.2f}"
         ax_b.text(
             b.get_x() + b.get_width() / 2.0,
-            max(b.get_height(), 0.52) + 0.012,
-            f"r_c={wdr:.2f}",
+            max(b.get_height(), 0.52) + 0.010,
+            lbl_txt,
             ha="center",
             va="bottom",
-            fontsize=6.3,
+            fontsize=5.9,
             color=OI_DARK,
         )
     ax_b.set_xticks(xb)
@@ -776,6 +795,7 @@ def _build_fig5_genetic_phenocopy(res_dir: Path, fig_dir: Path) -> list[str]:
         ("TargetNull k=5", "M4_null_proj_k5", OI_BLUE),
         ("AllDrugs k=1", "AllDrugs_SVD_k1", OI_PURPLE),
         ("AllDrugs k=5", "AllDrugs_SVD_k5", OI_GREEN),
+        ("TargetExprDE k=5", "TargetExprDE_k5", "#8C564B"),
     ]
     xa = np.arange(len(k_specs))
     top5_a = [float(k_conds[k]["top5pct_recall"]) * 100.0 for _, k, _ in k_specs]
@@ -813,6 +833,7 @@ def _build_fig5_genetic_phenocopy(res_dir: Path, fig_dir: Path) -> list[str]:
         ("TargetNull k=1", "M4_null_proj_k1", OI_ORANGE),
         ("TargetNull k=5", "M4_null_proj_k5", OI_BLUE),
         ("AllDrugs k=5", "AllDrugs_SVD_k5", OI_GREEN),
+        ("TargetExprDE k=5", "TargetExprDE_k5", "#8C564B"),
         ("GM+AllC4", "GMSub_plus_AllC4", OI_PURPLE),
     ]
     xb = np.arange(len(r_specs))
@@ -913,9 +934,12 @@ def _build_fig6_rigor_clinical_audit(res_dir: Path, fig_dir: Path) -> list[str]:
     ax_b: Axes = axes[1]
     ax_c: Axes = axes[2]
 
-    # Panel A: Fixed within-fold rank sensitivity k = 0..20 (TargetNull vs AllDrugs_SVD)
-    rk_tn = rig["rank_sensitivity_murcko_scaffold"]["TargetNull"]
-    rk_all = rig["rank_sensitivity_murcko_scaffold"]["AllDrugs_SVD"]
+    # Panel A: Fixed within-fold rank sensitivity k = 0..20 (all 4 basis sources)
+    rk_block = rig["rank_sensitivity_murcko_scaffold"]
+    rk_tn = rk_block["TargetNull"]
+    rk_all = rk_block["AllDrugs_SVD"]
+    rk_de = rk_block.get("TargetExprDE_SVD")
+    rk_rnd = rk_block.get("RandomSubset85_SVD")
     ks = [0, 1, 2, 3, 5, 10, 20]
     pds_tn = [float(rk_tn[f"k{k}"]["within_fold_pds"]) for k in ks]
     pds_all = [float(rk_all[f"k{k}"]["within_fold_pds"]) for k in ks]
@@ -923,24 +947,49 @@ def _build_fig6_rigor_clinical_audit(res_dir: Path, fig_dir: Path) -> list[str]:
 
     ax_a2 = ax_a.twinx()
     ax_a2.spines["top"].set_visible(False)
-    l1 = ax_a.plot(ks, pds_tn, "-o", color=OI_BLUE, lw=2.0, ms=5.8, label="TargetNull_k PDS")
-    l2 = ax_a.plot(ks, pds_all, "-D", color=OI_GREEN, lw=2.0, ms=5.5, label="AllDrugs_SVD_k PDS")
+    l1 = ax_a.plot(ks, pds_tn, "-o", color=OI_BLUE, lw=2.0, ms=5.5, label="TargetNull_k PDS")
+    l2 = ax_a.plot(ks, pds_all, "-D", color=OI_GREEN, lw=2.0, ms=5.2, label="AllDrugs_SVD_k PDS")
+    extra_lines: list[Any] = []
+    if rk_de is not None:
+        pds_de = [float(rk_de[f"k{k}"]["within_fold_pds"]) for k in ks]
+        extra_lines.extend(
+            ax_a.plot(
+                ks, pds_de, "-^", color=OI_ORANGE, lw=1.7, ms=5.0, label="TargetExprDE_SVD_k PDS"
+            )
+        )
+    if rk_rnd is not None:
+        pds_rnd = [float(rk_rnd[f"k{k}"]["within_fold_pds"]) for k in ks]
+        extra_lines.extend(
+            ax_a.plot(
+                ks, pds_rnd, ":P", color=OI_PURPLE, lw=1.7, ms=5.0, label="RandomSubset85_k PDS"
+            )
+        )
     l3 = ax_a2.plot(
-        ks, r_tn, "--s", color=OI_VERMILION, lw=1.6, ms=5.0, label="TargetNull_k centered r"
+        ks, r_tn, "--s", color=OI_VERMILION, lw=1.5, ms=4.8, label="TargetNull_k centered r"
     )
     ax_a.axvline(5, color=OI_GREY, ls=":", lw=1.2)
-    ax_a.text(5.4, min(pds_tn) + 0.006, "Default k=5", color=OI_DARK, fontsize=7.2, weight="bold")
+    ax_a.text(5.4, 0.620, "Default k=5", color=OI_DARK, fontsize=6.9, weight="bold", va="top")
     ax_a.set_xlabel("Projected subspace rank k")
     ax_a.set_ylabel("Strict within-fold PDS (Murcko)", color=OI_BLUE)
     ax_a2.set_ylabel("Centered residual Pearson r", color=OI_VERMILION)
     ax_a.set_title("Within-fold rank sensitivity (k = 0..20)")
-    lines = l1 + l2 + l3
-    ax_a.legend(lines, [str(ln.get_label()) for ln in lines], frameon=False, loc="center right")
+    lines = l1 + l2 + extra_lines + l3
+    ax_a.legend(
+        lines,
+        [str(ln.get_label()) for ln in lines],
+        frameon=True,
+        facecolor="#FFFFFF",
+        framealpha=0.88,
+        edgecolor=OI_GREY,
+        loc="center right",
+        bbox_to_anchor=(0.99, 0.44),
+        fontsize=6.2,
+    )
     _panel_label(ax_a, "a")
 
-    # Panel B: Well-order vs QC confounders + covariate-adjusted regression summary
+    # Panel B: Well-order vs QC confounders + stereo-dedup clinical QC+RMS OLS adjustment
     qc = rig["qc_and_well_layout_confounders"]["correlations"]
-    cov = rig["qc_and_well_layout_confounders"]["covariate_adjusted_regression"]
+    clin_adj = clin["tests_all_mapped_parents"]["approved_vs_investigational_qc_rms_adjusted"]
     qc_specs = [
         ("mean_well_order", "Physical well\norder"),
         ("mean_pcnt_mito", "Mitochondrial\nread %"),
@@ -972,14 +1021,15 @@ def _build_fig6_rigor_clinical_audit(res_dir: Path, fig_dir: Path) -> list[str]:
     ax_b.text(
         0.97,
         0.06,
-        f"OLS R2(UMI,genes,RMS)={cov['r2_explained_by_UMI_genes_RMS']:.2f}\n"
-        f"Approved vs Non:\n"
-        f"  Raw: {_fmt_p(float(cov['Approved_vs_Non_raw_p']))}\n"
-        f"  Adj: {_fmt_p(float(cov['Approved_vs_Non_after_QC_RMS_p']))}",
+        f"Mapped parents (n={clin_adj['n_parents']}):\n"
+        f"OLS R2(UMI,genes,RMS)={clin_adj['r2']:.2f}\n"
+        f"Approved vs Investigational:\n"
+        f"  Raw: {_fmt_p(float(clin_adj['raw_p']))}\n"
+        f"  QC+RMS adj: {_fmt_p(float(clin_adj['adj_p']))}",
         transform=ax_b.transAxes,
         ha="right",
         va="bottom",
-        fontsize=6.8,
+        fontsize=6.6,
         bbox={"boxstyle": "round,pad=0.3", "fc": "#F7F7F7", "ec": OI_GREY, "lw": 0.6},
     )
     _panel_label(ax_b, "b")
@@ -1039,25 +1089,25 @@ def _build_fig6_rigor_clinical_audit(res_dir: Path, fig_dir: Path) -> list[str]:
     for patch, col in zip(bp_c["boxes"], [OI_SKY, OI_BLUE, OI_VERMILION], strict=True):
         patch.set_facecolor(col)
         patch.set_alpha(0.75)
-    p_appr = float(
-        clin["tests_all_mapped_parents"]["nuis_frac_approved_vs_investigational"]["p_two_sided"]
-    )
+    p_appr_raw = float(clin_adj["raw_p"])
+    p_appr_adj = float(clin_adj["adj_p"])
     p_warn = float(
         clin["tests_approved_parents_only"]["nuis_frac_safety_warning_vs_none"]["p_two_sided"]
     )
     ax_c.set_xticks([1, 2, 3])
     ax_c.set_xticklabels(c_labels, fontsize=7.0)
     ax_c.set_ylabel("5-D target-null nuisance energy (%)")
-    ax_c.set_ylim(2, 52)
+    ax_c.set_ylim(2, 54)
     ax_c.set_title("Clinical safety boundary (stereo-dedup parents)")
     ax_c.text(
         0.04,
         0.95,
-        f"Approved vs Investigational: {_fmt_p(p_appr)}\n"
+        f"Approved vs Investigational:\n"
+        f"  Raw {_fmt_p(p_appr_raw)} | QC+RMS adj {_fmt_p(p_appr_adj)}\n"
         f"Approved BBW/WD vs Clean: {_fmt_p(p_warn)}",
         transform=ax_c.transAxes,
         va="top",
-        fontsize=7.0,
+        fontsize=6.6,
         bbox={"boxstyle": "round,pad=0.3", "fc": "#F7F7F7", "ec": OI_GREY, "lw": 0.6},
     )
     _panel_label(ax_c, "c")
@@ -1094,6 +1144,8 @@ def _export_summary_tables(res_dir: Path, tab_dir: Path) -> dict[str, str]:
                 "PDS_TargetNull_k5": mb["TargetNull_k5"]["within_fold_pds"],
                 "PDS_AllDrugs_SVD_k5": mb["AllDrugs_SVD_k5"]["within_fold_pds"],
                 "WithinDrug_Cell_r": None,
+                "WithinDrug_Cell_Interaction_r": None,
+                "Dummy_CellMean_WithinDrug_r": None,
             }
         )
 
@@ -1133,6 +1185,8 @@ def _export_summary_tables(res_dir: Path, tab_dir: Path) -> dict[str, str]:
                 "PDS_TargetNull_k5": g["pds_residual_within_fold_mean"],
                 "PDS_AllDrugs_SVD_k5": g.get("pds_all_drugs_svd_k5_within_fold_mean"),
                 "WithinDrug_Cell_r": g.get("within_drug_across_cell_median_r_mean"),
+                "WithinDrug_Cell_Interaction_r": g.get("within_drug_cell_interaction_r_mean"),
+                "Dummy_CellMean_WithinDrug_r": g.get("dummy_cell_mean_within_drug_r_mean"),
             }
         )
     t1_df = pd.DataFrame(t1_rows)
@@ -1179,9 +1233,12 @@ def _export_summary_tables(res_dir: Path, tab_dir: Path) -> dict[str, str]:
             if cname not in conds:
                 continue
             m = conds[cname]
-            c_key = f"{cname}_minus_M1"
-            p_m1 = contrasts[c_key]["p_two_sided"] if c_key in contrasts else None
-            q_m1 = contrasts[c_key].get("bh_q") if c_key in contrasts else None
+            c_m0 = f"{cname}_minus_M0"
+            c_m1 = f"{cname}_minus_M1"
+            p_m0 = contrasts[c_m0]["p_two_sided"] if c_m0 in contrasts else None
+            q_m0 = contrasts[c_m0].get("bh_q") if c_m0 in contrasts else None
+            p_m1 = contrasts[c_m1]["p_two_sided"] if c_m1 in contrasts else None
+            q_m1 = contrasts[c_m1].get("bh_q") if c_m1 in contrasts else None
             t2_rows.append(
                 {
                     "Cohort": cohort_lbl,
@@ -1193,8 +1250,10 @@ def _export_summary_tables(res_dir: Path, tab_dir: Path) -> dict[str, str]:
                     "CI95_hi": m["mean_pct_ci95"][1],
                     "Top5_Pct": m["top5pct_recall"],
                     "MRR": m["mrr"],
+                    "p_vs_M0": p_m0,
+                    "q_vs_M0": q_m0,
                     "p_vs_M1": p_m1,
-                    "bh_q": q_m1,
+                    "q_vs_M1": q_m1,
                 }
             )
 

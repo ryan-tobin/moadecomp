@@ -24,7 +24,7 @@ def test_version_defined() -> None:
 def test_default_configs_load() -> None:
     exp = load_experiment_config(Path("configs/experiment_default.yaml"))
     manifest = load_data_manifest(Path("configs/data_manifest.yaml"))
-    assert exp.splits.enforce_well_grouping is True
+    assert exp.splits.enforce_plate_triplet_grouping is True
     assert exp.splits.primary_axes == [
         "murcko_scaffold",
         "target_family",

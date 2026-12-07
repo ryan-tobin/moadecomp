@@ -262,9 +262,18 @@ def summarize_replogle_strata(
     }
 
     contrast_pairs: list[tuple[str, str, str]] = [
-        ("M4_null_proj_k5_minus_M1", "M4_null_proj_k5", "M1_expressed"),
-        ("AllDrugs_SVD_k5_minus_M1", "AllDrugs_SVD_k5", "M1_expressed"),
+        ("GlobalMeanProj_k1_minus_M0", "GlobalMeanProj_k1", "M0_raw"),
+        ("M4_null_proj_k1_minus_M0", "M4_null_proj_k1", "M0_raw"),
+        ("M4_null_proj_k5_minus_M0", "M4_null_proj_k5", "M0_raw"),
+        ("AllDrugs_SVD_k1_minus_M0", "AllDrugs_SVD_k1", "M0_raw"),
+        ("AllDrugs_SVD_k5_minus_M0", "AllDrugs_SVD_k5", "M0_raw"),
+        ("TargetExprDE_k5_minus_M0", "TargetExprDE_k5", "M0_raw"),
         ("GlobalMeanProj_k1_minus_M1", "GlobalMeanProj_k1", "M1_expressed"),
+        ("M4_null_proj_k1_minus_M1", "M4_null_proj_k1", "M1_expressed"),
+        ("M4_null_proj_k5_minus_M1", "M4_null_proj_k5", "M1_expressed"),
+        ("AllDrugs_SVD_k1_minus_M1", "AllDrugs_SVD_k1", "M1_expressed"),
+        ("AllDrugs_SVD_k5_minus_M1", "AllDrugs_SVD_k5", "M1_expressed"),
+        ("TargetExprDE_k5_minus_M1", "TargetExprDE_k5", "M1_expressed"),
         ("M4_null_proj_k1_minus_GlobalMeanProj_k1", "M4_null_proj_k1", "GlobalMeanProj_k1"),
         ("M4_null_proj_k5_minus_GlobalMeanProj_k1", "M4_null_proj_k5", "GlobalMeanProj_k1"),
         ("M4_null_proj_k5_minus_AllDrugs_SVD_k5", "M4_null_proj_k5", "AllDrugs_SVD_k5"),
