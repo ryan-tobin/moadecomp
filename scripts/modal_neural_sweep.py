@@ -1,7 +1,7 @@
-"""6-H100 parallel Modal cloud GPU neural & foundation-model shortcut sweep.
+"""6-H100 parallel Modal cloud GPU neural & foundation-model shortcut sweep (v2).
 
 Run locally after `moadecomp prep-gpu-bundle`:
-    modal run scripts/modal_neural_sweep.py
+    .venv/bin/modal run scripts/modal_neural_sweep.py
 """
 
 from __future__ import annotations
@@ -30,11 +30,13 @@ VOL_PATH = "/vol"
 CHEMBERTA_ID = "DeepChem/ChemBERTa-77M-MTR"
 
 
-def _fit_null_basis(y_null_train: Any, k: int = 5) -> Any:
+def _fit_svd_basis(mat: Any, k: int = 5) -> Any:
     import numpy as np
     import torch
 
-    x = np.nan_to_num(np.asarray(y_null_train, dtype=np.float32), nan=0.0)
+    x = np.nan_to_num(np.asarray(mat, dtype=np.float32), nan=0.0)
+    if k <= 0 or x.shape[0] == 0:
+        return np.empty((0, int(x.shape[1])), dtype=np.float64)
     if torch.cuda.is_available():
         xt = torch.tensor(x, dtype=torch.float32, device="cuda")
         _, _, vh = torch.linalg.svd(xt, full_matrices=False)
@@ -43,10 +45,20 @@ def _fit_null_basis(y_null_train: Any, k: int = 5) -> Any:
     return np.asarray(vt[: min(k, vt.shape[0])], dtype=np.float64)
 
 
+def _unit_vec(v: Any) -> Any:
+    import numpy as np
+
+    arr = np.asarray(v, dtype=np.float64).reshape(1, -1)
+    norm = float(np.linalg.norm(arr))
+    return arr / max(norm, 1e-12)
+
+
 def _decompose(y: Any, basis: Any) -> tuple[Any, Any]:
     import numpy as np
 
     arr = np.asarray(y, dtype=np.float64)
+    if basis.shape[0] == 0:
+        return np.zeros_like(arr), arr.copy()
     y_nuis = (arr @ basis.T) @ basis
     return y_nuis, arr - y_nuis
 
@@ -92,6 +104,31 @@ def _group_mean_by_id(mat: Any, group_ids: Any, min_count: int = 1) -> Any:
         mat[idxs].mean(axis=0) for gid in sorted(buckets) if len(idxs := buckets[gid]) >= min_count
     ]
     return np.vstack(rows) if rows else np.empty((0, mat.shape[1]), dtype=mat.dtype)
+
+
+def _within_drug_across_cell_r(
+    y_te: Any, p_te: Any, te_drugs: Any, min_cells: int = 5
+) -> list[Any]:
+    """Compute per-drug mean across-cell centered Pearson r (tests true cell-context signal)."""
+    from collections import defaultdict
+
+    import numpy as np
+
+    buckets: dict[int, list[int]] = defaultdict(list)
+    for pos, did in enumerate(te_drugs.tolist()):
+        buckets[int(did)].append(pos)
+    drug_rs: list[float] = []
+    for did in sorted(buckets):
+        idxs = buckets[did]
+        if len(idxs) < min_cells:
+            continue
+        yd = y_te[idxs]
+        pd_m = p_te[idxs]
+        yd_c = yd - yd.mean(axis=0, keepdims=True)
+        pd_c = pd_m - pd_m.mean(axis=0, keepdims=True)
+        cell_rs = _profile_pearson(yd_c, pd_c)
+        drug_rs.append(float(np.mean(cell_rs)))
+    return drug_rs
 
 
 def _extract_chemberta_embeddings(smiles_list: list[str], device: str) -> Any:
@@ -201,6 +238,120 @@ def _train_residual_mlp(
     return np.vstack(preds)
 
 
+def _score_drug_fold_controls(
+    y_tr: Any,
+    y_te: Any,
+    p_te: Any,
+    b_null5: Any,
+    b_all5: Any,
+    acc: dict[str, list[float]],
+) -> None:
+    """Append strictly within-fold PDS & centered r for all 5 matched-rank controls."""
+    import numpy as np
+
+    tr_mean = y_tr.mean(axis=0, keepdims=True)
+    b_gm1 = _unit_vec(tr_mean)
+
+    # 1. Raw
+    acc["r_full"].extend(_profile_pearson(y_te, p_te).tolist())
+    acc["pds_full"].extend(_within_fold_pds(y_te, p_te).tolist())
+
+    # 2. GlobalMeanSub
+    acc["r_gm_sub"].extend(_profile_pearson(y_te - tr_mean, p_te - tr_mean).tolist())
+    acc["pds_gm_sub"].extend(_within_fold_pds(y_te - tr_mean, p_te - tr_mean).tolist())
+
+    # 3. GlobalMeanProj_k1
+    _, yt_gm1 = _decompose(y_te, b_gm1)
+    _, pt_gm1 = _decompose(p_te, b_gm1)
+    _, ytr_gm1 = _decompose(y_tr, b_gm1)
+    m_gm1 = ytr_gm1.mean(axis=0, keepdims=True)
+    acc["r_gm_proj1"].extend(_profile_pearson(yt_gm1 - m_gm1, pt_gm1 - m_gm1).tolist())
+    acc["pds_gm_proj1"].extend(_within_fold_pds(yt_gm1 - m_gm1, pt_gm1 - m_gm1).tolist())
+
+    # 4. TargetNull_k5
+    y_te_nuis, y_te_res = _decompose(y_te, b_null5)
+    p_nuis, p_res = _decompose(p_te, b_null5)
+    _, y_tr_res = _decompose(y_tr, b_null5)
+    res_mean = y_tr_res.mean(axis=0, keepdims=True)
+    acc["r_nuis"].extend(_profile_pearson(y_te_nuis, p_nuis).tolist())
+    acc["r_res"].extend(_profile_pearson(y_te_res - res_mean, p_res - res_mean).tolist())
+    acc["pds_res"].extend(_within_fold_pds(y_te_res - res_mean, p_res - res_mean).tolist())
+
+    # 5. AllDrugs_SVD_k5 (unsupervised)
+    y_te_a5, y_te_a5_res = _decompose(y_te, b_all5)
+    p_a5, p_a5_res = _decompose(p_te, b_all5)
+    _, y_tr_a5_res = _decompose(y_tr, b_all5)
+    a5_mean = y_tr_a5_res.mean(axis=0, keepdims=True)
+    acc["r_all5"].extend(_profile_pearson(y_te_a5_res - a5_mean, p_a5_res - a5_mean).tolist())
+    acc["pds_all5"].extend(_within_fold_pds(y_te_a5_res - a5_mean, p_a5_res - a5_mean).tolist())
+
+    # Energy concentrations & alignment share
+    te_e = np.sum(y_te**2, axis=1)
+    pe_e = np.sum(p_te**2, axis=1)
+    acc["true_nuis_e"].extend((np.sum(y_te_nuis**2, axis=1) / np.maximum(te_e, 1e-12)).tolist())
+    acc["pred_nuis_e"].extend((np.sum(p_nuis**2, axis=1) / np.maximum(pe_e, 1e-12)).tolist())
+    acc["true_all5_e"].extend((np.sum(y_te_a5**2, axis=1) / np.maximum(te_e, 1e-12)).tolist())
+    acc["pred_all5_e"].extend((np.sum(p_a5**2, axis=1) / np.maximum(pe_e, 1e-12)).tolist())
+
+    d_nuis = np.sum(y_te_nuis * p_nuis, axis=1)
+    d_res = np.sum(y_te_res * p_res, axis=1)
+    d_tot = d_nuis + d_res
+    pos = d_tot > 1e-6
+    if np.any(pos):
+        acc["align_shares"].extend((d_nuis[pos] / d_tot[pos]).tolist())
+
+
+def _finalize_drug_metrics(acc: dict[str, list[float]]) -> dict[str, float]:
+    import numpy as np
+
+    med_true_e = float(np.median(acc["true_nuis_e"]))
+    med_pred_e = float(np.median(acc["pred_nuis_e"]))
+    med_true_a5 = float(np.median(acc["true_all5_e"]))
+    med_pred_a5 = float(np.median(acc["pred_all5_e"]))
+    return {
+        "r_full": round(float(np.mean(acc["r_full"])), 4),
+        "r_nuisance_5D": round(float(np.mean(acc["r_nuis"])), 4),
+        "r_global_mean_sub": round(float(np.mean(acc["r_gm_sub"])), 4),
+        "r_global_mean_proj_k1": round(float(np.mean(acc["r_gm_proj1"])), 4),
+        "r_residual_centered": round(float(np.mean(acc["r_res"])), 4),
+        "r_all_drugs_svd_k5": round(float(np.mean(acc["r_all5"])), 4),
+        "pds_full_within_fold": round(float(np.mean(acc["pds_full"])), 4),
+        "pds_global_mean_sub_within_fold": round(float(np.mean(acc["pds_gm_sub"])), 4),
+        "pds_global_mean_proj_k1_within_fold": round(float(np.mean(acc["pds_gm_proj1"])), 4),
+        "pds_residual_within_fold": round(float(np.mean(acc["pds_res"])), 4),
+        "pds_all_drugs_svd_k5_within_fold": round(float(np.mean(acc["pds_all5"])), 4),
+        "true_nuis_E": round(med_true_e, 4),
+        "pred_nuis_E": round(med_pred_e, 4),
+        "overconcentration_ratio": round(med_pred_e / max(med_true_e, 1e-6), 3),
+        "all5_overconcentration_ratio": round(med_pred_a5 / max(med_true_a5, 1e-6), 3),
+        "nuisance_alignment_share": (
+            round(float(np.median(acc["align_shares"])), 4) if acc["align_shares"] else 0.0
+        ),
+    }
+
+
+def _new_acc() -> dict[str, list[float]]:
+    keys = (
+        "r_full",
+        "r_nuis",
+        "r_gm_sub",
+        "r_gm_proj1",
+        "r_res",
+        "r_all5",
+        "pds_full",
+        "pds_gm_sub",
+        "pds_gm_proj1",
+        "pds_res",
+        "pds_all5",
+        "true_nuis_e",
+        "pred_nuis_e",
+        "true_all5_e",
+        "pred_all5_e",
+        "align_shares",
+    )
+    return {k: [] for k in keys}
+
+
 def _eval_drug_cv_mlp(
     x_feat: Any,
     y_full: Any,
@@ -223,16 +374,9 @@ def _eval_drug_cv_mlp(
         rng = np.random.default_rng(seed + 10000)
         x_use = x_use[rng.permutation(len(x_use))]
 
-    r_full_all: list[float] = []
-    r_nuis_all: list[float] = []
-    r_res_all: list[float] = []
-    r_mean_sub_all: list[float] = []
-    pds_full_all: list[float] = []
-    pds_mean_sub_all: list[float] = []
-    pds_res_all: list[float] = []
-    true_nuis_e: list[float] = []
-    pred_nuis_e: list[float] = []
-    align_shares: list[float] = []
+    acc = _new_acc()
+    r_dir_res: list[float] = []
+    pds_dir_res: list[float] = []
 
     for f in sorted(set(folds.tolist())):
         te = folds == int(f)
@@ -241,10 +385,10 @@ def _eval_drug_cv_mlp(
         x_tr = scaler.fit_transform(x_use[tr]).astype(np.float32)
         x_te = scaler.transform(x_use[te]).astype(np.float32)
 
-        basis = _fit_null_basis(y_null[tr & has_null], k=null_k)
-        tr_mean = y_full[tr].mean(axis=0, keepdims=True)
-        _, y_tr_res = _decompose(y_full[tr], basis)
-        y_te_nuis, y_te_res = _decompose(y_full[te], basis)
+        b_null5 = _fit_svd_basis(y_null[tr & has_null], k=null_k)
+        b_all5 = _fit_svd_basis(y_full[tr], k=null_k)
+        _, y_tr_res = _decompose(y_full[tr], b_null5)
+        _, y_te_res = _decompose(y_full[te], b_null5)
 
         y_target = y_tr_res if train_on_residual else y_full[tr]
         p_te = _train_residual_mlp(
@@ -258,60 +402,19 @@ def _eval_drug_cv_mlp(
         )
 
         if train_on_residual:
-            # Evaluate direct residual model cleanly against y_te_res (subtracting train res mean)
             res_mean = y_tr_res.mean(axis=0, keepdims=True)
-            r_res_all.extend(_profile_pearson(y_te_res - res_mean, p_te - res_mean).tolist())
-            pds_res_all.extend(_within_fold_pds(y_te_res - res_mean, p_te - res_mean).tolist())
+            r_dir_res.extend(_profile_pearson(y_te_res - res_mean, p_te - res_mean).tolist())
+            pds_dir_res.extend(_within_fold_pds(y_te_res - res_mean, p_te - res_mean).tolist())
             continue
 
-        p_nuis, p_res = _decompose(p_te, basis)
-        res_mean = y_tr_res.mean(axis=0, keepdims=True)
-
-        r_full_all.extend(_profile_pearson(y_full[te], p_te).tolist())
-        r_nuis_all.extend(_profile_pearson(y_te_nuis, p_nuis).tolist())
-        r_mean_sub_all.extend(_profile_pearson(y_full[te] - tr_mean, p_te - tr_mean).tolist())
-        r_res_all.extend(_profile_pearson(y_te_res - res_mean, p_res - res_mean).tolist())
-
-        # Strictly within-fold PDS!
-        pds_full_all.extend(_within_fold_pds(y_full[te], p_te).tolist())
-        pds_mean_sub_all.extend(_within_fold_pds(y_full[te] - tr_mean, p_te - tr_mean).tolist())
-        pds_res_all.extend(_within_fold_pds(y_te_res - res_mean, p_res - res_mean).tolist())
-
-        te_e = np.sum(y_full[te] ** 2, axis=1)
-        pe_e = np.sum(p_te**2, axis=1)
-        true_nuis_e.extend((np.sum(y_te_nuis**2, axis=1) / np.maximum(te_e, 1e-12)).tolist())
-        pred_nuis_e.extend((np.sum(p_nuis**2, axis=1) / np.maximum(pe_e, 1e-12)).tolist())
-
-        d_nuis = np.sum(y_te_nuis * p_nuis, axis=1)
-        d_res = np.sum(y_te_res * p_res, axis=1)
-        d_tot = d_nuis + d_res
-        pos = d_tot > 1e-6
-        if np.any(pos):
-            align_shares.extend((d_nuis[pos] / d_tot[pos]).tolist())
+        _score_drug_fold_controls(y_full[tr], y_full[te], p_te, b_null5, b_all5, acc)
 
     if train_on_residual:
         return {
-            "r_residual_centered": round(float(np.mean(r_res_all)), 4),
-            "pds_residual_within_fold": round(float(np.mean(pds_res_all)), 4),
+            "r_residual_centered": round(float(np.mean(r_dir_res)), 4),
+            "pds_residual_within_fold": round(float(np.mean(pds_dir_res)), 4),
         }
-
-    med_true_e = float(np.median(true_nuis_e))
-    med_pred_e = float(np.median(pred_nuis_e))
-    return {
-        "r_full": round(float(np.mean(r_full_all)), 4),
-        "r_nuisance_5D": round(float(np.mean(r_nuis_all)), 4),
-        "r_global_mean_sub": round(float(np.mean(r_mean_sub_all)), 4),
-        "r_residual_centered": round(float(np.mean(r_res_all)), 4),
-        "pds_full_within_fold": round(float(np.mean(pds_full_all)), 4),
-        "pds_global_mean_sub_within_fold": round(float(np.mean(pds_mean_sub_all)), 4),
-        "pds_residual_within_fold": round(float(np.mean(pds_res_all)), 4),
-        "true_nuis_E": round(med_true_e, 4),
-        "pred_nuis_E": round(med_pred_e, 4),
-        "overconcentration_ratio": round(med_pred_e / max(med_true_e, 1e-6), 3),
-        "nuisance_alignment_share": round(float(np.median(align_shares)), 4)
-        if align_shares
-        else 0.0,
-    }
+    return _finalize_drug_metrics(acc)
 
 
 def _eval_chemberta_finetune(
@@ -339,29 +442,17 @@ def _eval_chemberta_finetune(
     attn_mask = enc_all["attention_mask"].to(device)
     out_dim = int(y_full.shape[1])
 
-    r_full_all: list[float] = []
-    r_mean_sub_all: list[float] = []
-    r_res_all: list[float] = []
-    pds_full_all: list[float] = []
-    pds_mean_sub_all: list[float] = []
-    pds_res_all: list[float] = []
-    true_nuis_e: list[float] = []
-    pred_nuis_e: list[float] = []
-    align_shares: list[float] = []
+    acc = _new_acc()
 
     for f in sorted(set(folds.tolist())):
         torch.manual_seed(seed + int(f))
         te_idx = np.where(folds == int(f))[0]
         tr_idx = np.where(folds != int(f))[0]
 
-        basis = _fit_null_basis(y_null[(folds != int(f)) & has_null], k=null_k)
-        tr_mean = y_full[tr_idx].mean(axis=0, keepdims=True)
-        _, y_tr_res = _decompose(y_full[tr_idx], basis)
-        res_mean = y_tr_res.mean(axis=0, keepdims=True)
-        y_te_nuis, y_te_res = _decompose(y_full[te_idx], basis)
+        b_null5 = _fit_svd_basis(y_null[(folds != int(f)) & has_null], k=null_k)
+        b_all5 = _fit_svd_basis(y_full[tr_idx], k=null_k)
 
         backbone = AutoModel.from_pretrained(CHEMBERTA_ID).to(device)
-        # Freeze embeddings + lower layers; fine-tune top 2 encoder layers + linear head
         for name, param in backbone.named_parameters():
             unfreeze = any(k in name for k in ("layer.1", "layer.2", "pooler"))
             param.requires_grad = unfreeze
@@ -403,46 +494,14 @@ def _eval_chemberta_finetune(
             pooled = (out.last_hidden_state * m).sum(dim=1) / m.sum(dim=1).clamp(min=1e-6)
             p_te = head(pooled).cpu().numpy().astype(np.float64)
 
-        p_nuis, p_res = _decompose(p_te, basis)
-        r_full_all.extend(_profile_pearson(y_full[te_idx], p_te).tolist())
-        r_mean_sub_all.extend(_profile_pearson(y_full[te_idx] - tr_mean, p_te - tr_mean).tolist())
-        r_res_all.extend(_profile_pearson(y_te_res - res_mean, p_res - res_mean).tolist())
-        pds_full_all.extend(_within_fold_pds(y_full[te_idx], p_te).tolist())
-        pds_mean_sub_all.extend(_within_fold_pds(y_full[te_idx] - tr_mean, p_te - tr_mean).tolist())
-        pds_res_all.extend(_within_fold_pds(y_te_res - res_mean, p_res - res_mean).tolist())
+        _score_drug_fold_controls(y_full[tr_idx], y_full[te_idx], p_te, b_null5, b_all5, acc)
 
-        te_e = np.sum(y_full[te_idx] ** 2, axis=1)
-        pe_e = np.sum(p_te**2, axis=1)
-        true_nuis_e.extend((np.sum(y_te_nuis**2, axis=1) / np.maximum(te_e, 1e-12)).tolist())
-        pred_nuis_e.extend((np.sum(p_nuis**2, axis=1) / np.maximum(pe_e, 1e-12)).tolist())
-        d_nuis = np.sum(y_te_nuis * p_nuis, axis=1)
-        d_res = np.sum(y_te_res * p_res, axis=1)
-        d_tot = d_nuis + d_res
-        pos = d_tot > 1e-6
-        if np.any(pos):
-            align_shares.extend((d_nuis[pos] / d_tot[pos]).tolist())
-
-    med_true_e = float(np.median(true_nuis_e))
-    med_pred_e = float(np.median(pred_nuis_e))
-    return {
-        "r_full": round(float(np.mean(r_full_all)), 4),
-        "r_global_mean_sub": round(float(np.mean(r_mean_sub_all)), 4),
-        "r_residual_centered": round(float(np.mean(r_res_all)), 4),
-        "pds_full_within_fold": round(float(np.mean(pds_full_all)), 4),
-        "pds_global_mean_sub_within_fold": round(float(np.mean(pds_mean_sub_all)), 4),
-        "pds_residual_within_fold": round(float(np.mean(pds_res_all)), 4),
-        "true_nuis_E": round(med_true_e, 4),
-        "pred_nuis_E": round(med_pred_e, 4),
-        "overconcentration_ratio": round(med_pred_e / max(med_true_e, 1e-6), 3),
-        "nuisance_alignment_share": round(float(np.median(align_shares)), 4)
-        if align_shares
-        else 0.0,
-    }
+    return _finalize_drug_metrics(acc)
 
 
 def _eval_dual_encoder_pairs(
     chem_emb: Any,
-    ccle_hvg: Any,
+    ccle_expr_all: Any,
     pair_drug_idx: Any,
     pair_cell_idx: Any,
     pair_is_null: Any,
@@ -454,7 +513,7 @@ def _eval_dual_encoder_pairs(
     null_k: int = 5,
     epochs: int = 25,
 ) -> dict[str, float]:
-    """Train cell-line-conditioned dual encoder (ChemBERTa + CCLE PCA -> (drug, cell) LFC)."""
+    """Train leak-free dual encoder (in-fold HVG + PCA + ChemBERTa -> (drug, cell) LFC)."""
     import numpy as np
     from sklearn.decomposition import PCA
     from sklearn.preprocessing import StandardScaler
@@ -468,26 +527,37 @@ def _eval_dual_encoder_pairs(
         c_idx_use = c_idx_use[perm]
 
     r_full_all: list[float] = []
-    r_mean_sub_all: list[float] = []
     r_res_all: list[float] = []
+    r_all5_all: list[float] = []
     true_nuis_e: list[float] = []
     pred_nuis_e: list[float] = []
     align_shares: list[float] = []
     pds_full_all: list[float] = []
+    pds_gm_sub_all: list[float] = []
+    pds_gm_proj1_all: list[float] = []
     pds_res_all: list[float] = []
+    pds_all5_all: list[float] = []
+    within_drug_cell_rs: list[float] = []
 
     for f in sorted(set(pair_folds.tolist())):
         te = pair_folds == int(f)
         tr = ~te
 
-        # Fit cell PCA strictly on training cell lines (zero cell-line leakage!)
+        # Select top-2,000 HVGs & fit cell PCA STRICTLY on training cell lines (zero leakage!)
         tr_cells = np.unique(c_idx_use[tr])
+        c_tr_raw = ccle_expr_all[tr_cells].astype(np.float32)
+        c_tr_var = np.var(c_tr_raw, axis=0)
+        n_hvg = min(2000, int(c_tr_raw.shape[1]))
+        hvg_idx = np.argsort(c_tr_var)[-n_hvg:]
+
         c_scaler = StandardScaler()
-        c_tr_scaled = c_scaler.fit_transform(ccle_hvg[tr_cells])
+        c_tr_scaled = c_scaler.fit_transform(c_tr_raw[:, hvg_idx])
         n_comp = min(20, int(c_tr_scaled.shape[0]) - 1)
         pca = PCA(n_components=n_comp, random_state=seed)
         pca.fit(c_tr_scaled)
-        cell_z_all = pca.transform(c_scaler.transform(ccle_hvg)).astype(np.float32)
+        cell_z_all = pca.transform(
+            c_scaler.transform(ccle_expr_all[:, hvg_idx].astype(np.float32))
+        ).astype(np.float32)
 
         d_scaler = StandardScaler()
         tr_drugs = np.unique(d_idx_use[tr])
@@ -499,13 +569,22 @@ def _eval_dual_encoder_pairs(
         y_tr = y_pair[tr].astype(np.float32)
         y_te = y_pair[te].astype(np.float64)
 
-        # Fit target-null basis strictly on training-fold target-null rows
+        # Fit target-null and all-drug bases strictly on training-fold drug means
         tr_null_rows = y_pair[tr & pair_is_null].astype(np.float32)
         tr_null_d = pair_drug_idx[tr & pair_is_null]
-        basis = _fit_null_basis(_group_mean_by_id(tr_null_rows, tr_null_d, min_count=5), k=null_k)
-        tr_mean = y_tr.mean(axis=0, keepdims=True).astype(np.float64)
-        _, y_tr_res = _decompose(y_tr, basis)
+        b_null5 = _fit_svd_basis(_group_mean_by_id(tr_null_rows, tr_null_d, min_count=5), k=null_k)
+
+        tr_all_drug_means = _group_mean_by_id(y_tr, pair_drug_idx[tr], min_count=1).astype(
+            np.float64
+        )
+        b_all5 = _fit_svd_basis(tr_all_drug_means, k=null_k)
+        tr_drug_mean = tr_all_drug_means.mean(axis=0, keepdims=True)
+        b_gm1 = _unit_vec(tr_drug_mean)
+
+        _, y_tr_res = _decompose(y_tr, b_null5)
         res_mean = y_tr_res.mean(axis=0, keepdims=True)
+        _, y_tr_a5_res = _decompose(y_tr, b_all5)
+        a5_mean = y_tr_a5_res.mean(axis=0, keepdims=True)
 
         p_te = _train_residual_mlp(
             x_tr,
@@ -520,22 +599,46 @@ def _eval_dual_encoder_pairs(
             batch_size=512,
         )
 
-        y_te_nuis, y_te_res = _decompose(y_te, basis)
-        p_nuis, p_res = _decompose(p_te, basis)
+        y_te_nuis, y_te_res = _decompose(y_te, b_null5)
+        p_nuis, p_res = _decompose(p_te, b_null5)
+        _, y_te_a5_res = _decompose(y_te, b_all5)
+        _, p_a5_res = _decompose(p_te, b_all5)
 
         r_full_all.extend(_profile_pearson(y_te, p_te).tolist())
-        r_mean_sub_all.extend(_profile_pearson(y_te - tr_mean, p_te - tr_mean).tolist())
         r_res_all.extend(_profile_pearson(y_te_res - res_mean, p_res - res_mean).tolist())
+        r_all5_all.extend(_profile_pearson(y_te_a5_res - a5_mean, p_a5_res - a5_mean).tolist())
 
-        # Per-drug consensus PDS within test fold
+        # Within-drug across-cell generalization (independent of memorized drug identity!)
         te_drugs = pair_drug_idx[te]
+        within_drug_cell_rs.extend(_within_drug_across_cell_r(y_te, p_te, te_drugs, min_cells=5))
+
+        # Per-drug consensus PDS within test fold across all 5 matched-rank controls
         if len(np.unique(te_drugs)) >= 5:
             yt_d = _group_mean_by_id(y_te, te_drugs)
             yp_d = _group_mean_by_id(p_te, te_drugs)
-            yr_d = _group_mean_by_id(y_te_res - res_mean, te_drugs)
-            pr_d = _group_mean_by_id(p_res - res_mean, te_drugs)
+
+            _, ytr_gm1 = _decompose(tr_all_drug_means, b_gm1)
+            m_gm1 = ytr_gm1.mean(axis=0, keepdims=True)
+            _, ytd_gm1 = _decompose(yt_d, b_gm1)
+            _, ypd_gm1 = _decompose(yp_d, b_gm1)
+
+            _, ytr_n5 = _decompose(tr_all_drug_means, b_null5)
+            m_n5 = ytr_n5.mean(axis=0, keepdims=True)
+            _, ytd_n5 = _decompose(yt_d, b_null5)
+            _, ypd_n5 = _decompose(yp_d, b_null5)
+
+            _, ytr_a5 = _decompose(tr_all_drug_means, b_all5)
+            m_a5 = ytr_a5.mean(axis=0, keepdims=True)
+            _, ytd_a5 = _decompose(yt_d, b_all5)
+            _, ypd_a5 = _decompose(yp_d, b_all5)
+
             pds_full_all.extend(_within_fold_pds(yt_d, yp_d).tolist())
-            pds_res_all.extend(_within_fold_pds(yr_d, pr_d).tolist())
+            pds_gm_sub_all.extend(
+                _within_fold_pds(yt_d - tr_drug_mean, yp_d - tr_drug_mean).tolist()
+            )
+            pds_gm_proj1_all.extend(_within_fold_pds(ytd_gm1 - m_gm1, ypd_gm1 - m_gm1).tolist())
+            pds_res_all.extend(_within_fold_pds(ytd_n5 - m_n5, ypd_n5 - m_n5).tolist())
+            pds_all5_all.extend(_within_fold_pds(ytd_a5 - m_a5, ypd_a5 - m_a5).tolist())
 
         te_e = np.sum(y_te**2, axis=1)
         pe_e = np.sum(p_te**2, axis=1)
@@ -553,16 +656,28 @@ def _eval_dual_encoder_pairs(
     med_pred_e = float(np.median(pred_nuis_e))
     return {
         "r_full": round(float(np.mean(r_full_all)), 4),
-        "r_global_mean_sub": round(float(np.mean(r_mean_sub_all)), 4),
         "r_residual_centered": round(float(np.mean(r_res_all)), 4),
+        "r_all_drugs_svd_k5": round(float(np.mean(r_all5_all)), 4),
+        "within_drug_across_cell_median_r": (
+            round(float(np.median(within_drug_cell_rs)), 4) if within_drug_cell_rs else 0.0
+        ),
         "pds_full_within_fold": round(float(np.mean(pds_full_all)), 4) if pds_full_all else 0.5,
+        "pds_global_mean_sub_within_fold": (
+            round(float(np.mean(pds_gm_sub_all)), 4) if pds_gm_sub_all else 0.5
+        ),
+        "pds_global_mean_proj_k1_within_fold": (
+            round(float(np.mean(pds_gm_proj1_all)), 4) if pds_gm_proj1_all else 0.5
+        ),
         "pds_residual_within_fold": round(float(np.mean(pds_res_all)), 4) if pds_res_all else 0.5,
+        "pds_all_drugs_svd_k5_within_fold": (
+            round(float(np.mean(pds_all5_all)), 4) if pds_all5_all else 0.5
+        ),
         "true_nuis_E": round(med_true_e, 4),
         "pred_nuis_E": round(med_pred_e, 4),
         "overconcentration_ratio": round(med_pred_e / max(med_true_e, 1e-6), 3),
-        "nuisance_alignment_share": round(float(np.median(align_shares)), 4)
-        if align_shares
-        else 0.0,
+        "nuisance_alignment_share": (
+            round(float(np.median(align_shares)), 4) if align_shares else 0.0
+        ),
     }
 
 
@@ -573,12 +688,12 @@ def _eval_dual_encoder_pairs(
     timeout=1800,
 )
 def run_h100_task(task_name: str) -> dict[str, Any]:
-    """Execute one of the 6 parallel H100 GPU sweep tasks."""
+    """Execute one of the 6 parallel H100 GPU sweep tasks (v2 leak-free)."""
     import numpy as np
     import torch
 
     t0 = time.time()
-    ckpt_dir = Path(f"{VOL_PATH}/results")
+    ckpt_dir = Path(f"{VOL_PATH}/results_v2")
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = ckpt_dir / f"{task_name}.json"
     if ckpt_path.exists():
@@ -618,7 +733,6 @@ def run_h100_task(task_name: str) -> dict[str, Any]:
                     records.append(
                         {"task": task_name, "split": split_name, "loss": loss_mode, "seed": s, **m}
                     )
-            # Direct residual training on murcko/tfam/plate
             if split_name != "naive_random":
                 for s in seeds[:3]:
                     m_dir = _eval_drug_cv_mlp(
@@ -675,6 +789,28 @@ def run_h100_task(task_name: str) -> dict[str, Any]:
                     records.append(
                         {"task": task_name, "split": split_name, "loss": loss_mode, "seed": s, **m}
                     )
+            if split_name != "naive_random":
+                for s in seeds[:3]:
+                    m_dir = _eval_drug_cv_mlp(
+                        chem_emb,
+                        data["yc_500"],
+                        data["yn_500"],
+                        data["hn_500"],
+                        folds,
+                        seed=s,
+                        device=device,
+                        loss_mode="mse",
+                        train_on_residual=True,
+                    )
+                    records.append(
+                        {
+                            "task": task_name,
+                            "split": split_name,
+                            "loss": "direct_res_mse",
+                            "seed": s,
+                            **m_dir,
+                        }
+                    )
         for s in seeds:
             m_shuf = _eval_drug_cv_mlp(
                 chem_emb,
@@ -716,7 +852,7 @@ def run_h100_task(task_name: str) -> dict[str, Any]:
             for s in seeds[:3]:
                 m = _eval_dual_encoder_pairs(
                     chem_emb,
-                    data["ccle_hvg"],
+                    data["ccle_expr_all"],
                     p_drug,
                     data["pair_cell_idx"],
                     data["pair_is_null"],
@@ -744,7 +880,7 @@ def run_h100_task(task_name: str) -> dict[str, Any]:
             for s in seeds[:3]:
                 m = _eval_dual_encoder_pairs(
                     chem_emb,
-                    data["ccle_hvg"],
+                    data["ccle_expr_all"],
                     p_drug,
                     p_cell,
                     data["pair_is_null"],
@@ -759,7 +895,7 @@ def run_h100_task(task_name: str) -> dict[str, Any]:
         for s in seeds[:3]:
             m_shuf = _eval_dual_encoder_pairs(
                 chem_emb,
-                data["ccle_hvg"],
+                data["ccle_expr_all"],
                 p_drug,
                 p_cell,
                 data["pair_is_null"],
@@ -815,9 +951,21 @@ def run_h100_task(task_name: str) -> dict[str, Any]:
         "elapsed_sec": round(time.time() - t0, 1),
         "records": records,
     }
-    ckpt_path.write_text(json.dumps(result), encoding="utf-8")
+    ckpt_path.write_text(json.dumps(result, allow_nan=False), encoding="utf-8")
     vol.commit()
     return result
+
+
+def _sanitize_for_json(obj: Any) -> Any:
+    import math
+
+    if isinstance(obj, dict):
+        return {str(k): _sanitize_for_json(v) for k, v in obj.items()}
+    if isinstance(obj, list | tuple):
+        return [_sanitize_for_json(v) for v in obj]
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    return obj
 
 
 @app.local_entrypoint()
@@ -829,7 +977,7 @@ def main() -> None:
     if not bundle_local.exists() or not meta_local.exists():
         raise FileNotFoundError("Run `moadecomp prep-gpu-bundle` first.")
 
-    print("Uploading compact GPU sweep bundle to Modal Volume...")
+    print("Uploading compact v2 GPU sweep bundle to Modal Volume...")
     with vol.batch_upload(force=True) as batch:
         batch.put_file(str(bundle_local), "gpu_sweep_bundle.npz")
         batch.put_file(str(meta_local), "gpu_sweep_meta.json")
@@ -842,12 +990,12 @@ def main() -> None:
         "dual_encoder_cell_splits",
         "multidose_neural_scaling",
     ]
-    print(f"Launching {len(tasks)} parallel H100 containers via .map()...")
+    print(f"Launching {len(tasks)} parallel H100 containers via .map(order_outputs=False)...")
     t_start = time.time()
     all_records: list[dict[str, Any]] = []
     timings: dict[str, Any] = {}
 
-    for res in run_h100_task.map(tasks):
+    for res in run_h100_task.map(tasks, order_outputs=False):
         tname = str(res["task_name"])
         timings[tname] = {
             "gpu": res["gpu"],
@@ -864,7 +1012,6 @@ def main() -> None:
     df = pd.DataFrame(all_records)
     df.to_csv(out_dir / "modal_gpu_per_seed.csv", index=False)
 
-    # Aggregate mean +/- std across seeds per (task, split, loss)
     num_cols = [c for c in df.columns if c not in {"task", "split", "loss", "seed"}]
     agg_summary: list[dict[str, Any]] = []
     for gkey, grp in df.groupby(["task", "split", "loss"], sort=True):
@@ -885,13 +1032,14 @@ def main() -> None:
         agg_summary.append(row)
 
     summary = {
+        "sweep_version": "v2_leak_free_matched_rank",
         "total_wall_clock_sec": round(time.time() - t_start, 1),
         "n_parallel_h100_tasks": len(tasks),
         "timings_by_task": timings,
         "aggregated_results": agg_summary,
     }
     (out_dir / "modal_gpu_sweep_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
+        json.dumps(_sanitize_for_json(summary), indent=2, allow_nan=False), encoding="utf-8"
     )
     print(
         f"Saved results/rigor/modal_gpu_sweep_summary.json "

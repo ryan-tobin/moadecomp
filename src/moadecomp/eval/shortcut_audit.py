@@ -1,4 +1,4 @@
-"""Perturbation-prediction shortcut audit (Y_full vs Y_nuisance vs Y_residual)."""
+"""Perturbation-prediction shortcut audit (strict within-fold PDS & matched-rank baselines)."""
 
 from __future__ import annotations
 
@@ -13,12 +13,23 @@ from sklearn.linear_model import Ridge
 
 from moadecomp.config import ExperimentConfig
 from moadecomp.data.inspect_pie import _as_dataframe, _as_series
-from moadecomp.eval.replogle_pilot import paired_bootstrap_diff
+from moadecomp.eval.plate_control_audit import _sanitize_json
 from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
 from moadecomp.eval.target_null_audit import parse_pert_key
-from moadecomp.features.subspaces import TargetNullSubspaceDecomposer
 
 rdBase.DisableLog("rdApp.*")
+
+MATCHED_BASELINES: tuple[str, ...] = (
+    "raw",
+    "GlobalMeanSub",
+    "GlobalMeanProj_k1",
+    "UMI_Slope_Proj_k1",
+    "TargetNull_k1",
+    "TargetNull_k5",
+    "AllDrugs_SVD_k1",
+    "AllDrugs_SVD_k5",
+    "TargetExprDE_SVD_k5",
+)
 
 
 def smiles_to_morgan_fp(smiles_list: list[str], radius: int = 2, n_bits: int = 1024) -> np.ndarray:
@@ -48,6 +59,7 @@ def profile_pearson_rows(y_true: np.ndarray, y_pred: np.ndarray) -> np.ndarray:
 
 
 def perturbation_discrimination_scores(y_true: np.ndarray, y_pred: np.ndarray) -> np.ndarray:
+    """Compute within-fold Perturbation Discrimination Score (PDS) for a single test fold."""
     yt = np.asarray(y_true, dtype=np.float64)
     yp = np.asarray(y_pred, dtype=np.float64)
     yt_n = yt / np.maximum(np.linalg.norm(yt, axis=1, keepdims=True), 1e-12)
@@ -61,13 +73,101 @@ def perturbation_discrimination_scores(y_true: np.ndarray, y_pred: np.ndarray) -
     return ranks_worse / float(n - 1)
 
 
-def _boot_ci_mean(vals: np.ndarray, n_boot: int, seed: int) -> list[float]:
+def _svd_basis(x: np.ndarray, k: int) -> np.ndarray:
+    arr = np.nan_to_num(np.asarray(x, dtype=np.float64), nan=0.0)
+    if k <= 0 or arr.shape[0] == 0:
+        return np.empty((0, arr.shape[1]), dtype=np.float64)
+    _, _, vt = np.linalg.svd(arr, full_matrices=False)
+    return np.asarray(vt[: min(k, int(vt.shape[0]))], dtype=np.float64)
+
+
+def _proj_out(x: np.ndarray, basis: np.ndarray) -> np.ndarray:
+    arr = np.asarray(x, dtype=np.float64)
+    if basis.shape[0] == 0:
+        return arr.copy()
+    return arr - (arr @ basis.T) @ basis
+
+
+def _unit_vec(v: np.ndarray) -> np.ndarray:
+    arr = np.asarray(v, dtype=np.float64).reshape(1, -1)
+    norm = float(np.linalg.norm(arr))
+    return arr / max(norm, 1e-12)
+
+
+def _umi_slope_vec(y_mat: np.ndarray, log_umi: np.ndarray) -> np.ndarray:
+    u = np.asarray(log_umi, dtype=np.float64)
+    u = u - float(np.mean(u))
+    denom = float(np.dot(u, u))
+    if denom <= 1e-12:
+        return np.zeros((1, int(y_mat.shape[1])), dtype=np.float64)
+    slope = (u @ np.asarray(y_mat, dtype=np.float64)) / denom
+    return _unit_vec(slope)
+
+
+def parent_cluster_boot_ci(
+    vals: np.ndarray,
+    parent_ids: list[str],
+    n_boot: int,
+    seed: int,
+) -> list[float]:
+    """Parent-cluster bootstrap 95% CI for mean metric (clusters salt duplicates by parent_id)."""
     arr = np.asarray(vals, dtype=np.float64)
+    p_to_idx: dict[str, list[int]] = {}
+    for i, pid in enumerate(parent_ids):
+        p_to_idx.setdefault(pid, []).append(i)
+    uniq_p = sorted(p_to_idx)
+    n_p = len(uniq_p)
+    if n_p < 2:
+        m = round(float(np.mean(arr)), 4)
+        return [m, m]
     rng = np.random.default_rng(seed)
-    idx = rng.integers(0, len(arr), size=(n_boot, len(arr)))
-    means = arr[idx].mean(axis=1)
-    lo, hi = np.quantile(means, [0.025, 0.975])
+    boots = np.empty(n_boot, dtype=np.float64)
+    for bi in range(n_boot):
+        pick = rng.integers(0, n_p, size=n_p)
+        idxs = [ix for p in pick.tolist() for ix in p_to_idx[uniq_p[p]]]
+        boots[bi] = float(np.mean(arr[idxs]))
+    lo, hi = np.quantile(boots, [0.025, 0.975])
     return [round(float(lo), 4), round(float(hi), 4)]
+
+
+def parent_cluster_boot_diff(
+    a: np.ndarray,
+    b: np.ndarray,
+    parent_ids: list[str],
+    n_boot: int = 2000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Parent-cluster bootstrap paired difference (a - b) with 95% CI and two-sided p-value."""
+    diff = np.asarray(a, dtype=np.float64) - np.asarray(b, dtype=np.float64)
+    p_to_idx: dict[str, list[int]] = {}
+    for i, pid in enumerate(parent_ids):
+        p_to_idx.setdefault(pid, []).append(i)
+    uniq_p = sorted(p_to_idx)
+    n_p = len(uniq_p)
+    obs = float(np.mean(diff))
+    if n_p < 2:
+        return {
+            "n_clusters": n_p,
+            "mean_diff": round(obs, 4),
+            "ci95_lo": round(obs, 4),
+            "ci95_hi": round(obs, 4),
+            "p_two_sided": 1.0,
+        }
+    rng = np.random.default_rng(seed)
+    boots = np.empty(n_boot, dtype=np.float64)
+    for bi in range(n_boot):
+        pick = rng.integers(0, n_p, size=n_p)
+        idxs = [ix for p in pick.tolist() for ix in p_to_idx[uniq_p[p]]]
+        boots[bi] = float(np.mean(diff[idxs]))
+    lo, hi = np.quantile(boots, [0.025, 0.975])
+    p_two = float(2.0 * min(np.mean(boots <= 0.0), np.mean(boots >= 0.0)))
+    return {
+        "n_clusters": n_p,
+        "mean_diff": round(obs, 4),
+        "ci95_lo": round(float(lo), 4),
+        "ci95_hi": round(float(hi), 4),
+        "p_two_sided": round(min(p_two, 1.0), 4),
+    }
 
 
 def _evaluate_drug_split_shortcut(
@@ -80,115 +180,211 @@ def _evaluate_drug_split_shortcut(
     ridge_alpha: float,
     n_boot: int,
     seed: int,
+    parent_ids: list[str] | None = None,
+    is_expr_de_mask: np.ndarray | None = None,
+    log_umi: np.ndarray | None = None,
 ) -> dict[str, Any]:
-    """Fit Morgan->LFC Ridge strictly inside each fold and decompose OOF accuracy."""
+    """Fit Morgan->LFC Ridge strictly inside each fold with within-fold PDS & centered r."""
     n_drugs, n_genes = y_consensus.shape
-    pred_full_oof = np.zeros((n_drugs, n_genes), dtype=np.float64)
-    pred_res_direct_oof = np.zeros((n_drugs, n_genes), dtype=np.float64)
-    y_nuis_oof = np.zeros((n_drugs, n_genes), dtype=np.float64)
-    y_res_oof = np.zeros((n_drugs, n_genes), dtype=np.float64)
-    pred_full_in_nuis = np.zeros((n_drugs, n_genes), dtype=np.float64)
-    pred_full_in_res = np.zeros((n_drugs, n_genes), dtype=np.float64)
+    p_ids = parent_ids if parent_ids is not None else [str(i) for i in range(n_drugs)]
+    de_mask = (
+        is_expr_de_mask if is_expr_de_mask is not None else np.ones(n_drugs, dtype=bool)
+    )
+    umi_vec = (
+        np.asarray(log_umi, dtype=np.float64)
+        if log_umi is not None
+        else np.zeros(n_drugs, dtype=np.float64)
+    )
+
+    pds_by_m: dict[str, np.ndarray] = {
+        m: np.zeros(n_drugs, dtype=np.float64) for m in MATCHED_BASELINES
+    }
+    r_by_m: dict[str, np.ndarray] = {
+        m: np.zeros(n_drugs, dtype=np.float64) for m in MATCHED_BASELINES
+    }
+    r_nuis_arr = np.zeros(n_drugs, dtype=np.float64)
+    r_res_direct_arr = np.zeros(n_drugs, dtype=np.float64)
+    pds_res_direct_arr = np.zeros(n_drugs, dtype=np.float64)
+
+    true_nuis_e = np.zeros(n_drugs, dtype=np.float64)
+    pred_nuis_e = np.zeros(n_drugs, dtype=np.float64)
+    true_all5_e = np.zeros(n_drugs, dtype=np.float64)
+    pred_all5_e = np.zeros(n_drugs, dtype=np.float64)
+    align_shares: list[float] = []
 
     for fold_id in sorted(set(folds.tolist())):
-        test_mask = folds == int(fold_id)
-        train_mask = ~test_mask
+        te = folds == int(fold_id)
+        tr = ~te
 
-        # Fit target-null subspace strictly inside training fold
-        tr_null_mask = train_mask & has_null_mask
-        decomposer = TargetNullSubspaceDecomposer(n_components=null_k, center_svd=False).fit(
-            y_null_only[tr_null_mask]
-        )
-
-        # Decompose training and held-out true targets with the training-fold basis
-        _, y_tr_res, _ = decomposer.decompose(y_consensus[train_mask])
-        y_te_nuis, y_te_res, _ = decomposer.decompose(y_consensus[test_mask])
-        y_nuis_oof[test_mask] = y_te_nuis
-        y_res_oof[test_mask] = y_te_res
-
-        # Model A: Standard perturbation predictor trained on Y_full
+        # Fit Ridge model strictly on training fold
         model_full = Ridge(alpha=ridge_alpha, fit_intercept=True)
-        model_full.fit(x_fp[train_mask], y_consensus[train_mask])
-        p_full = np.asarray(model_full.predict(x_fp[test_mask]), dtype=np.float64)
-        pred_full_oof[test_mask] = p_full
+        model_full.fit(x_fp[tr], y_consensus[tr])
+        p_full = np.asarray(model_full.predict(x_fp[te]), dtype=np.float64)
+        y_te = y_consensus[te]
 
-        # Decompose Model A's predictions onto the exact same orthogonal subspaces
-        p_nuis, p_res, _ = decomposer.decompose(p_full)
-        pred_full_in_nuis[test_mask] = p_nuis
-        pred_full_in_res[test_mask] = p_res
+        # Fit all matched-rank nuisance bases strictly inside training fold
+        mu_tr = y_consensus[tr].mean(axis=0, keepdims=True)
+        b_gm1 = _unit_vec(mu_tr)
+        b_umi1 = _umi_slope_vec(y_consensus[tr], umi_vec[tr])
+        b_null1 = _svd_basis(y_null_only[tr & has_null_mask], 1)
+        b_nullk = _svd_basis(y_null_only[tr & has_null_mask], null_k)
+        b_all1 = _svd_basis(y_consensus[tr], 1)
+        b_all5 = _svd_basis(y_consensus[tr], 5)
+        b_de5 = _svd_basis(y_consensus[tr & de_mask], 5)
 
-        # Model B: Deconfounded predictor trained directly on Y_residual
+        proj_bases: dict[str, np.ndarray] = {
+            "GlobalMeanProj_k1": b_gm1,
+            "UMI_Slope_Proj_k1": b_umi1,
+            "TargetNull_k1": b_null1,
+            "TargetNull_k5": b_nullk,
+            "AllDrugs_SVD_k1": b_all1,
+            "AllDrugs_SVD_k5": b_all5,
+            "TargetExprDE_SVD_k5": b_de5,
+        }
+
+        # Raw & GlobalMeanSub (strictly within-fold PDS & centered r)
+        pds_by_m["raw"][te] = perturbation_discrimination_scores(y_te, p_full)
+        r_by_m["raw"][te] = profile_pearson_rows(y_te, p_full)
+
+        yt_gm = y_te - mu_tr
+        yp_gm = p_full - mu_tr
+        pds_by_m["GlobalMeanSub"][te] = perturbation_discrimination_scores(yt_gm, yp_gm)
+        r_by_m["GlobalMeanSub"][te] = profile_pearson_rows(yt_gm, yp_gm)
+
+        # Orthogonal projection variants: center test residual by training residual mean
+        for mname, basis in proj_bases.items():
+            tr_res_mean = _proj_out(y_consensus[tr], basis).mean(axis=0, keepdims=True)
+            yt_c = _proj_out(y_te, basis) - tr_res_mean
+            yp_c = _proj_out(p_full, basis) - tr_res_mean
+            pds_by_m[mname][te] = perturbation_discrimination_scores(yt_c, yp_c)
+            r_by_m[mname][te] = profile_pearson_rows(yt_c, yp_c)
+
+        # Direct residual Ridge trained on TargetNull_k residual
+        y_tr_res = _proj_out(y_consensus[tr], b_nullk)
+        tr_res_mean_nk = y_tr_res.mean(axis=0, keepdims=True)
         model_res = Ridge(alpha=ridge_alpha, fit_intercept=True)
-        model_res.fit(x_fp[train_mask], y_tr_res)
-        pred_res_direct_oof[test_mask] = np.asarray(
-            model_res.predict(x_fp[test_mask]), dtype=np.float64
+        model_res.fit(x_fp[tr], y_tr_res)
+        p_res_dir = np.asarray(model_res.predict(x_fp[te]), dtype=np.float64)
+        yt_nk = _proj_out(y_te, b_nullk) - tr_res_mean_nk
+        yp_dir_nk = p_res_dir - tr_res_mean_nk
+        r_res_direct_arr[te] = profile_pearson_rows(yt_nk, yp_dir_nk)
+        pds_res_direct_arr[te] = perturbation_discrimination_scores(yt_nk, yp_dir_nk)
+
+        # Nuisance energy concentration & alignment share (TargetNull_k and AllDrugs_SVD_k5)
+        y_te_nuis = (y_te @ b_nullk.T) @ b_nullk if b_nullk.shape[0] > 0 else np.zeros_like(y_te)
+        p_te_nuis = (
+            (p_full @ b_nullk.T) @ b_nullk if b_nullk.shape[0] > 0 else np.zeros_like(p_full)
+        )
+        y_te_res_raw = y_te - y_te_nuis
+        p_te_res_raw = p_full - p_te_nuis
+        r_nuis_arr[te] = profile_pearson_rows(y_te_nuis, p_te_nuis)
+
+        te_tot = np.sum(y_te**2, axis=1)
+        pe_tot = np.sum(p_full**2, axis=1)
+        true_nuis_e[te] = np.where(
+            te_tot > 1e-12, np.sum(y_te_nuis**2, axis=1) / np.maximum(te_tot, 1e-12), 0.0
+        )
+        pred_nuis_e[te] = np.where(
+            pe_tot > 1e-12, np.sum(p_te_nuis**2, axis=1) / np.maximum(pe_tot, 1e-12), 0.0
         )
 
-    # Profile Pearson r across drugs
-    r_full = profile_pearson_rows(y_consensus, pred_full_oof)
-    r_nuis = profile_pearson_rows(y_nuis_oof, pred_full_in_nuis)
-    r_res_from_full = profile_pearson_rows(y_res_oof, pred_full_in_res)
-    r_res_direct = profile_pearson_rows(y_res_oof, pred_res_direct_oof)
+        y_te_a5 = (y_te @ b_all5.T) @ b_all5 if b_all5.shape[0] > 0 else np.zeros_like(y_te)
+        p_te_a5 = (p_full @ b_all5.T) @ b_all5 if b_all5.shape[0] > 0 else np.zeros_like(p_full)
+        true_all5_e[te] = np.where(
+            te_tot > 1e-12, np.sum(y_te_a5**2, axis=1) / np.maximum(te_tot, 1e-12), 0.0
+        )
+        pred_all5_e[te] = np.where(
+            pe_tot > 1e-12, np.sum(p_te_a5**2, axis=1) / np.maximum(pe_tot, 1e-12), 0.0
+        )
 
-    # Perturbation Discrimination Score (PDS)
-    pds_full = perturbation_discrimination_scores(y_consensus, pred_full_oof)
-    pds_res_from_full = perturbation_discrimination_scores(y_res_oof, pred_full_in_res)
-    pds_res_direct = perturbation_discrimination_scores(y_res_oof, pred_res_direct_oof)
+        dot_n = np.sum(y_te_nuis * p_te_nuis, axis=1)
+        dot_r = np.sum(y_te_res_raw * p_te_res_raw, axis=1)
+        dot_tot = dot_n + dot_r
+        pos = dot_tot > 1e-6
+        if np.any(pos):
+            align_shares.extend((dot_n[pos] / dot_tot[pos]).tolist())
 
-    # Exact orthogonal dot-product attribution of predictive alignment on Y_full:
-    # <y_full, pred_full> == <y_nuis, p_nuis> + <y_res, p_res>
-    dot_nuis = np.sum(y_nuis_oof * pred_full_in_nuis, axis=1)
-    dot_res = np.sum(y_res_oof * pred_full_in_res, axis=1)
-    dot_total = dot_nuis + dot_res
-    pos_mask = dot_total > 1e-6
-    nuis_align_share = (
-        float(np.median(dot_nuis[pos_mask] / dot_total[pos_mask]))
-        if np.any(pos_mask)
-        else float("nan")
-    )
+    matched_summary: dict[str, Any] = {}
+    for m in MATCHED_BASELINES:
+        matched_summary[m] = {
+            "within_fold_pds": round(float(np.mean(pds_by_m[m])), 4),
+            "within_fold_pds_ci95": parent_cluster_boot_ci(pds_by_m[m], p_ids, n_boot, seed),
+            "centered_r": round(float(np.mean(r_by_m[m])), 4),
+            "centered_r_ci95": parent_cluster_boot_ci(r_by_m[m], p_ids, n_boot, seed),
+        }
 
-    # Energy fraction of the model's OWN predictions concentrated in the 5-D target-null subspace!
-    pred_e_tot = np.sum(pred_full_oof**2, axis=1)
-    pred_e_nuis = np.sum(pred_full_in_nuis**2, axis=1)
-    pred_nuis_energy_frac = np.where(
-        pred_e_tot > 1e-12, pred_e_nuis / np.maximum(pred_e_tot, 1e-12), 0.0
-    )
-
-    true_e_tot = np.sum(y_consensus**2, axis=1)
-    true_e_nuis = np.sum(y_nuis_oof**2, axis=1)
-    true_nuis_energy_frac = np.where(
-        true_e_tot > 1e-12, true_e_nuis / np.maximum(true_e_tot, 1e-12), 0.0
-    )
+    med_true_nuis = float(np.median(true_nuis_e))
+    med_pred_nuis = float(np.median(pred_nuis_e))
+    med_true_all5 = float(np.median(true_all5_e))
+    med_pred_all5 = float(np.median(pred_all5_e))
 
     return {
         "n_drugs": int(n_drugs),
-        "pearson_r_Y_full": round(float(np.mean(r_full)), 4),
-        "pearson_r_Y_full_ci95": _boot_ci_mean(r_full, n_boot, seed),
-        "pearson_r_Y_nuisance_5D": round(float(np.mean(r_nuis)), 4),
-        "pearson_r_Y_residual_from_full": round(float(np.mean(r_res_from_full)), 4),
-        "pearson_r_Y_residual_from_full_ci95": _boot_ci_mean(r_res_from_full, n_boot, seed),
-        "pearson_r_Y_residual_direct": round(float(np.mean(r_res_direct)), 4),
-        "pearson_r_drop_full_to_residual": paired_bootstrap_diff(
-            r_res_from_full, r_full, n_resamples=n_boot, seed=seed
+        "n_unique_parents": len(set(p_ids)),
+        "pearson_r_Y_full": matched_summary["raw"]["centered_r"],
+        "pearson_r_Y_full_ci95": matched_summary["raw"]["centered_r_ci95"],
+        "pearson_r_Y_nuisance_5D": round(float(np.mean(r_nuis_arr)), 4),
+        "pearson_r_Y_residual_from_full": matched_summary["TargetNull_k5"]["centered_r"],
+        "pearson_r_Y_residual_from_full_ci95": matched_summary["TargetNull_k5"]["centered_r_ci95"],
+        "pearson_r_Y_residual_direct": round(float(np.mean(r_res_direct_arr)), 4),
+        "pearson_r_drop_full_to_residual": parent_cluster_boot_diff(
+            r_by_m["TargetNull_k5"], r_by_m["raw"], p_ids, n_boot=n_boot, seed=seed
         ),
-        "pds_Y_full": round(float(np.mean(pds_full)), 4),
-        "pds_Y_full_ci95": _boot_ci_mean(pds_full, n_boot, seed),
-        "pds_Y_residual_from_full": round(float(np.mean(pds_res_from_full)), 4),
-        "pds_Y_residual_from_full_ci95": _boot_ci_mean(pds_res_from_full, n_boot, seed),
-        "pds_Y_residual_direct": round(float(np.mean(pds_res_direct)), 4),
-        "pds_drop_full_to_residual": paired_bootstrap_diff(
-            pds_res_from_full, pds_full, n_resamples=n_boot, seed=seed
+        "pds_Y_full": matched_summary["raw"]["within_fold_pds"],
+        "pds_Y_full_ci95": matched_summary["raw"]["within_fold_pds_ci95"],
+        "pds_Y_residual_from_full": matched_summary["TargetNull_k5"]["within_fold_pds"],
+        "pds_Y_residual_from_full_ci95": matched_summary["TargetNull_k5"]["within_fold_pds_ci95"],
+        "pds_Y_residual_direct": round(float(np.mean(pds_res_direct_arr)), 4),
+        "pds_AllDrugs_SVD_k5": matched_summary["AllDrugs_SVD_k5"]["within_fold_pds"],
+        "pds_AllDrugs_SVD_k5_ci95": matched_summary["AllDrugs_SVD_k5"]["within_fold_pds_ci95"],
+        "pds_GlobalMeanSub": matched_summary["GlobalMeanSub"]["within_fold_pds"],
+        "pds_GlobalMeanProj_k1": matched_summary["GlobalMeanProj_k1"]["within_fold_pds"],
+        "pds_drop_full_to_residual": parent_cluster_boot_diff(
+            pds_by_m["TargetNull_k5"], pds_by_m["raw"], p_ids, n_boot=n_boot, seed=seed
         ),
-        "median_true_nuisance_energy_frac": round(float(np.median(true_nuis_energy_frac)), 4),
-        "median_pred_nuisance_energy_frac": round(float(np.median(pred_nuis_energy_frac)), 4),
-        "shortcut_overconcentration_ratio": round(
-            float(
-                np.median(pred_nuis_energy_frac)
-                / max(float(np.median(true_nuis_energy_frac)), 1e-6)
+        "pds_paired_contrasts": {
+            "TargetNull_k5_minus_raw": parent_cluster_boot_diff(
+                pds_by_m["TargetNull_k5"], pds_by_m["raw"], p_ids, n_boot=n_boot, seed=seed
             ),
-            3,
+            "AllDrugs_SVD_k5_minus_raw": parent_cluster_boot_diff(
+                pds_by_m["AllDrugs_SVD_k5"], pds_by_m["raw"], p_ids, n_boot=n_boot, seed=seed
+            ),
+            "TargetNull_k5_minus_GlobalMeanSub": parent_cluster_boot_diff(
+                pds_by_m["TargetNull_k5"],
+                pds_by_m["GlobalMeanSub"],
+                p_ids,
+                n_boot=n_boot,
+                seed=seed,
+            ),
+            "AllDrugs_SVD_k5_minus_GlobalMeanSub": parent_cluster_boot_diff(
+                pds_by_m["AllDrugs_SVD_k5"],
+                pds_by_m["GlobalMeanSub"],
+                p_ids,
+                n_boot=n_boot,
+                seed=seed,
+            ),
+            "AllDrugs_SVD_k5_minus_TargetNull_k5": parent_cluster_boot_diff(
+                pds_by_m["AllDrugs_SVD_k5"],
+                pds_by_m["TargetNull_k5"],
+                p_ids,
+                n_boot=n_boot,
+                seed=seed,
+            ),
+        },
+        "matched_rank_baselines": matched_summary,
+        "median_true_nuisance_energy_frac": round(med_true_nuis, 4),
+        "median_pred_nuisance_energy_frac": round(med_pred_nuis, 4),
+        "shortcut_overconcentration_ratio": round(
+            med_pred_nuis / max(med_true_nuis, 1e-6), 3
         ),
-        "median_nuisance_alignment_share": round(nuis_align_share, 4),
+        "all_drugs_svd_k5_energy": {
+            "median_true_energy_frac": round(med_true_all5, 4),
+            "median_pred_energy_frac": round(med_pred_all5, 4),
+            "overconcentration_ratio": round(med_pred_all5 / max(med_true_all5, 1e-6), 3),
+        },
+        "median_nuisance_alignment_share": (
+            round(float(np.median(align_shares)), 4) if align_shares else None
+        ),
     }
 
 
@@ -208,6 +404,7 @@ def run_shortcut_audit(
 
     drugs_df = pd.read_parquet(proc_dir / "drugs_canonical.parquet")
     cells_df = pd.read_parquet(proc_dir / "cell_lines_canonical.parquet")
+    samples_df = pd.read_parquet(proc_dir / "samples_canonical.parquet")
     splits_drugs = pd.read_parquet(proc_dir / "splits_drugs.parquet")
 
     expr_df, _ = load_depmap_expression(
@@ -233,6 +430,19 @@ def run_shortcut_audit(
     )[0]
     x_dose = np.nan_to_num(np.asarray(lfc_mmap[dose_rows][:, expr_idx], dtype=np.float32), nan=0.0)
 
+    # Join per-drug UMI count at dose_uM for UMI_Slope_Proj_k1 baseline
+    smp_dose = _as_dataframe(
+        samples_df[
+            (~_as_series(samples_df, "is_dmso_control"))
+            & ((_as_series(samples_df, "dose_uM") - dose_uM).abs() < 1e-6)
+        ]
+    )
+    drug_qc = smp_dose.groupby("drug", as_index=False).agg(
+        mean_tscp_count=("mean_tscp_count", "mean"),
+    )
+    if not isinstance(drug_qc, pd.DataFrame):
+        raise TypeError(f"Expected DataFrame from groupby.agg, got {type(drug_qc).__name__}")
+
     row_df = pd.DataFrame(
         {
             "local_idx": np.arange(len(dose_rows), dtype=np.int32),
@@ -241,7 +451,6 @@ def run_shortcut_audit(
         }
     ).merge(_as_dataframe(cells_df[["ctx_cvcl", "depmap_id"]]), on="ctx_cvcl", how="left")
 
-    # Build aligned per-drug matrices matching splits_drugs order (RDKit-valid drugs only)
     merged_drugs = drugs_df.merge(
         _as_dataframe(
             splits_drugs[
@@ -256,7 +465,7 @@ def run_shortcut_audit(
         ),
         on="drug",
         how="inner",
-    )
+    ).merge(drug_qc, on="drug", how="left")
     valid_drugs = _as_dataframe(merged_drugs[_as_series(merged_drugs, "rdkit_valid")]).reset_index(
         drop=True
     )
@@ -313,6 +522,17 @@ def run_shortcut_audit(
     y_null_only = y_null_only[keep]
     has_null = has_null[keep]
 
+    parent_ids = _as_series(vd, "parent_id").astype(str).tolist()
+    is_expr_de = (
+        _as_series(vd, "stratum")
+        .isin(["D_ubiquitous_or_mid_single", "E_multi_target_expressed"])
+        .to_numpy(dtype=bool)
+    )
+    med_umi = float(_as_series(vd, "mean_tscp_count").median())
+    log_umi = np.log1p(
+        _as_series(vd, "mean_tscp_count").fillna(med_umi).to_numpy(dtype=np.float64)
+    )
+
     split_axes = {
         "murcko_scaffold": "fold_murcko_scaffold",
         "target_family": "fold_target_family",
@@ -334,6 +554,9 @@ def run_shortcut_audit(
             ridge_alpha=ridge_alpha,
             n_boot=n_boot,
             seed=cfg.seed,
+            parent_ids=parent_ids,
+            is_expr_de_mask=is_expr_de,
+            log_umi=log_umi,
         )
 
     summary: dict[str, Any] = {
@@ -342,11 +565,12 @@ def run_shortcut_audit(
         "ridge_alpha": ridge_alpha,
         "n_expressed_genes": n_genes,
         "n_rdkit_valid_drugs_evaluated": int(len(vd)),
+        "n_unique_parents_evaluated": len(set(parent_ids)),
         "n_target_null_basis_drugs": int(has_null.sum()),
         "drug_shortcut_audit_by_split": split_results,
     }
 
     (out_dir / "shortcut_audit_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
+        json.dumps(_sanitize_json(summary), indent=2, allow_nan=False), encoding="utf-8"
     )
     return summary

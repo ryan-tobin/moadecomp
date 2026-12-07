@@ -19,7 +19,7 @@ from scipy.stats import fisher_exact, mannwhitneyu, spearmanr
 
 from moadecomp.config import ExperimentConfig
 from moadecomp.data.inspect_pie import _as_dataframe, _as_series
-from moadecomp.eval.plate_control_audit import canonical_base_drug
+from moadecomp.eval.plate_control_audit import _sanitize_json, canonical_base_drug
 
 rdBase.DisableLog("rdApp.*")
 
@@ -504,15 +504,34 @@ def run_clinical_catalog(
         how="left",
     ).merge(clin_df, on="parent_id", how="left")
 
+    # Compute canonical approval union: OT isApproved | ChEMBL max_phase >= 4.0 | Tahoe approved
+    ot_appr_col = _as_series(s2, "ot_is_approved").fillna(False).astype(bool)
+    max_phase_col = _as_series(s2, "max_clinical_phase_num").to_numpy(dtype=np.float64)
+    tahoe_appr_col = (
+        _as_series(s2, "human_approved").fillna("").astype(str).str.strip().str.lower() == "yes"
+    )
+    s2["is_approved_union"] = (
+        ot_appr_col.to_numpy(dtype=bool)
+        | (np.isfinite(max_phase_col) & (max_phase_col >= 4.0))
+        | tahoe_appr_col.to_numpy(dtype=bool)
+    )
+
     if k562_path.exists():
         kdf = pd.read_csv(k562_path)
-        k_sub = _as_dataframe(
-            kdf[["drug", "M1_expressed_rank", "M4_null_proj_k1_rank", "M4_null_proj_k5_rank"]]
-        ).rename(
+        k_cols = [
+            "drug",
+            "M1_expressed_rank",
+            "M4_null_proj_k1_rank",
+            "M4_null_proj_k5_rank",
+        ]
+        if "AllDrugs_SVD_k5_rank" in kdf.columns:
+            k_cols.append("AllDrugs_SVD_k5_rank")
+        k_sub = _as_dataframe(kdf[k_cols]).rename(
             columns={
                 "M1_expressed_rank": "k562_M1_rank",
                 "M4_null_proj_k1_rank": "k562_M4k1_rank",
                 "M4_null_proj_k5_rank": "k562_M4k5_rank",
+                "AllDrugs_SVD_k5_rank": "k562_AllDrugs_k5_rank",
             }
         )
         k_sub["k562_rank_improvement_k5"] = _as_series(k_sub, "k562_M1_rank") - _as_series(
@@ -522,13 +541,20 @@ def run_clinical_catalog(
 
     if rpe1_path.exists():
         rdf = pd.read_csv(rpe1_path)
-        r_sub = _as_dataframe(
-            rdf[["drug", "M1_expressed_rank", "M4_null_proj_k1_rank", "M4_null_proj_k5_rank"]]
-        ).rename(
+        r_cols = [
+            "drug",
+            "M1_expressed_rank",
+            "M4_null_proj_k1_rank",
+            "M4_null_proj_k5_rank",
+        ]
+        if "AllDrugs_SVD_k5_rank" in rdf.columns:
+            r_cols.append("AllDrugs_SVD_k5_rank")
+        r_sub = _as_dataframe(rdf[r_cols]).rename(
             columns={
                 "M1_expressed_rank": "rpe1_M1_rank",
                 "M4_null_proj_k1_rank": "rpe1_M4k1_rank",
                 "M4_null_proj_k5_rank": "rpe1_M4k5_rank",
+                "AllDrugs_SVD_k5_rank": "rpe1_AllDrugs_k5_rank",
             }
         )
         r_sub["rpe1_rank_improvement_k5"] = _as_series(r_sub, "rpe1_M1_rank") - _as_series(
@@ -541,15 +567,16 @@ def run_clinical_catalog(
     s2_path = out_dir / "Supplementary_Table_S2_pan_atlas_moadecomp.csv"
     s2.to_csv(s2_path, index=False)
 
-    # Deduplicate to unique parent compounds for zero-salt-duplication clinical statistics
+    # Deduplicate to unique parent_stereo_id (preserving biologically distinct enantiomers!)
     p_rows: list[dict[str, Any]] = []
-    for pid_key, grp in s2.groupby("parent_id", sort=True):
+    for psid_key, grp in s2.groupby("parent_stereo_id", sort=True):
         cid = str(_as_series(grp, "chembl_id").iloc[0] or "")
         if not cid:
             continue
         p_rows.append(
             {
-                "parent_id": str(pid_key),
+                "parent_stereo_id": str(psid_key),
+                "parent_id": str(_as_series(grp, "parent_id").iloc[0]),
                 "drug": str(_as_series(grp, "drug").iloc[0]),
                 "chembl_id": cid,
                 "stratum": str(_as_series(grp, "stratum").iloc[0]),
@@ -566,9 +593,24 @@ def run_clinical_catalog(
                 "max_null_prism_measured": int(
                     _as_series(grp, "n_null_lines_prism_measured").fillna(0).max()
                 ),
+                "n_union_null_1_0_prism_measured": int(
+                    _as_series(grp, "n_union_null_1_0_prism_measured").fillna(0).max()
+                ),
+                "n_union_null_1_0_prism_cytotoxic": int(
+                    _as_series(grp, "n_union_null_1_0_prism_cytotoxic").fillna(0).max()
+                ),
+                "median_union_null_1_0_prism_lfc": float(
+                    _as_series(grp, "median_union_null_1_0_prism_lfc").min()
+                ),
+                "is_strict_union_null_killer_1_0": bool(
+                    _as_series(grp, "is_strict_union_null_killer_1_0").fillna(False).any()
+                ),
+                "is_strict_union_null_killer_0_05": bool(
+                    _as_series(grp, "is_strict_union_null_killer_0_05").fillna(False).any()
+                ),
                 "mean_obs_prism_lfc": float(_as_series(grp, "mean_obs_prism_lfc").mean()),
                 "max_phase": float(_as_series(grp, "max_clinical_phase_num").iloc[0]),
-                "is_approved": bool(_as_series(grp, "ot_is_approved").iloc[0]),
+                "is_approved": bool(_as_series(grp, "is_approved_union").any()),
                 "has_withdrawn": bool(_as_series(grp, "ot_has_been_withdrawn").iloc[0]),
                 "has_bbox": bool(_as_series(grp, "ot_black_box_warning").iloc[0]),
                 "has_safety_flag": bool(_as_series(grp, "has_safety_warning_or_withdrawn").iloc[0]),
@@ -609,8 +651,13 @@ def run_clinical_catalog(
     null_kill_ge3 = null_kills >= 3
     null_kill_ge1 = null_kills >= 1
 
-    # Spotlight table of drugs killing >=3 target-null lines in PRISM with clinical safety info
-    spotlight_df = _as_dataframe(pdf[_as_series(pdf, "max_null_prism_cytotoxic_lines") >= 3])
+    # Spotlight table of drugs killing >=3 target-null lines in PRISM (strictly >=5 measured!)
+    spotlight_df = _as_dataframe(
+        pdf[
+            (_as_series(pdf, "max_null_prism_measured") >= 5)
+            & (_as_series(pdf, "max_null_prism_cytotoxic_lines") >= 3)
+        ]
+    )
     spotlight_df = spotlight_df.sort_values(
         by=["max_null_prism_cytotoxic_lines", "mean_nuis_frac"], ascending=[False, False]
     )
@@ -622,6 +669,11 @@ def run_clinical_catalog(
                 "stratum",
                 "max_null_prism_cytotoxic_lines",
                 "max_null_prism_measured",
+                "n_union_null_1_0_prism_measured",
+                "n_union_null_1_0_prism_cytotoxic",
+                "median_union_null_1_0_prism_lfc",
+                "is_strict_union_null_killer_1_0",
+                "is_strict_union_null_killer_0_05",
                 "mean_nuis_frac",
                 "is_approved",
                 "has_bbox",
@@ -633,7 +685,8 @@ def run_clinical_catalog(
     ).to_dict(orient="records")
 
     summary: dict[str, Any] = {
-        "n_unique_parents_total": int(cache["n_unique_parents"]),
+        "deduplication_key": "parent_stereo_id",
+        "n_unique_parents_total": int(_as_series(drugs_df, "parent_stereo_id").nunique()),
         "n_unique_parents_mapped_chembl": int(len(pdf)),
         "n_unique_parents_mapped_opentargets": int(cache["n_mapped_opentargets"]),
         "match_tier_counts": {
@@ -693,6 +746,6 @@ def run_clinical_catalog(
     }
 
     (out_dir / "clinical_translation_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
+        json.dumps(_sanitize_json(summary), indent=2, allow_nan=False), encoding="utf-8"
     )
     return summary

@@ -80,12 +80,10 @@ def build_gpu_sweep_bundle(
     depmap_list = _as_series(cell_valid, "depmap_id").astype(str).tolist()
     cvcl_to_cidx = {c: i for i, c in enumerate(cvcl_list)}
 
-    # Top 2,000 most variable CCLE genes across the 47 lines (PCA fitted strictly inside
-    # train fold!)
+    # Export ALL finite CCLE genes (float16) — top-2,000 HVGs selected strictly inside each CV fold!
     ccle_mat = _as_dataframe(expr_df.loc[depmap_list]).to_numpy(dtype=np.float32)
-    ccle_var = np.nanvar(ccle_mat, axis=0)
-    top_var_idx = np.argsort(ccle_var)[-2000:]
-    ccle_hvg = np.nan_to_num(ccle_mat[:, top_var_idx], nan=0.0).astype(np.float32)
+    finite_cols = np.all(np.isfinite(ccle_mat), axis=0)
+    ccle_expr_all = ccle_mat[:, finite_cols].astype(np.float16)
 
     # Load all 5.0 uM (drug, cell_line) rows for valid drugs & valid 47 DepMap lines
     meta = json.loads((pie_dir / "meta.json").read_text(encoding="utf-8"))
@@ -161,7 +159,7 @@ def build_gpu_sweep_bundle(
         fold_tfam=_as_series(vd, "fold_target_family").astype(np.int32).to_numpy(),
         fold_plate=_as_series(vd, "fold_plate_batch").astype(np.int32).to_numpy(),
         fold_random=_as_series(vd, "fold_naive_random_audit_only").astype(np.int32).to_numpy(),
-        ccle_hvg=ccle_hvg,
+        ccle_expr_all=ccle_expr_all,
         fold_cell=_as_series(cell_valid, "fold_cell_line").astype(np.int32).to_numpy(),
         fold_organ=_as_series(cell_valid, "fold_organ").astype(np.int32).to_numpy(),
         pair_drug_idx=np.array(pair_drug_idx, dtype=np.int32),
@@ -174,6 +172,7 @@ def build_gpu_sweep_bundle(
         "n_drugs": len(drugs_5),
         "n_cells": len(cvcl_list),
         "n_genes": int(len(expr_idx)),
+        "n_ccle_genes_all": int(ccle_expr_all.shape[1]),
         "n_cell_drug_pairs_5uM": len(keep_rows),
         "multi_seeds": cfg.multi_seeds,
         "drugs": drugs_5,

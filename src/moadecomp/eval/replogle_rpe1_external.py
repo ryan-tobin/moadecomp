@@ -10,13 +10,14 @@ import pandas as pd
 
 from moadecomp.config import ExperimentConfig
 from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.plate_control_audit import _sanitize_json
 from moadecomp.eval.replogle_k562_ablation import (
     _load_replogle_collapsed,
     _rank_single_target,
     _row_l2_normalize,
-    _summarize_condition,
+    summarize_replogle_strata,
 )
-from moadecomp.eval.replogle_pilot import paired_bootstrap_diff
+from moadecomp.eval.shortcut_audit import _proj_out, _svd_basis, _umi_slope_vec, _unit_vec
 from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
 from moadecomp.eval.target_null_audit import parse_pert_key
 from moadecomp.features.subspaces import (
@@ -26,107 +27,19 @@ from moadecomp.features.subspaces import (
 )
 
 
-def _fit_centered_null_basis(x_null: np.ndarray, global_mean: np.ndarray, k: int = 4) -> np.ndarray:
-    """Fit top-k right singular vectors of mean-centered target-null drug profiles."""
-    centered = np.nan_to_num(x_null.astype(np.float64) - global_mean[None, :], nan=0.0)
-    _, _, vt = np.linalg.svd(centered, full_matrices=False)
-    rank = min(k, int(vt.shape[0]))
-    return np.asarray(vt[:rank], dtype=np.float64)
-
-
-def _summarize_strata(
-    eval_df: pd.DataFrame,
-    condition_names: list[str],
-    n_boot: int,
-    seed: int,
-) -> dict[str, Any]:
-    """Compute bootstrap summaries and paired comparisons across pre-specified RPE1 strata."""
-    subsets: dict[str, pd.DataFrame] = {
-        "all_matched_single_target": eval_df,
-        "target_expressing_only": _as_dataframe(
-            eval_df[_as_series(eval_df, "used_target_expressing_lines")]
-        ),
-        "crispri_active_targets": _as_dataframe(
-            eval_df[
-                _as_series(eval_df, "used_target_expressing_lines")
-                & _as_series(eval_df, "is_crispri_active_rpe1")
-            ]
-        ),
-        "clean_excluding_discordant": _as_dataframe(
-            eval_df[
-                _as_series(eval_df, "used_target_expressing_lines")
-                & (_as_series(eval_df, "target_concordance") != "discordant")
-            ]
-        ),
-    }
-
-    strata_results: dict[str, Any] = {}
-    compare_conds = (
-        "GlobalMeanSub",
-        "GlobalMean_plus_NullC4",
-        "M4_null_proj_k1",
-        "M4_null_proj_k5",
-        "M5_prism_viab_proj",
-        "M6_joint_k1",
-        "M6_joint_k5",
-    )
-
-    for sname, df_sub in subsets.items():
-        if df_sub.empty:
-            continue
-        cond_table: dict[str, Any] = {}
-        for cname in condition_names:
-            cond_table[cname] = _summarize_condition(
-                df_sub, f"{cname}_pct", f"{cname}_rank", n_boot=n_boot, seed=seed
-            )
-
-        m0_pct = _as_series(df_sub, "M0_raw_pct").to_numpy(dtype=np.float64)
-        m1_pct = _as_series(df_sub, "M1_expressed_pct").to_numpy(dtype=np.float64)
-        gm_pct = _as_series(df_sub, "GlobalMeanSub_pct").to_numpy(dtype=np.float64)
-        m0_t5 = (m0_pct >= 0.95).astype(np.float64)
-        gm_t5 = (gm_pct >= 0.95).astype(np.float64)
-
-        boots: dict[str, Any] = {}
-        for cname in compare_conds:
-            if f"{cname}_pct" not in df_sub.columns:
-                continue
-            cp = _as_series(df_sub, f"{cname}_pct").to_numpy(dtype=np.float64)
-            ct5 = (cp >= 0.95).astype(np.float64)
-            boots[f"{cname}_minus_M0_pct"] = paired_bootstrap_diff(
-                cp, m0_pct, n_resamples=n_boot, seed=seed
-            )
-            boots[f"{cname}_minus_M1_pct"] = paired_bootstrap_diff(
-                cp, m1_pct, n_resamples=n_boot, seed=seed
-            )
-            boots[f"{cname}_minus_GlobalMean_pct"] = paired_bootstrap_diff(
-                cp, gm_pct, n_resamples=n_boot, seed=seed
-            )
-            boots[f"{cname}_minus_M0_top5"] = paired_bootstrap_diff(
-                ct5, m0_t5, n_resamples=n_boot, seed=seed
-            )
-            boots[f"{cname}_minus_GlobalMean_top5"] = paired_bootstrap_diff(
-                ct5, gm_t5, n_resamples=n_boot, seed=seed
-            )
-
-        strata_results[sname] = {"conditions": cond_table, "paired_bootstrap": boots}
-
-    return strata_results
-
-
 def run_replogle_rpe1_external(
     cfg: ExperimentConfig,
     dose_uM: float = 5.0,
     expr_min_ctrl_mean: float = 0.1,
     null_ks: tuple[int, ...] = (1, 3, 5, 10),
 ) -> dict[str, Any]:
-    """Evaluate frozen Tahoe-trained moadecomp on untouched Replogle RPE1 Perturb-seq."""
+    """Evaluate frozen Tahoe-trained moadecomp & matched baselines on untouched Replogle RPE1."""
     raw_dir = cfg.paths.raw_dir
     proc_dir = cfg.paths.processed_dir
     pie_dir = raw_dir / "pie_tahoe100m/preprocessed"
     out_dir = cfg.paths.results_dir / "validation"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Load untouched Replogle RPE1 pseudobulk + canonical CRISPRi activity metadata
     rep_mat, rep_targets, rep_genes = _load_replogle_collapsed(
         raw_dir / "replogle2022/rpe1_normalized_bulk_01.h5ad"
     )
@@ -141,7 +54,6 @@ def run_replogle_rpe1_external(
         .tolist()
     )
 
-    # 2. Load PIE_tahoe100m shared-gene matrices at locked 5.0 uM dose & 0.1 ctrl_mean cutoff
     meta = json.loads((pie_dir / "meta.json").read_text(encoding="utf-8"))
     pert_ids = np.load(pie_dir / "pert_ids.npy", allow_pickle=False)
     ctx_ids = np.load(pie_dir / "ctx_ids.npy", allow_pickle=False)
@@ -181,9 +93,9 @@ def run_replogle_rpe1_external(
         np.asarray(lfc_mmap[dose_rows][:, pie_idx_expr], dtype=np.float32), nan=0.0
     )
 
-    # 3. Join canonical Tahoe tables (cells, drugs, splits, PRISM)
     drugs_df = pd.read_parquet(proc_dir / "drugs_canonical.parquet")
     cells_df = pd.read_parquet(proc_dir / "cell_lines_canonical.parquet")
+    samples_df = pd.read_parquet(proc_dir / "samples_canonical.parquet")
     prism_df = pd.read_parquet(proc_dir / "prism_tahoe_viability.parquet")
     splits_drugs = pd.read_parquet(proc_dir / "splits_drugs.parquet")
 
@@ -192,6 +104,18 @@ def run_replogle_rpe1_external(
     )
     valid_models = set(expr_df.index.tolist())
     depmap_genes = set(expr_df.columns.tolist())
+
+    smp_dose = _as_dataframe(
+        samples_df[
+            (~_as_series(samples_df, "is_dmso_control"))
+            & ((_as_series(samples_df, "dose_uM") - dose_uM).abs() < 1e-6)
+        ]
+    )
+    drug_to_umi: dict[str, float] = {
+        str(d_k): float(_as_series(grp, "mean_tscp_count").mean())
+        for d_k, grp in smp_dose.groupby("drug", sort=False)
+    }
+    med_umi = float(np.median(list(drug_to_umi.values()))) if drug_to_umi else 1.0
 
     row_df = pd.DataFrame(
         {
@@ -203,9 +127,16 @@ def run_replogle_rpe1_external(
     row_df = (
         row_df.merge(_as_dataframe(cells_df[["ctx_cvcl", "depmap_id"]]), on="ctx_cvcl", how="left")
         .merge(
-            _as_dataframe(splits_drugs[["drug", "parent_id", "fold_target_family"]]),
+            _as_dataframe(
+                splits_drugs[["drug", "parent_id", "parent_stereo_id", "fold_target_family"]]
+            ),
             on="drug",
             how="inner",
+        )
+        .merge(
+            _as_dataframe(drugs_df[["drug", "stratum", "target_concordance"]]),
+            on="drug",
+            how="left",
         )
         .merge(
             _as_dataframe(prism_df[["drug", "ctx_cvcl", "prism_lfc"]]),
@@ -219,14 +150,6 @@ def run_replogle_rpe1_external(
         for d, t in zip(
             _as_series(drugs_df, "drug").astype(str).tolist(),
             _as_series(drugs_df, "tahoe_targets").fillna("").astype(str).tolist(),
-            strict=True,
-        )
-    }
-    drug_to_concordance = {
-        str(d): str(c)
-        for d, c in zip(
-            _as_series(drugs_df, "drug").astype(str).tolist(),
-            _as_series(drugs_df, "target_concordance").fillna("neither").astype(str).tolist(),
             strict=True,
         )
     }
@@ -255,29 +178,47 @@ def run_replogle_rpe1_external(
         ]
         x_null_tr = np.vstack(null_vecs)
 
-        all_drug_vecs = [
-            x_expr[_as_series(grp, "local_idx").astype(int).to_numpy()].mean(axis=0)
-            for _d, grp in train_df.groupby("drug", sort=False)
-        ]
-        global_mean = np.vstack(all_drug_vecs).mean(axis=0).astype(np.float64)
-        c4_basis = _fit_centered_null_basis(x_null_tr, global_mean, k=4)
+        all_drug_vecs: list[np.ndarray] = []
+        all_drug_umis: list[float] = []
+        de_drug_vecs: list[np.ndarray] = []
+        for d_k, grp in train_df.groupby("drug", sort=False):
+            idxs = _as_series(grp, "local_idx").astype(int).to_numpy()
+            vec = x_expr[idxs].mean(axis=0)
+            all_drug_vecs.append(vec)
+            all_drug_umis.append(float(np.log1p(drug_to_umi.get(str(d_k), med_umi))))
+            st_val = str(_as_series(grp, "stratum").iloc[0])
+            if st_val in {"D_ubiquitous_or_mid_single", "E_multi_target_expressed"}:
+                de_drug_vecs.append(vec)
+
+        x_all_tr = np.vstack(all_drug_vecs).astype(np.float64)
+        x_de_tr = np.vstack(de_drug_vecs).astype(np.float64)
+        mu_tr = x_all_tr.mean(axis=0)
 
         tr_prism = _as_dataframe(train_df[_as_series(train_df, "prism_lfc").notna()])
         x_p_tr = x_expr[_as_series(tr_prism, "local_idx").astype(int).to_numpy()]
         y_p_tr = _as_series(tr_prism, "prism_lfc").to_numpy(dtype=np.float64)
+        g_p_tr = _as_series(tr_prism, "parent_id").astype(str).tolist()
 
         return {
             "n_null_drugs": int(x_null_tr.shape[0]),
-            "global_mean": global_mean,
-            "c4_basis": c4_basis,
+            "mu_tr": mu_tr,
+            "b_gm1": _unit_vec(mu_tr),
+            "b_umi1": _umi_slope_vec(x_all_tr, np.asarray(all_drug_umis, dtype=np.float64)),
+            "b_all1": _svd_basis(x_all_tr, 1),
+            "b_all5": _svd_basis(x_all_tr, 5),
+            "b_de5": _svd_basis(x_de_tr, 5),
+            "b_null_c4": _svd_basis(x_null_tr.astype(np.float64) - mu_tr[None, :], 4),
+            "b_all_c4": _svd_basis(x_all_tr - mu_tr[None, :], 4),
             "m4_models": {
                 k: TargetNullSubspaceDecomposer(n_components=k, center_svd=False).fit(x_null_tr)
                 for k in null_ks
             },
-            "m5_prism": PrismViabilityDecomposer(ridge_alpha=None).fit(x_p_tr, y_p_tr),
+            "m5_prism": PrismViabilityDecomposer(ridge_alpha=None).fit(
+                x_p_tr, y_p_tr, drug_groups=g_p_tr
+            ),
             "m6_models": {
                 k: JointMoADecomposer(null_k=k, ridge_alpha=None, center_svd=False).fit(
-                    x_null_tr, x_p_tr, y_p_tr
+                    x_null_tr, x_p_tr, y_p_tr, prism_drug_groups=g_p_tr
                 )
                 for k in (1, 5)
             },
@@ -287,8 +228,14 @@ def run_replogle_rpe1_external(
         test_df: pd.DataFrame, bundle: dict[str, Any], fold_id: int
     ) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
-        g_mean: np.ndarray = bundle["global_mean"]
-        c4_basis: np.ndarray = bundle["c4_basis"]
+        mu_tr: np.ndarray = bundle["mu_tr"]
+        b_gm1: np.ndarray = bundle["b_gm1"]
+        b_umi1: np.ndarray = bundle["b_umi1"]
+        b_all1: np.ndarray = bundle["b_all1"]
+        b_all5: np.ndarray = bundle["b_all5"]
+        b_de5: np.ndarray = bundle["b_de5"]
+        b_null_c4: np.ndarray = bundle["b_null_c4"]
+        b_all_c4: np.ndarray = bundle["b_all_c4"]
         m4_models: dict[int, TargetNullSubspaceDecomposer] = bundle["m4_models"]
         m5_prism: PrismViabilityDecomposer = bundle["m5_prism"]
         m6_models: dict[int, JointMoADecomposer] = bundle["m6_models"]
@@ -296,11 +243,9 @@ def run_replogle_rpe1_external(
         for d_key, grp in test_df.groupby("drug", sort=True):
             d_str = str(d_key)
             tlist = drug_to_targets.get(d_str, [])
-            if len(tlist) != 1:
+            if len(tlist) != 1 or tlist[0] not in rep_target_to_idx:
                 continue
             target = tlist[0]
-            if target not in rep_target_to_idx:
-                continue
             t_idx = rep_target_to_idx[target]
 
             all_idxs = _as_series(grp, "local_idx").astype(int).tolist()
@@ -315,17 +260,18 @@ def run_replogle_rpe1_external(
             used_expressing = len(expr_idxs) >= 5
 
             v_m0 = x_all[use_idxs].mean(axis=0)
-            v_m1 = x_expr[use_idxs].mean(axis=0)
-            v_gm = v_m1.astype(np.float64) - g_mean
-            v_gm_c4 = v_gm - (v_gm @ c4_basis.T) @ c4_basis
+            v_m1 = x_expr[use_idxs].mean(axis=0).astype(np.float64)
+            v_gm_sub = v_m1 - mu_tr
             _, v_m5_orth, _, _ = m5_prism.decompose(v_m1[None, :])
             v_m5 = v_m5_orth[0]
 
             rec: dict[str, Any] = {
                 "drug": d_str,
+                "parent_id": str(_as_series(grp, "parent_id").iloc[0]),
+                "parent_stereo_id": str(_as_series(grp, "parent_stereo_id").iloc[0]),
                 "target": target,
                 "fold_target_family": int(fold_id),
-                "target_concordance": drug_to_concordance.get(d_str, "neither"),
+                "target_concordance": str(_as_series(grp, "target_concordance").iloc[0]),
                 "used_target_expressing_lines": used_expressing,
                 "is_crispri_active_rpe1": target in active_rpe1_targets,
                 "n_lines_used": len(use_idxs),
@@ -334,8 +280,14 @@ def run_replogle_rpe1_external(
             cond_vecs: dict[str, tuple[np.ndarray, np.ndarray]] = {
                 "M0_raw": (v_m0, rep_all_norm),
                 "M1_expressed": (v_m1, rep_expr_norm),
-                "GlobalMeanSub": (v_gm, rep_expr_norm),
-                "GlobalMean_plus_NullC4": (v_gm_c4, rep_expr_norm),
+                "GlobalMeanSub": (v_gm_sub, rep_expr_norm),
+                "GlobalMeanProj_k1": (_proj_out(v_m1[None, :], b_gm1)[0], rep_expr_norm),
+                "UMI_Slope_Proj_k1": (_proj_out(v_m1[None, :], b_umi1)[0], rep_expr_norm),
+                "AllDrugs_SVD_k1": (_proj_out(v_m1[None, :], b_all1)[0], rep_expr_norm),
+                "AllDrugs_SVD_k5": (_proj_out(v_m1[None, :], b_all5)[0], rep_expr_norm),
+                "TargetExprDE_k5": (_proj_out(v_m1[None, :], b_de5)[0], rep_expr_norm),
+                "GMSub_plus_NullC4": (_proj_out(v_gm_sub[None, :], b_null_c4)[0], rep_expr_norm),
+                "GMSub_plus_AllC4": (_proj_out(v_gm_sub[None, :], b_all_c4)[0], rep_expr_norm),
                 "M5_prism_viab_proj": (v_m5, rep_expr_norm),
             }
             for k, model in m4_models.items():
@@ -351,7 +303,6 @@ def run_replogle_rpe1_external(
                 rec[f"{cname}_pct"] = round(pct, 5)
                 rec[f"{cname}_rank"] = r1
                 rec[f"{cname}_cos"] = round(cos, 5)
-
             rows.append(rec)
         return rows
 
@@ -359,8 +310,14 @@ def run_replogle_rpe1_external(
         "M0_raw",
         "M1_expressed",
         "GlobalMeanSub",
-        "GlobalMean_plus_NullC4",
+        "GlobalMeanProj_k1",
+        "UMI_Slope_Proj_k1",
         *[f"M4_null_proj_k{k}" for k in null_ks],
+        "AllDrugs_SVD_k1",
+        "AllDrugs_SVD_k5",
+        "TargetExprDE_k5",
+        "GMSub_plus_NullC4",
+        "GMSub_plus_AllC4",
         "M5_prism_viab_proj",
         "M6_joint_k1",
         "M6_joint_k5",
@@ -374,7 +331,6 @@ def run_replogle_rpe1_external(
         test_df = _as_dataframe(row_df[_as_series(row_df, "fold_target_family") == fold_id])
         bundle = _fit_bundle(train_df)
         oof_rows.extend(_evaluate_drugs(test_df, bundle, fold_id=fold_id))
-
     oof_df = pd.DataFrame(oof_rows).sort_values(by=["drug"]).reset_index(drop=True)
 
     # 4B. Frozen full-Tahoe deployment evaluation (zero RPE1 data used in fit)
@@ -383,25 +339,39 @@ def run_replogle_rpe1_external(
     frozen_df = pd.DataFrame(frozen_rows).sort_values(by=["drug"]).reset_index(drop=True)
 
     n_boot = cfg.target_null_audit.bootstrap_resamples
+    oof_strata, oof_dedup = summarize_replogle_strata(
+        oof_df,
+        condition_names,
+        active_col="is_crispri_active_rpe1",
+        n_boot=n_boot,
+        seed=cfg.seed,
+    )
+    frozen_strata, _ = summarize_replogle_strata(
+        frozen_df,
+        condition_names,
+        active_col="is_crispri_active_rpe1",
+        n_boot=n_boot,
+        seed=cfg.seed,
+    )
+
     summary: dict[str, Any] = {
         "dose_uM": dose_uM,
-        "external_cohort": "Replogle et al. 2022 RPE1 (non-malignant diploid epithelial, \
-        untouched)",
+        "external_cohort": (
+            "Replogle et al. 2022 RPE1 (non-malignant diploid epithelial, untouched)"
+        ),
+        "deduplication": "unique (parent_stereo_id, target) with target-cluster bootstrap + BH-FDR",
         "n_replogle_rpe1_targets": len(rep_targets),
         "n_crispri_active_rpe1_targets": len(active_rpe1_targets),
         "n_shared_genes_all": int(len(pie_idx_all)),
         "n_shared_genes_expressed": int(len(pie_idx_expr)),
         "n_tahoe_target_null_basis_drugs_full": int(frozen_bundle["n_null_drugs"]),
-        "oof_target_family_5fold": _summarize_strata(
-            oof_df, condition_names, n_boot=n_boot, seed=cfg.seed
-        ),
-        "frozen_full_tahoe_deployment": _summarize_strata(
-            frozen_df, condition_names, n_boot=n_boot, seed=cfg.seed
-        ),
+        "oof_target_family_5fold": oof_strata,
+        "frozen_full_tahoe_deployment": frozen_strata,
     }
 
     oof_df.to_csv(out_dir / "replogle_rpe1_per_drug.csv", index=False)
+    oof_dedup.to_csv(out_dir / "replogle_rpe1_dedup_parents.csv", index=False)
     (out_dir / "replogle_rpe1_external_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
+        json.dumps(_sanitize_json(summary), indent=2, allow_nan=False), encoding="utf-8"
     )
     return summary

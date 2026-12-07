@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from sklearn.linear_model import Ridge
+from sklearn.model_selection import GroupShuffleSplit
 from sklearn.preprocessing import StandardScaler
 
 
@@ -162,6 +163,7 @@ class PrismViabilityDecomposer:
         self.scaler_: StandardScaler | None = None
         self.model_: Ridge | None = None
         self.selected_alpha_: float = float("nan")
+        self.used_drug_grouped_inner_cv_: bool = False
         self._is_fitted = False
 
     def _prep(self, x: np.ndarray) -> np.ndarray:
@@ -170,8 +172,13 @@ class PrismViabilityDecomposer:
             arr = np.clip(arr, -self.clip_lfc, self.clip_lfc)
         return arr
 
-    def fit(self, x_train: np.ndarray, y_prism_lfc_train: np.ndarray) -> PrismViabilityDecomposer:
-        """Fit scaled fast-lsqr Ridge (with inner 80/20 alpha selection) strictly inside train."""
+    def fit(
+        self,
+        x_train: np.ndarray,
+        y_prism_lfc_train: np.ndarray,
+        drug_groups: list[str] | np.ndarray | None = None,
+    ) -> PrismViabilityDecomposer:
+        """Fit scaled fast-lsqr Ridge with drug-grouped inner 80/20 alpha selection."""
         x = self._prep(x_train)
         y = np.asarray(y_prism_lfc_train, dtype=np.float64).ravel()
         valid = np.isfinite(y)
@@ -181,16 +188,32 @@ class PrismViabilityDecomposer:
 
         x_v = x[valid]
         y_v = y[valid]
+        self.used_drug_grouped_inner_cv_ = False
 
         if self.ridge_alpha is not None:
             best_alpha = float(self.ridge_alpha)
         else:
-            # Fast deterministic 80/20 inner split strictly inside training fold
-            rng = np.random.default_rng(self.seed)
-            perm = rng.permutation(n_valid)
-            n_val = max(int(0.2 * n_valid), 2)
-            val_idx = perm[:n_val]
-            tr_idx = perm[n_val:]
+            # Prefer drug-grouped 80/20 inner split strictly inside training fold
+            use_grouped = False
+            tr_idx = np.empty((0,), dtype=np.int64)
+            val_idx = np.empty((0,), dtype=np.int64)
+            if drug_groups is not None:
+                g_arr = np.asarray(drug_groups)
+                if len(g_arr) == len(y):
+                    g_v = g_arr[valid]
+                    if len(set(g_v.tolist())) >= 5:
+                        gss = GroupShuffleSplit(
+                            n_splits=1, test_size=0.2, random_state=self.seed
+                        )
+                        tr_idx, val_idx = next(gss.split(x_v, y_v, groups=g_v))
+                        use_grouped = True
+                        self.used_drug_grouped_inner_cv_ = True
+            if not use_grouped:
+                rng = np.random.default_rng(self.seed)
+                perm = rng.permutation(n_valid)
+                n_val = max(int(0.2 * n_valid), 2)
+                val_idx = perm[:n_val]
+                tr_idx = perm[n_val:]
 
             inner_scaler = StandardScaler(with_mean=True, with_std=True)
             x_in_tr = np.asarray(inner_scaler.fit_transform(x_v[tr_idx]), dtype=np.float32)
@@ -276,11 +299,12 @@ class JointMoADecomposer:
         y_prism_train: np.ndarray,
         plates_null_train: list[str] | None = None,
         plates_prism_train: list[str] | None = None,
+        prism_drug_groups: list[str] | np.ndarray | None = None,
     ) -> JointMoADecomposer:
         """Fit target-null basis first, then fit PRISM cytotoxicity axis on residualized train."""
         self.null_decomposer.fit(x_null_train, plates_train=plates_null_train)
         x_prism_res = self.null_decomposer.transform(x_prism_train, plates=plates_prism_train)
-        self.viab_decomposer.fit(x_prism_res, y_prism_train)
+        self.viab_decomposer.fit(x_prism_res, y_prism_train, drug_groups=prism_drug_groups)
         return self
 
     def decompose(

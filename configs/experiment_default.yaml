@@ -23,8 +23,9 @@ splits:
   # Never split cell lines from the same physical well across train/test (arXiv:2611.01604)
   enforce_well_grouping: true
   primary_axes:
-    - "well_group"
     - "murcko_scaffold"
     - "target_family"
+    - "plate_batch"
     - "cell_line"
+    - "organ"
   n_folds: 5

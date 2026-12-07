@@ -221,6 +221,7 @@ def build_strict_splits(cfg: ExperimentConfig) -> dict[str, Any]:
         {
             "drug": _as_series(drugs_df, "drug").astype(str).tolist(),
             "parent_id": parents,
+            "parent_stereo_id": _as_series(drugs_df, "parent_stereo_id").astype(str).tolist(),
             "murcko_scaffold": scaffolds,
             "target_family_group": tfam_groups,
             "plate_triplet_batch": plate_batches_safe,

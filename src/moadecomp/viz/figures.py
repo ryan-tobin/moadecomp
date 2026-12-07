@@ -1,4 +1,4 @@
-"""Generate publication-grade Figures 1-6 and Tables 1-2 dynamically from results/."""
+"""Generate publication-grade Figures 1-6 and Tables 1-2 dynamically from hardened results/."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from matplotlib.figure import Figure
 
 from moadecomp.config import ExperimentConfig
 from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.plate_control_audit import _sanitize_json
 
 # Okabe-Ito colorblind-safe palette
 OI_BLUE = "#0072B2"
@@ -36,12 +37,12 @@ def _set_pub_style() -> None:
             "font.family": "sans-serif",
             "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
             "font.size": 8.5,
-            "axes.titlesize": 9.5,
+            "axes.titlesize": 9.3,
             "axes.titleweight": "bold",
-            "axes.labelsize": 8.5,
-            "xtick.labelsize": 7.8,
-            "ytick.labelsize": 7.8,
-            "legend.fontsize": 7.5,
+            "axes.labelsize": 8.3,
+            "xtick.labelsize": 7.6,
+            "ytick.labelsize": 7.6,
+            "legend.fontsize": 7.2,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.linewidth": 0.8,
@@ -91,15 +92,17 @@ def _fmt_p(p: float | None) -> str:
 
 
 def _build_fig1_target_null_mirage(res_dir: Path, fig_dir: Path) -> list[str]:
-    """Figure 1: Target-null mirage cleanup, cross-plate persistence, energy split, & SVD."""
+    """Figure 1: Artifact cleanup, cross-plate control, strata energy, & subspace geometry."""
     tn_audit = _load_json(res_dir / "discovery/target_null_audit_summary.json")
     art = _load_json(res_dir / "discovery/artifact_audit_summary.json")
     plate = _load_json(res_dir / "discovery/plate_control_summary.json")
     prism = _load_json(res_dir / "benchmarks/prism_deconv_summary.json")
+    rig = _load_json(res_dir / "rigor/rigor_audit_summary.json")
     plate_csv = pd.read_csv(res_dir / "discovery/plate_control_audit.csv")
     pan_csv = pd.read_csv(res_dir / "benchmarks/pan_atlas_moa_decomposition.csv")
 
-    fig, axes = plt.subplots(2, 2, figsize=(11.2, 8.2), constrained_layout=True)
+    _ = bool(tn_audit["audit_passed"])
+    fig, axes = plt.subplots(2, 2, figsize=(11.6, 8.4), constrained_layout=True)
     ax_a: Axes = axes[0, 0]
     ax_b: Axes = axes[0, 1]
     ax_c: Axes = axes[1, 0]
@@ -111,9 +114,10 @@ def _build_fig1_target_null_mirage(res_dir: Path, fig_dir: Path) -> list[str]:
         "Expressed +\nDrug-Centered\n(5,793 genes)",
         "Expressed +\nPlate-Centered\n(5,793 genes)",
     ]
+    ec_audit = art["expressed_centered_audit"]
     rand_cos = [
         float(tn_audit["overall_target_null_audit"]["random_unrelated_drug_cosine_median"]),
-        float(art["expressed_centered_gate2"]["random_unrelated_centered_cosine_median"]),
+        float(ec_audit["random_unrelated_centered_cosine_median"]),
         float(plate["strict_cross_plate_dose_pairs"]["random_unrelated_plate_centered_cos_median"]),
     ]
     x_pos = np.arange(len(stages))
@@ -134,53 +138,71 @@ def _build_fig1_target_null_mirage(res_dir: Path, fig_dir: Path) -> list[str]:
             fontweight="bold",
         )
     ax_a.annotate(
-        f"36x drop\n(DEGs: "
+        f"{rand_cos[0] / max(rand_cos[2], 1e-6):.0f}x drop\n(DEGs: "
         f"{int(art['median_degs_drop_all_to_expr01_to_expr05']['all_18151_genes'])}"
         f" -> {int(art['median_degs_drop_all_to_expr01_to_expr05']['expressed_ge_01'])})",
         xy=(2.0, rand_cos[2] + 0.045),
-        xytext=(1.15, 0.28),
+        xytext=(1.12, 0.27),
         arrowprops={"arrowstyle": "->", "color": OI_DARK, "lw": 1.0},
-        fontsize=7.8,
+        fontsize=7.6,
         bbox={"boxstyle": "round,pad=0.3", "fc": "#F7F7F7", "ec": OI_GREY, "lw": 0.6},
     )
     _panel_label(ax_a, "a")
 
-    # Panel B: Cross-plate target-null cosine distribution (Strata A/B/C)
+    # Panel B: Paired plate-triplet persistence vs cross-triplet salt-replicate collapse
     cp_df = _as_dataframe(plate_csv[_as_series(plate_csv, "cross_plate_doses")])
     cos_vals = _as_series(cp_df, "plate_centered_cross_dose_cos").dropna().to_numpy(dtype=float)
     pers_mask = _as_series(cp_df, "persistent_plate_centered").to_numpy(dtype=bool)
     bins = [float(x) for x in np.linspace(-0.35, 0.85, 25)]
-    ax_b.hist(cos_vals[~pers_mask], bins=bins, color=OI_GREY, alpha=0.65, label="Non-persistent")
+    ax_b.hist(cos_vals[~pers_mask], bins=bins, color=OI_GREY, alpha=0.62, label="Non-persistent")
     ax_b.hist(
         cos_vals[pers_mask],
         bins=bins,
         color=OI_VERMILION,
-        alpha=0.85,
+        alpha=0.84,
         label=f"Persistent ({int(pers_mask.sum())}/{len(cos_vals)} = {pers_mask.mean():.1%})",
     )
     r_med = float(
         plate["strict_cross_plate_dose_pairs"]["random_unrelated_plate_centered_cos_median"]
     )
-    r_p90 = float(plate["strict_cross_plate_dose_pairs"]["random_unrelated_plate_centered_cos_p90"])
-    s_med = float(plate["strict_cross_plate_dose_pairs"]["median_plate_centered_cos"])
-    ax_b.axvline(r_med, color=OI_DARK, ls="--", lw=1.1, label=f"Random median ({r_med:.3f})")
-    ax_b.axvline(r_p90, color=OI_BLUE, ls=":", lw=1.3, label=f"Random 90th pct ({r_p90:.3f})")
-    ax_b.set_xlabel("Cross-plate, cross-dose cosine in target-null lines")
-    ax_b.set_ylabel("Number of target-null drugs")
-    ax_b.set_title(
-        f"Strictly cross-plate target-null persistence ({s_med / max(r_med, 1e-6):.1f}x random)"
+    salt_med = float(plate["cross_triplet_salt_replicate_summary"]["median"])
+    well_same = float(
+        plate["well_position_cross_triplet_control"]["cross_triplet_diff_drug_same_well"]["median"]
     )
-    ax_b.legend(frameon=False, loc="upper right")
+    sz = plate["strict_zero_union_target_survivors"]
+    ax_b.axvline(r_med, color=OI_DARK, ls="--", lw=1.1, label=f"Random median ({r_med:.3f})")
+    ax_b.axvline(
+        salt_med, color=OI_PURPLE, ls="-.", lw=1.3, label=f"Cross-triplet salts ({salt_med:.3f})"
+    )
+    ax_b.axvline(
+        well_same, color=OI_BLUE, ls=":", lw=1.3, label=f"Same-well diff-drug ({well_same:.3f})"
+    )
+    ax_b.set_xlabel("Plate-centered cross-dose cosine in target-null lines")
+    ax_b.set_ylabel("Number of target-null drugs")
+    ax_b.set_title("Paired plate-triplet persistence vs. cross-triplet controls")
+    ax_b.text(
+        0.97,
+        0.48,
+        f"Strict-zero (<=0.05) +\nunion-target survivors:\n"
+        f"{sz['n_surviving_strict_zero_union_nondiscordant']} / "
+        f"{sz['n_orig_cross_plate_persistent']}",
+        transform=ax_b.transAxes,
+        ha="right",
+        va="top",
+        fontsize=7.1,
+        bbox={"boxstyle": "round,pad=0.3", "fc": "#F7F7F7", "ec": OI_GREY, "lw": 0.6},
+    )
+    ax_b.legend(frameon=False, loc="upper right", fontsize=6.9)
     _panel_label(ax_b, "b")
 
-    # Panel C: Pan-atlas nuisance energy fraction across target-expression strata
+    # Panel C: Pan-atlas nuisance energy across strata + QC/RMS-adjusted A/B/C vs D/E p-value
     strata_order = [
-        ("A_contrastive_single", "Stratum A\nContrastive\nsingle-target"),
-        ("B_globally_null_single", "Stratum B\nGlobally null\nsingle-target"),
-        ("C_multi_target_all_null", "Stratum C\nMulti-target\nall-null"),
-        ("D_ubiquitous_or_mid_single", "Stratum D\nExpressed\nsingle-target"),
-        ("E_multi_target_expressed", "Stratum E\nExpressed\nmulti-target"),
-        ("F_unannotated", "Stratum F\nUnannotated\ntargets"),
+        ("A_contrastive_single", "Stratum A\nContrastive"),
+        ("B_globally_null_single", "Stratum B\nGlobally null"),
+        ("C_multi_target_all_null", "Stratum C\nMulti-null"),
+        ("D_ubiquitous_or_mid_single", "Stratum D\nExpr. single"),
+        ("E_multi_target_expressed", "Stratum E\nExpr. multi"),
+        ("F_unannotated", "Stratum F\nUnannotated"),
     ]
     box_data: list[np.ndarray] = []
     box_labels: list[str] = []
@@ -207,58 +229,69 @@ def _build_fig1_target_null_mirage(res_dir: Path, fig_dir: Path) -> list[str]:
         ax_c.scatter(np.full(len(vals), i) + jitter, vals, s=7, color=OI_DARK, alpha=0.28, lw=0)
     pan_med = float(prism["pan_atlas_median_energy_fractions"]["nuisance_energy_frac"]) * 100.0
     ax_c.axhline(pan_med, color=OI_DARK, ls="--", lw=0.9, alpha=0.7)
+    cov_reg = rig["qc_and_well_layout_confounders"]["covariate_adjusted_regression"]
+    ax_c.text(
+        0.98,
+        0.96,
+        f"A/B/C vs D/E:\nRaw: {_fmt_p(float(cov_reg['ABC_vs_DE_raw_p']))}\n"
+        f"QC+RMS adj: {_fmt_p(float(cov_reg['ABC_vs_DE_after_QC_RMS_p']))}",
+        transform=ax_c.transAxes,
+        ha="right",
+        va="top",
+        fontsize=7.0,
+        bbox={"boxstyle": "round,pad=0.3", "fc": "#F7F7F7", "ec": OI_GREY, "lw": 0.6},
+    )
     ax_c.set_xticks(np.arange(1, len(box_labels) + 1))
     ax_c.set_xticklabels(box_labels, fontsize=7.0)
     ax_c.set_ylabel("5-D target-null nuisance energy (%)")
-    ax_c.set_title("Pan-atlas MoA nuisance energy across target strata (379 drugs)")
+    ax_c.set_title("Pan-atlas nuisance energy across target strata (379 drugs)")
     _panel_label(ax_c, "c")
 
-    # Panel D: Cross-plate SVD cumulative variance + biological program annotations
-    svd = plate["strict_cross_plate_svd"]
-    ks = [1, 3, 5, 10]
-    cum_var = [
-        float(svd["pc1_var_frac"]) * 100.0,
-        float(svd["pc1_to_3_cum_var"]) * 100.0,
-        float(svd["pc1_to_5_cum_var"]) * 100.0,
-        float(svd["pc1_to_10_cum_var"]) * 100.0,
-    ]
-    ax_d.plot(ks, cum_var, "-o", color=OI_BLUE, lw=2.0, ms=6.5)
-    ax_d.fill_between(ks, 0, cum_var, color=OI_SKY, alpha=0.22)
-    for k_v, cv in zip(ks, cum_var, strict=True):
-        ax_d.text(
-            k_v, cv + 3.0, f"{cv:.1f}%", ha="center", va="bottom", fontsize=8.0, weight="bold"
-        )
-    ax_d.set_xticks(ks)
-    ax_d.set_xticklabels([f"PC1-{k}" if k > 1 else "PC1" for k in ks])
-    ax_d.set_ylim(0, 105)
-    ax_d.set_xlabel("Target-null principal components (cross-plate SVD)")
-    ax_d.set_ylabel("Cumulative variance explained (%)")
-    ax_d.set_title(f"Low-rank target-null stress subspace (n={svd['n_profiles']} drugs)")
-    pc1_pos = ", ".join(svd["pc1_top_genes"]["pos"][:5])
-    pc2_pos = ", ".join(svd["pc2_top_genes"]["pos"][:4])
-    pc2_neg = ", ".join(svd["pc2_top_genes"]["neg"][:5])
-    ax_d.text(
-        0.04,
-        0.10,
-        f"PC1+ (Type-I IFN / ISG): {pc1_pos}\n"
-        f"PC2+ (Mito / lipid): {pc2_pos}\n"
-        f"PC2- (OXPHOS / redox): {pc2_neg}",
-        transform=ax_d.transAxes,
-        fontsize=7.2,
-        va="bottom",
-        bbox={"boxstyle": "round,pad=0.35", "fc": "#F7F7F7", "ec": OI_GREY, "lw": 0.6},
+    # Panel D: Principal cosines between U_null5 and U_all5 / U_exprDE5 / UMI slope / global mean
+    geom = rig["subspace_geometry"]
+    # subspace_angles returns angles descending (cosines ascending); reverse for top-1..5 order
+    c_all = sorted([float(v) for v in geom["principal_cos_U_null5_vs_U_all5"]], reverse=True)
+    c_de = sorted([float(v) for v in geom["principal_cos_U_null5_vs_U_exprDE5"]], reverse=True)
+    c_umi = float(geom["principal_cos_U_null5_vs_umi_slope"][0])
+    c_gm = float(geom["cos_u_null1_vs_global_mean"])
+
+    xd = np.arange(1, 6)
+    wd = 0.34
+    ax_d.bar(xd - wd / 2, c_all, width=wd, color=OI_BLUE, label="U_null5 vs U_all5 (all drugs)")
+    ax_d.bar(xd + wd / 2, c_de, width=wd, color=OI_SKY, label="U_null5 vs U_exprDE5 (Strata D/E)")
+    ax_d.axhline(
+        c_gm, color=OI_ORANGE, ls="--", lw=1.3, label=f"u_null1 vs GlobalMean ({c_gm:.3f})"
     )
+    ax_d.axhline(
+        c_umi, color=OI_VERMILION, ls=":", lw=1.5, label=f"U_null5 vs UMI slope ({c_umi:.3f})"
+    )
+    for xi, va in zip(xd, c_all, strict=True):
+        ax_d.text(
+            xi - wd / 2,
+            va + 0.02,
+            f"{va:.3f}",
+            ha="center",
+            va="bottom",
+            fontsize=6.9,
+            fontweight="bold",
+        )
+    ax_d.set_xticks(xd)
+    ax_d.set_xticklabels([f"Angle {i}" for i in xd])
+    ax_d.set_ylim(0.0, 1.16)
+    ax_d.set_ylabel("Principal cosine (1.0 = identical direction)")
+    ax_d.set_title("Top atlas PCs are target-independent nuisance")
+    ax_d.legend(frameon=False, loc="center right", fontsize=6.9)
     _panel_label(ax_d, "d")
 
     return _save_fig(fig, fig_dir, "fig1_target_null_mirage")
 
 
 def _build_fig2_prism_validation(res_dir: Path, fig_dir: Path) -> list[str]:
-    """Figure 2: Orthogonal PRISM OOF viability prediction & target-null single-line killers."""
+    """Figure 2: PRISM OOF viability (with within-drug rho) & strict union-target killer audit."""
     prism = _load_json(res_dir / "benchmarks/prism_deconv_summary.json")
     clin = _load_json(res_dir / "validation/clinical_translation_summary.json")
 
-    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.4), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.5), constrained_layout=True)
     ax_a: Axes = axes[0]
     ax_b: Axes = axes[1]
 
@@ -272,7 +305,7 @@ def _build_fig2_prism_validation(res_dir: Path, fig_dir: Path) -> list[str]:
     ]
     oof = prism["oof_prism_viability_by_split"]
     x = np.arange(len(split_specs))
-    w = 0.36
+    w = 0.27
 
     r_vals = [float(oof[k]["pearson_r"]) for k, _ in split_specs]
     r_lo = [float(oof[k]["pearson_r"]) - float(oof[k]["pearson_r_ci95"][0]) for k, _ in split_specs]
@@ -287,70 +320,97 @@ def _build_fig2_prism_validation(res_dir: Path, fig_dir: Path) -> list[str]:
         float(oof[k]["cytotoxic_auroc_ci95"][1]) - float(oof[k]["cytotoxic_auroc"])
         for k, _ in split_specs
     ]
+    wd_rhos = [float(oof[k]["within_cytotoxic_drug_median_rho"] or 0.0) for k, _ in split_specs]
 
     ax_a.bar(
-        x - w / 2,
+        x - w,
         r_vals,
         width=w,
         color=OI_BLUE,
         yerr=[r_lo, r_hi],
-        capsize=3,
-        error_kw={"lw": 0.9},
+        capsize=2.5,
+        error_kw={"lw": 0.8},
         label="Pearson r (95% cluster CI)",
     )
     ax_a.bar(
-        x + w / 2,
+        x,
         auc_vals,
         width=w,
         color=OI_ORANGE,
         yerr=[auc_lo, auc_hi],
-        capsize=3,
-        error_kw={"lw": 0.9},
+        capsize=2.5,
+        error_kw={"lw": 0.8},
         label="Cytotoxic AUROC (LFC <= -1)",
     )
+    bars_wd = ax_a.bar(
+        x + w,
+        wd_rhos,
+        width=w,
+        color=OI_VERMILION,
+        label="Within-cytotoxic-drug median rho",
+    )
+    for b, val in zip(bars_wd, wd_rhos, strict=True):
+        y_txt = val + 0.015 if val >= 0.0 else val - 0.012
+        va_txt = "bottom" if val >= 0.0 else "top"
+        ax_a.text(
+            b.get_x() + b.get_width() / 2.0,
+            y_txt,
+            f"{val:.3f}",
+            ha="center",
+            va=va_txt,
+            fontsize=6.5,
+            color=OI_VERMILION,
+            fontweight="bold",
+        )
+    ax_a.axhline(0.0, color=OI_DARK, lw=0.7)
     ax_a.axhline(0.5, color=OI_GREY, ls="--", lw=0.8, alpha=0.8)
     ax_a.set_xticks(x)
     ax_a.set_xticklabels([lbl for _, lbl in split_specs])
-    ax_a.set_ylim(0.0, 0.98)
+    ax_a.set_ylim(-0.08, 0.99)
     ax_a.set_ylabel("Out-of-fold PRISM viability performance")
-    ax_a.set_title("Orthogonal single-line PRISM viability prediction (11,293 pairs)")
-    ax_a.legend(frameon=False, loc="upper right")
+    ax_a.set_title("PRISM OOF viability: drug-potency vs. within-drug cell rho")
+    ax_a.legend(frameon=False, loc="upper right", fontsize=6.9)
     _panel_label(ax_a, "a")
 
-    # Panel B: Target-null PRISM cytotoxic spotlight annotated with FDA black-box warnings
+    # Panel B: Strict multi-DB union-target PRISM audit (raw Tahoe-only vs strict union survivors)
     spot = clin["tests_target_null_prism_killers"]["spotlight_target_null_killers_ge3"]
     spot_sorted = sorted(spot, key=lambda d: int(d["max_null_prism_cytotoxic_lines"]))
-    names = []
-    kills = []
-    meas = []
-    colors = []
+    names: list[str] = []
+    kills: list[int] = []
+    colors: list[str] = []
     for d in spot_sorted:
         short = str(d["drug"]).split(" (")[0]
         names.append(
             f"{short} ({d['max_null_prism_cytotoxic_lines']}/{d['max_null_prism_measured']})"
         )
         kills.append(int(d["max_null_prism_cytotoxic_lines"]))
-        meas.append(int(d["max_null_prism_measured"]))
-        colors.append(OI_VERMILION if bool(d["has_bbox"]) else OI_BLUE)
+        is_strict = bool(d.get("is_strict_union_null_killer_1_0", False))
+        colors.append(OI_VERMILION if is_strict else OI_GREY)
 
     y = np.arange(len(names))
     bars = ax_b.barh(y, kills, color=colors, height=0.62, alpha=0.88)
     ax_b.set_yticks(y)
     ax_b.set_yticklabels(names, fontsize=8.0)
-    ax_b.set_xlabel("Target-null cell lines killed in single-line PRISM (LFC <= -1)")
-    ax_b.set_xlim(0, max(kills) * 1.32)
-    ax_b.set_title("Drugs killing >=3 target-null lines in independent PRISM")
+    ax_b.set_xlabel("Target-null cell lines killed in PRISM (LFC <= -1, >=5 measured)")
+    ax_b.set_xlim(0, max(kills, default=5) * 1.48)
+    su = prism["strict_union_target_null_audit"]
+    ax_b.set_title(
+        f"Strict union-target survivors: {su['threshold_1_0']['n_survivors']} (<=1.0) / "
+        f"{su['threshold_0_05']['n_survivors']} (<=0.05)"
+    )
     for b, d_obj in zip(bars, spot_sorted, strict=True):
-        tag = "FDA Black-Box" if bool(d_obj["has_bbox"]) else f"nuis={d_obj['mean_nuis_frac']:.0%}"
+        is_strict = bool(d_obj.get("is_strict_union_null_killer_1_0", False))
+        bbw = " | BBW" if bool(d_obj["has_bbox"]) else ""
+        tag = f"Strict union{bbw}" if is_strict else f"Discordant/Tahoe-only{bbw}"
         ax_b.text(
-            b.get_width() + 0.3,
+            b.get_width() + 0.25,
             b.get_y() + b.get_height() / 2.0,
             tag,
             va="center",
             ha="left",
-            fontsize=7.3,
-            color=OI_VERMILION if bool(d_obj["has_bbox"]) else OI_DARK,
-            fontweight="bold" if bool(d_obj["has_bbox"]) else "normal",
+            fontsize=7.0,
+            color=OI_VERMILION if is_strict else OI_DARK,
+            fontweight="bold" if is_strict else "normal",
         )
     _panel_label(ax_b, "b")
 
@@ -365,71 +425,83 @@ def _lookup_gpu(agg: list[dict[str, Any]], task: str, split: str, loss: str) -> 
 
 
 def _build_fig3_universal_shortcut(res_dir: Path, fig_dir: Path) -> list[str]:
-    """Figure 3: Universal target-null shortcut across linear, neural & foundation models."""
+    """Figure 3: Apples-to-apples centered r, energy concentration, & within-fold PDS."""
     sc = _load_json(res_dir / "benchmarks/shortcut_audit_summary.json")
     rig = _load_json(res_dir / "rigor/rigor_audit_summary.json")
     gpu = _load_json(res_dir / "rigor/modal_gpu_sweep_summary.json")
     agg: list[dict[str, Any]] = gpu["aggregated_results"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(14.0, 4.7), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.8), constrained_layout=True)
     ax_a: Axes = axes[0]
     ax_b: Axes = axes[1]
     ax_c: Axes = axes[2]
 
-    # Panel A: r_full vs r_residual on Murcko scaffold split (real + label-shuffled controls)
     r_ridge = sc["drug_shortcut_audit_by_split"]["murcko_scaffold"]
-    r_ridge_shuf = rig["negative_control_label_shuffles"]
+    r_ridge_mb = r_ridge["matched_rank_baselines"]
+    r_ridge_shuf = rig["negative_control_label_shuffles"]["by_split"]["murcko_scaffold"]
     cb_ft = _lookup_gpu(agg, "chemberta_finetune", "murcko_scaffold", "finetune_mse")
-    cb_mlp = _lookup_gpu(agg, "chemberta_mlp_strict", "murcko_scaffold", "cos_mse")
+    cb_mlp = _lookup_gpu(agg, "chemberta_mlp_strict", "murcko_scaffold", "mse")
     cb_shuf = _lookup_gpu(agg, "chemberta_mlp_strict", "murcko_SHUFFLE", "mse")
     mg_mlp = _lookup_gpu(agg, "morgan_mlp_strict", "murcko_scaffold", "mse")
     mg_shuf = _lookup_gpu(agg, "morgan_mlp_strict", "murcko_SHUFFLE", "mse")
 
+    # Panel A: Strictly centered r (Raw vs TargetNull_k5 vs AllDrugs_SVD_k5)
     model_rows = [
         (
-            "Ridge\n(Morgan)",
-            float(r_ridge["pearson_r_Y_full"]),
-            float(r_ridge["pearson_r_Y_residual_from_full"]),
+            "Ridge",
+            float(r_ridge_mb["raw"]["centered_r"]),
+            float(r_ridge_mb["TargetNull_k5"]["centered_r"]),
+            float(r_ridge_mb["AllDrugs_SVD_k5"]["centered_r"]),
         ),
         (
             "Ridge\n(shuf)",
-            float(r_ridge_shuf["mean_r_full_shuffled"]),
-            float(r_ridge_shuf["mean_r_residual_shuffled"]),
+            float(r_ridge_shuf["raw"]["mean_centered_r"]),
+            float(r_ridge_shuf["TargetNull_k5"]["mean_centered_r"]),
+            float(r_ridge_shuf["AllDrugs_SVD_k5"]["mean_centered_r"]),
         ),
         (
             "ChemB.\nFT",
             float(cb_ft["r_full_mean"]),
             float(cb_ft["r_residual_centered_mean"]),
+            float(cb_ft["r_all_drugs_svd_k5_mean"]),
         ),
-        ("ChemB.\nMLP", float(cb_mlp["r_full_mean"]), float(cb_mlp["r_residual_centered_mean"])),
+        (
+            "ChemB.\nMLP",
+            float(cb_mlp["r_full_mean"]),
+            float(cb_mlp["r_residual_centered_mean"]),
+            float(cb_mlp["r_all_drugs_svd_k5_mean"]),
+        ),
         (
             "ChemB.\n(shuf)",
             float(cb_shuf["r_full_mean"]),
             float(cb_shuf["r_residual_centered_mean"]),
+            float(cb_shuf["r_all_drugs_svd_k5_mean"]),
         ),
-        ("Morgan\nMLP", float(mg_mlp["r_full_mean"]), float(mg_mlp["r_residual_centered_mean"])),
+        (
+            "Morgan\nMLP",
+            float(mg_mlp["r_full_mean"]),
+            float(mg_mlp["r_residual_centered_mean"]),
+            float(mg_mlp["r_all_drugs_svd_k5_mean"]),
+        ),
         (
             "Morgan\n(shuf)",
             float(mg_shuf["r_full_mean"]),
             float(mg_shuf["r_residual_centered_mean"]),
+            float(mg_shuf["r_all_drugs_svd_k5_mean"]),
         ),
     ]
     x = np.arange(len(model_rows))
-    w = 0.37
-    ax_a.bar(x - w / 2, [m[1] for m in model_rows], width=w, color=OI_VERMILION, label="Raw r_full")
-    ax_a.bar(
-        x + w / 2,
-        [m[2] for m in model_rows],
-        width=w,
-        color=OI_BLUE,
-        label="moadecomp r_residual",
-    )
+    w = 0.27
+    ax_a.bar(x - w, [m[1] for m in model_rows], width=w, color=OI_VERMILION, label="Raw r_full")
+    ax_a.bar(x, [m[2] for m in model_rows], width=w, color=OI_BLUE, label="TargetNull_k5 r")
+    ax_a.bar(x + w, [m[3] for m in model_rows], width=w, color=OI_GREEN, label="AllDrugs_SVD_k5 r")
     ax_a.set_xticks(x)
     ax_a.set_xticklabels([m[0] for m in model_rows], fontsize=6.9)
-    ax_a.set_ylim(0.0, 0.56)
-    ax_a.set_ylabel("Mean profile Pearson r (Murcko split)")
+    ax_a.set_ylim(-0.02, 0.56)
+    ax_a.axhline(0.0, color=OI_DARK, lw=0.6)
+    ax_a.set_ylabel("Centered profile Pearson r (Murcko split)")
     ax_a.set_title("Raw r is 93-95% matched by shuffled labels")
-    ax_a.legend(frameon=False, loc="upper right")
+    ax_a.legend(frameon=False, loc="upper right", fontsize=6.9)
     _panel_label(ax_a, "a")
 
     # Panel B: Predicted vs true 5-D target-null energy concentration
@@ -453,33 +525,34 @@ def _build_fig3_universal_shortcut(res_dir: Path, fig_dir: Path) -> list[str]:
             ),
         ),
         (
-            "ChemBERTa\nFT (Murcko)",
+            "ChemBERTa\nFT",
             float(cb_ft["true_nuis_E_mean"]),
             float(cb_ft["pred_nuis_E_mean"]),
         ),
         (
-            "ChemBERTa\nMLP (Murcko)",
+            "ChemBERTa\nMLP",
             float(cb_mlp["true_nuis_E_mean"]),
             float(cb_mlp["pred_nuis_E_mean"]),
         ),
         (
-            "Morgan\nMLP (Murcko)",
+            "Morgan\nMLP",
             float(mg_mlp["true_nuis_E_mean"]),
             float(mg_mlp["pred_nuis_E_mean"]),
         ),
     ]
     xb = np.arange(len(conc_rows))
+    wb = 0.36
     ax_b.bar(
-        xb - w / 2,
+        xb - wb / 2,
         [c[1] * 100.0 for c in conc_rows],
-        width=w,
+        width=wb,
         color=OI_GREY,
         label="True 5-D nuisance energy (%)",
     )
     bars_p = ax_b.bar(
-        xb + w / 2,
+        xb + wb / 2,
         [c[2] * 100.0 for c in conc_rows],
-        width=w,
+        width=wb,
         color=OI_ORANGE,
         label="Predicted 5-D nuisance energy (%)",
     )
@@ -499,139 +572,141 @@ def _build_fig3_universal_shortcut(res_dir: Path, fig_dir: Path) -> list[str]:
     ax_b.set_ylim(0, 120)
     ax_b.set_ylabel("Median energy in 5-D target-null subspace (%)")
     ax_b.set_title("Models over-concentrate energy into nuisance")
-    ax_b.legend(frameon=False, loc="upper center", ncol=1, fontsize=7.3)
+    ax_b.legend(frameon=False, loc="upper center", fontsize=7.0)
     _panel_label(ax_b, "b")
 
-    # Panel C: Within-fold PDS rescue (Raw -> GlobalMeanSub -> moadecomp)
-    cb_tf = _lookup_gpu(agg, "chemberta_mlp_strict", "target_family", "cos_mse")
-    cb_pl = _lookup_gpu(agg, "chemberta_mlp_strict", "plate_batch", "cos_mse")
-    mg_dir = _lookup_gpu(agg, "morgan_mlp_strict", "murcko_scaffold", "direct_res_mse")
+    # Panel C: Strictly apples-to-apples within-fold PDS (matched objectives, NO direct swap!)
+    cb_tf = _lookup_gpu(agg, "chemberta_mlp_strict", "target_family", "mse")
+    cb_pl = _lookup_gpu(agg, "chemberta_mlp_strict", "plate_batch", "mse")
     pds_groups = [
+        (
+            "Ridge\nMurcko",
+            float(r_ridge_mb["raw"]["within_fold_pds"]),
+            float(r_ridge_mb["GlobalMeanSub"]["within_fold_pds"]),
+            float(r_ridge_mb["GlobalMeanProj_k1"]["within_fold_pds"]),
+            float(r_ridge_mb["TargetNull_k5"]["within_fold_pds"]),
+            float(r_ridge_mb["AllDrugs_SVD_k5"]["within_fold_pds"]),
+        ),
         (
             "ChemB. FT\nMurcko",
             float(cb_ft["pds_full_within_fold_mean"]),
             float(cb_ft["pds_global_mean_sub_within_fold_mean"]),
+            float(cb_ft["pds_global_mean_proj_k1_within_fold_mean"]),
             float(cb_ft["pds_residual_within_fold_mean"]),
+            float(cb_ft["pds_all_drugs_svd_k5_within_fold_mean"]),
         ),
         (
             "ChemB. MLP\nMurcko",
             float(cb_mlp["pds_full_within_fold_mean"]),
             float(cb_mlp["pds_global_mean_sub_within_fold_mean"]),
+            float(cb_mlp["pds_global_mean_proj_k1_within_fold_mean"]),
             float(cb_mlp["pds_residual_within_fold_mean"]),
+            float(cb_mlp["pds_all_drugs_svd_k5_within_fold_mean"]),
         ),
         (
             "ChemB. MLP\nTFam",
             float(cb_tf["pds_full_within_fold_mean"]),
             float(cb_tf["pds_global_mean_sub_within_fold_mean"]),
+            float(cb_tf["pds_global_mean_proj_k1_within_fold_mean"]),
             float(cb_tf["pds_residual_within_fold_mean"]),
+            float(cb_tf["pds_all_drugs_svd_k5_within_fold_mean"]),
         ),
         (
             "ChemB. MLP\nPlate",
             float(cb_pl["pds_full_within_fold_mean"]),
             float(cb_pl["pds_global_mean_sub_within_fold_mean"]),
+            float(cb_pl["pds_global_mean_proj_k1_within_fold_mean"]),
             float(cb_pl["pds_residual_within_fold_mean"]),
+            float(cb_pl["pds_all_drugs_svd_k5_within_fold_mean"]),
         ),
         (
             "Morgan MLP\nMurcko",
             float(mg_mlp["pds_full_within_fold_mean"]),
             float(mg_mlp["pds_global_mean_sub_within_fold_mean"]),
-            float(mg_dir["pds_residual_within_fold_mean"]),
+            float(mg_mlp["pds_global_mean_proj_k1_within_fold_mean"]),
+            float(mg_mlp["pds_residual_within_fold_mean"]),
+            float(mg_mlp["pds_all_drugs_svd_k5_within_fold_mean"]),
         ),
         (
-            "ChemB. MLP\nShuffled",
+            "Shuffled\nControls",
             float(cb_shuf["pds_full_within_fold_mean"]),
             float(cb_shuf["pds_global_mean_sub_within_fold_mean"]),
+            float(cb_shuf["pds_global_mean_proj_k1_within_fold_mean"]),
             float(cb_shuf["pds_residual_within_fold_mean"]),
+            float(cb_shuf["pds_all_drugs_svd_k5_within_fold_mean"]),
         ),
     ]
     xc = np.arange(len(pds_groups))
-    wc = 0.25
-    ax_c.bar(xc - wc, [g[1] for g in pds_groups], width=wc, color=OI_GREY, label="Raw PDS")
-    ax_c.bar(xc, [g[2] for g in pds_groups], width=wc, color=OI_SKY, label="GlobalMeanSub")
-    ax_c.bar(xc + wc, [g[3] for g in pds_groups], width=wc, color=OI_GREEN, label="moadecomp")
+    wc = 0.16
+    specs_c = [
+        (-2 * wc, 1, OI_GREY, "Raw"),
+        (-wc, 2, OI_ORANGE, "GlobalMeanSub"),
+        (0.0, 3, OI_SKY, "GlobalMeanProj_k1"),
+        (wc, 4, OI_BLUE, "TargetNull_k5"),
+        (2 * wc, 5, OI_GREEN, "AllDrugs_SVD_k5"),
+    ]
+    for dx, idx_c, col, lbl in specs_c:
+        ax_c.bar(xc + dx, [g[idx_c] for g in pds_groups], width=wc, color=col, label=lbl)
     ax_c.axhline(0.50, color=OI_DARK, ls="--", lw=0.9)
     ax_c.set_xticks(xc)
-    ax_c.set_xticklabels([g[0] for g in pds_groups], rotation=22, ha="right", fontsize=7.0)
-    ax_c.set_ylim(0.46, 0.61)
-    ax_c.set_ylabel("Strict within-fold PDS")
-    ax_c.set_title("moadecomp rescues PDS beyond GlobalMeanSub")
-    ax_c.legend(frameon=False, loc="upper right")
+    ax_c.set_xticklabels([g[0] for g in pds_groups], rotation=22, ha="right", fontsize=6.8)
+    ax_c.set_ylim(0.45, 0.64)
+    ax_c.set_ylabel("Strict within-fold PDS (matched MSE)")
+    ax_c.set_title("Orthogonal projection rescues within-fold PDS")
+    ax_c.legend(frameon=False, loc="upper right", ncol=2, fontsize=6.4)
     _panel_label(ax_c, "c")
 
     return _save_fig(fig, fig_dir, "fig3_universal_shortcut")
 
 
 def _build_fig4_dose_and_dual_encoder(res_dir: Path, fig_dir: Path) -> list[str]:
-    """Figure 4: Dose-response paradox & dual-encoder memorization vs. novel-drug splits."""
+    """Figure 4: Dose-response paradox & leak-free dual-encoder split hierarchy."""
     gpu = _load_json(res_dir / "rigor/modal_gpu_sweep_summary.json")
     agg: list[dict[str, Any]] = gpu["aggregated_results"]
 
-    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.4), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.6), constrained_layout=True)
     ax_a: Axes = axes[0]
     ax_b: Axes = axes[1]
 
-    # Panel A: Dose-response paradox (ChemBERTa MLP across 0.05, 0.5, 5.0 uM on Murcko split)
     doses = ["0.05uM", "0.5uM", "5.0uM"]
     dose_lbls = ["0.05 uM", "0.5 uM", "5.0 uM"]
-    r_full_d = [
-        float(
-            _lookup_gpu(agg, "multidose_neural_scaling", f"{d}_murcko_scaffold", "chemberta_mse")[
-                "r_full_mean"
-            ]
-        )
+    rows_d = [
+        _lookup_gpu(agg, "multidose_neural_scaling", f"{d}_murcko_scaffold", "chemberta_mse")
         for d in doses
     ]
-    pds_raw_d = [
-        float(
-            _lookup_gpu(agg, "multidose_neural_scaling", f"{d}_murcko_scaffold", "chemberta_mse")[
-                "pds_full_within_fold_mean"
-            ]
-        )
-        for d in doses
-    ]
-    pds_gm_d = [
-        float(
-            _lookup_gpu(agg, "multidose_neural_scaling", f"{d}_murcko_scaffold", "chemberta_mse")[
-                "pds_global_mean_sub_within_fold_mean"
-            ]
-        )
-        for d in doses
-    ]
-    pds_res_d = [
-        float(
-            _lookup_gpu(agg, "multidose_neural_scaling", f"{d}_murcko_scaffold", "chemberta_mse")[
-                "pds_residual_within_fold_mean"
-            ]
-        )
-        for d in doses
-    ]
+    r_full_d = [float(r["r_full_mean"]) for r in rows_d]
+    pds_raw_d = [float(r["pds_full_within_fold_mean"]) for r in rows_d]
+    pds_gm_d = [float(r["pds_global_mean_sub_within_fold_mean"]) for r in rows_d]
+    pds_tn_d = [float(r["pds_residual_within_fold_mean"]) for r in rows_d]
+    pds_all_d = [float(r["pds_all_drugs_svd_k5_within_fold_mean"]) for r in rows_d]
 
     xd = np.arange(len(doses))
     ax_a2 = ax_a.twinx()
     ax_a2.spines["top"].set_visible(False)
     l1 = ax_a.plot(
-        xd, r_full_d, "-s", color=OI_VERMILION, lw=2.0, ms=6.5, label="Raw Pearson r (falls!)"
+        xd, r_full_d, "-s", color=OI_VERMILION, lw=2.0, ms=6.2, label="Raw Pearson r (falls!)"
     )
-    l2 = ax_a2.plot(xd, pds_raw_d, "--o", color=OI_GREY, lw=1.5, ms=5.5, label="Raw PDS")
-    l3 = ax_a2.plot(xd, pds_gm_d, ":^", color=OI_SKY, lw=1.7, ms=6.0, label="GlobalMeanSub PDS")
-    l4 = ax_a2.plot(
-        xd, pds_res_d, "-D", color=OI_GREEN, lw=2.2, ms=6.5, label="moadecomp PDS (rises!)"
+    l2 = ax_a2.plot(xd, pds_raw_d, "--o", color=OI_GREY, lw=1.4, ms=5.0, label="Raw PDS")
+    l3 = ax_a2.plot(xd, pds_gm_d, ":^", color=OI_ORANGE, lw=1.6, ms=5.5, label="GlobalMeanSub PDS")
+    l4 = ax_a2.plot(xd, pds_tn_d, "-D", color=OI_BLUE, lw=2.0, ms=6.0, label="TargetNull_k5 PDS")
+    l5 = ax_a2.plot(
+        xd, pds_all_d, "-P", color=OI_GREEN, lw=2.0, ms=6.2, label="AllDrugs_SVD_k5 PDS"
     )
     ax_a.set_xticks(xd)
     ax_a.set_xticklabels(dose_lbls)
     ax_a.set_xlabel("Perturbation concentration (ChemBERTa MLP, Murcko split)")
     ax_a.set_ylabel("Raw profile Pearson r", color=OI_VERMILION)
     ax_a2.set_ylabel("Strict within-fold PDS", color=OI_GREEN)
-    ax_a.set_ylim(0.35, 0.435)
-    ax_a2.set_ylim(0.495, 0.605)
-    ax_a.set_title("Dose-response paradox: raw r falls while true PDS rises")
-    lines = l1 + l2 + l3 + l4
+    ax_a.set_ylim(0.34, 0.44)
+    ax_a2.set_ylim(0.49, 0.61)
+    ax_a.set_title("Dose-response paradox: raw r falls while PDS rises")
+    lines = l1 + l2 + l3 + l4 + l5
     ax_a.legend(
         lines, [str(ln.get_label()) for ln in lines], frameon=False, loc="upper center", ncol=2
     )
     _panel_label(ax_a, "a")
 
-    # Panel B: Dual-encoder split hierarchy (naive random -> cell/organ -> unseen drugs -> shuffle)
+    # Panel B: Dual-encoder split hierarchy (zero HVG leakage + within_drug_across_cell_median_r)
     dual_specs = [
         ("dual_encoder_cell_splits", "naive_random_pair", "Naive\nrandom pair"),
         ("dual_encoder_cell_splits", "organ", "Unseen\norgan"),
@@ -642,155 +717,120 @@ def _build_fig4_dose_and_dual_encoder(res_dir: Path, fig_dir: Path) -> list[str]
         ("dual_encoder_cell_splits", "cell_line_SHUFFLE", "Shuffled\ncontrol"),
     ]
     xb = np.arange(len(dual_specs))
-    wb = 0.36
-    pds_f = [
-        float(_lookup_gpu(agg, t, s, "dual_mse")["pds_full_within_fold_mean"])
-        for t, s, _ in dual_specs
-    ]
-    pds_r = [
-        float(_lookup_gpu(agg, t, s, "dual_mse")["pds_residual_within_fold_mean"])
-        for t, s, _ in dual_specs
-    ]
-    ov_ratios = [
-        float(_lookup_gpu(agg, t, s, "dual_mse")["overconcentration_ratio_mean"])
-        for t, s, _ in dual_specs
-    ]
+    wb = 0.20
+    rows_b = [_lookup_gpu(agg, t, s, "dual_mse") for t, s, _ in dual_specs]
+    pds_f = [float(r["pds_full_within_fold_mean"]) for r in rows_b]
+    pds_gm = [float(r["pds_global_mean_sub_within_fold_mean"]) for r in rows_b]
+    pds_tn = [float(r["pds_residual_within_fold_mean"]) for r in rows_b]
+    pds_all = [float(r["pds_all_drugs_svd_k5_within_fold_mean"]) for r in rows_b]
+    wd_cell_r = [float(r["within_drug_across_cell_median_r_mean"]) for r in rows_b]
 
-    ax_b.bar(xb - wb / 2, pds_f, width=wb, color=OI_GREY, label="Raw PDS")
-    bars_r = ax_b.bar(xb + wb / 2, pds_r, width=wb, color=OI_BLUE, label="moadecomp PDS")
+    ax_b.bar(xb - 1.5 * wb, pds_f, width=wb, color=OI_GREY, label="Raw PDS")
+    ax_b.bar(xb - 0.5 * wb, pds_gm, width=wb, color=OI_ORANGE, label="GlobalMeanSub")
+    ax_b.bar(xb + 0.5 * wb, pds_tn, width=wb, color=OI_BLUE, label="TargetNull_k5")
+    bars_a5 = ax_b.bar(xb + 1.5 * wb, pds_all, width=wb, color=OI_GREEN, label="AllDrugs_SVD_k5")
     ax_b.axhline(0.50, color=OI_DARK, ls="--", lw=0.8)
     ax_b.axvline(2.5, color=OI_VERMILION, ls=":", lw=1.1, alpha=0.8)
-    ax_b.text(1.0, 0.885, "Drugs seen in train", ha="center", fontsize=7.5, color=OI_GREY)
-    ax_b.text(
-        4.5,
-        0.72,
-        "Novel drugs held out",
-        ha="center",
-        fontsize=7.5,
-        color=OI_VERMILION,
-        weight="bold",
-    )
-    for b, ov in zip(bars_r, ov_ratios, strict=True):
+    ax_b.text(1.0, 0.90, "Drugs seen in train", ha="center", fontsize=7.2, color=OI_GREY)
+    ax_b.text(4.5, 0.72, "Novel drugs held out", ha="center", fontsize=7.2, color=OI_VERMILION)
+    for b, wdr in zip(bars_a5, wd_cell_r, strict=True):
         ax_b.text(
             b.get_x() + b.get_width() / 2.0,
-            b.get_height() + 0.012,
-            f"{ov:.1f}x",
+            max(b.get_height(), 0.52) + 0.012,
+            f"r_c={wdr:.2f}",
             ha="center",
             va="bottom",
-            fontsize=6.9,
+            fontsize=6.3,
             color=OI_DARK,
         )
     ax_b.set_xticks(xb)
-    ax_b.set_xticklabels([lbl for _, _, lbl in dual_specs], fontsize=7.0)
-    ax_b.set_ylim(0.45, 0.93)
-    ax_b.set_ylabel("Strict within-fold PDS (over-conc. ratio above bars)")
-    ax_b.set_title("Dual-encoder split leakage vs. novel-drug generalization")
-    ax_b.legend(frameon=False, loc="upper right")
+    ax_b.set_xticklabels([lbl for _, _, lbl in dual_specs], fontsize=6.9)
+    ax_b.set_ylim(0.45, 0.95)
+    ax_b.set_ylabel("Strict within-fold PDS (within-drug cell r_c above)")
+    ax_b.set_title("Leak-free dual-encoder split hierarchy (in-fold HVGs)")
+    ax_b.legend(frameon=False, loc="upper right", ncol=2, fontsize=6.5)
     _panel_label(ax_b, "b")
 
     return _save_fig(fig, fig_dir, "fig4_dose_paradox_and_dual_encoder")
 
 
 def _build_fig5_genetic_phenocopy(res_dir: Path, fig_dir: Path) -> list[str]:
-    """Figure 5: Cross-modality genetic phenocopy on Replogle K562 & untouched RPE1."""
+    """Figure 5: Salt-collapsed, target-cluster-bootstrapped K562 & RPE1 retrieval + all 17."""
     k562 = _load_json(res_dir / "benchmarks/replogle_k562_ablation_summary.json")
-    rig = _load_json(res_dir / "rigor/rigor_audit_summary.json")
     rpe1 = _load_json(res_dir / "validation/replogle_rpe1_external_summary.json")
-    rpe1_csv = pd.read_csv(res_dir / "validation/replogle_rpe1_per_drug.csv")
+    rpe1_dedup = pd.read_csv(res_dir / "validation/replogle_rpe1_dedup_parents.csv")
 
-    fig, axes = plt.subplots(1, 3, figsize=(13.4, 4.6), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(14.6, 5.6), constrained_layout=True)
     ax_a: Axes = axes[0]
     ax_b: Axes = axes[1]
     ax_c: Axes = axes[2]
 
-    # Panel A: Replogle K562 component ablation (target_expressing_only, n=69)
-    k_expr = k562["strata"]["target_expressing_only"]["conditions"]
-    k_gm = rig["mean_vs_target_null_disentanglement"][
-        "replogle_k562_disentanglement_and_discordance_sensitivity"
-    ]["target_expressing_all"]["methods"]["GlobalMeanSub"]
-    k_methods = [
-        (
-            "M0 Raw",
-            float(k_expr["M0_raw"]["top5pct_recall"]) * 100.0,
-            float(k_expr["M0_raw"]["mrr"]),
-            OI_GREY,
-        ),
-        (
-            "M1 Expr.",
-            float(k_expr["M1_expressed"]["top5pct_recall"]) * 100.0,
-            float(k_expr["M1_expressed"]["mrr"]),
-            OI_SKY,
-        ),
-        (
-            "M2 All-Plate",
-            float(k_expr["M2_all_plate_centered"]["top5pct_recall"]) * 100.0,
-            float(k_expr["M2_all_plate_centered"]["mrr"]),
-            OI_VERMILION,
-        ),
-        ("GlobalMean", float(k_gm["top5pct"]) * 100.0, float(k_gm["mrr"]), OI_ORANGE),
-        (
-            "M5 PRISM",
-            float(k_expr["M5_prism_viab_proj"]["top5pct_recall"]) * 100.0,
-            float(k_expr["M5_prism_viab_proj"]["mrr"]),
-            OI_PURPLE,
-        ),
-        (
-            "M4 Null k=1",
-            float(k_expr["M4_null_proj_k1"]["top5pct_recall"]) * 100.0,
-            float(k_expr["M4_null_proj_k1"]["mrr"]),
-            OI_BLUE,
-        ),
-        (
-            "M4 Null k=5",
-            float(k_expr["M4_null_proj_k5"]["top5pct_recall"]) * 100.0,
-            float(k_expr["M4_null_proj_k5"]["mrr"]),
-            OI_GREEN,
-        ),
+    # Panel A: Salt-collapsed, target-cluster-bootstrapped K562 (target_expressing_dedup_parents)
+    k_block = k562["oof_target_family_5fold"]["target_expressing_dedup_parents"]
+    k_conds = k_block["conditions"]
+    k_specs = [
+        ("M1 Expr.", "M1_expressed", OI_GREY),
+        ("GlobalMeanSub", "GlobalMeanSub", OI_VERMILION),
+        ("GM Proj k=1", "GlobalMeanProj_k1", OI_SKY),
+        ("TargetNull k=1", "M4_null_proj_k1", OI_ORANGE),
+        ("TargetNull k=5", "M4_null_proj_k5", OI_BLUE),
+        ("AllDrugs k=1", "AllDrugs_SVD_k1", OI_PURPLE),
+        ("AllDrugs k=5", "AllDrugs_SVD_k5", OI_GREEN),
     ]
-    xa = np.arange(len(k_methods))
-    bars_a = ax_a.bar(xa, [m[1] for m in k_methods], color=[m[3] for m in k_methods], width=0.62)
-    for b, m in zip(bars_a, k_methods, strict=True):
+    xa = np.arange(len(k_specs))
+    top5_a = [float(k_conds[k]["top5pct_recall"]) * 100.0 for _, k, _ in k_specs]
+    mrr_a = [float(k_conds[k]["mrr"]) for _, k, _ in k_specs]
+    pct_a = [float(k_conds[k]["mean_pct_rank"]) * 100.0 for _, k, _ in k_specs]
+    bars_a = ax_a.bar(xa, top5_a, color=[c for _, _, c in k_specs], width=0.62)
+    for b, mv, pv in zip(bars_a, mrr_a, pct_a, strict=True):
         ax_a.text(
             b.get_x() + b.get_width() / 2.0,
-            m[1] + 0.5,
-            f"MRR\n{m[2]:.3f}",
+            b.get_height() + 0.5,
+            f"pct {pv:.0f}%\nMRR\n{mv:.3f}",
             ha="center",
             va="bottom",
-            fontsize=6.6,
+            fontsize=6.2,
             color=OI_DARK,
         )
     ax_a.set_xticks(xa)
-    ax_a.set_xticklabels([m[0] for m in k_methods], rotation=28, ha="right", fontsize=7.2)
-    ax_a.set_ylim(0, 22.5)
+    ax_a.set_xticklabels([lbl for lbl, _, _ in k_specs], rotation=28, ha="right", fontsize=7.0)
+    ax_a.set_ylim(0, max(top5_a, default=20.0) * 1.38)
     ax_a.set_ylabel("Top-5% CRISPRi target recall (%)")
-    ax_a.set_title("Replogle K562 ablation (5-fold target-family, n=69)")
+    ax_a.set_title(
+        f"Replogle K562 OOF (n={k_block['n_unique_parents']} parents, "
+        f"{k_block['n_unique_targets']} targets)"
+    )
     _panel_label(ax_a, "a")
 
-    # Panel B: Untouched external Replogle RPE1 (CRISPRi-active, n=18)
-    r_act = rpe1["oof_target_family_5fold"]["crispri_active_targets"]["conditions"]
-    r_boot = rpe1["oof_target_family_5fold"]["crispri_active_targets"]["paired_bootstrap"]
-    r_methods = [
-        ("M0 Raw", "M0_raw", OI_GREY),
-        ("M1 Expr.", "M1_expressed", OI_SKY),
-        ("GlobalMean", "GlobalMeanSub", OI_ORANGE),
-        ("M4 Null k=1", "M4_null_proj_k1", OI_BLUE),
-        ("M4 Null k=5", "M4_null_proj_k5", OI_GREEN),
-        ("GM + NullC4", "GlobalMean_plus_NullC4", OI_PURPLE),
+    # Panel B: Untouched external Replogle RPE1 (active_dedup_parents, 11 target clusters)
+    r_block = rpe1["oof_target_family_5fold"]["active_dedup_parents"]
+    r_conds = r_block["conditions"]
+    r_boot = r_block["cluster_boot_contrasts"]
+    r_specs = [
+        ("M1 Expr.", "M1_expressed", OI_GREY),
+        ("GlobalMeanSub", "GlobalMeanSub", OI_VERMILION),
+        ("GM Proj k=1", "GlobalMeanProj_k1", OI_SKY),
+        ("TargetNull k=1", "M4_null_proj_k1", OI_ORANGE),
+        ("TargetNull k=5", "M4_null_proj_k5", OI_BLUE),
+        ("AllDrugs k=5", "AllDrugs_SVD_k5", OI_GREEN),
+        ("GM+AllC4", "GMSub_plus_AllC4", OI_PURPLE),
     ]
-    xb = np.arange(len(r_methods))
-    means = [float(r_act[k]["mean_pct_rank"]) * 100.0 for _, k, _ in r_methods]
+    xb = np.arange(len(r_specs))
+    means = [float(r_conds[k]["mean_pct_rank"]) * 100.0 for _, k, _ in r_specs]
     lo = [
-        (float(r_act[k]["mean_pct_rank"]) - float(r_act[k]["mean_pct_ci95"][0])) * 100.0
-        for _, k, _ in r_methods
+        max(0.0, (float(r_conds[k]["mean_pct_rank"]) - float(r_conds[k]["mean_pct_ci95"][0])))
+        * 100.0
+        for _, k, _ in r_specs
     ]
     hi = [
-        (float(r_act[k]["mean_pct_ci95"][1]) - float(r_act[k]["mean_pct_rank"])) * 100.0
-        for _, k, _ in r_methods
+        max(0.0, (float(r_conds[k]["mean_pct_ci95"][1]) - float(r_conds[k]["mean_pct_rank"])))
+        * 100.0
+        for _, k, _ in r_specs
     ]
     ax_b.bar(
         xb,
         means,
-        color=[c for _, _, c in r_methods],
+        color=[c for _, _, c in r_specs],
         width=0.6,
         yerr=[lo, hi],
         capsize=3,
@@ -798,52 +838,49 @@ def _build_fig5_genetic_phenocopy(res_dir: Path, fig_dir: Path) -> list[str]:
     )
     ax_b.axhline(50.0, color=OI_DARK, ls="--", lw=0.8)
     ax_b.set_xticks(xb)
-    ax_b.set_xticklabels([lbl for lbl, _, _ in r_methods], rotation=28, ha="right", fontsize=7.3)
-    ax_b.set_ylim(25, 96)
+    ax_b.set_xticklabels([lbl for lbl, _, _ in r_specs], rotation=28, ha="right", fontsize=7.0)
+    ax_b.set_ylim(25, 99)
     ax_b.set_ylabel("Mean CRISPRi target percentile rank (%)")
-    p_k5 = float(r_boot["M4_null_proj_k5_minus_GlobalMean_pct"]["p_two_sided"])
-    p_c4 = float(r_boot["GlobalMean_plus_NullC4_minus_GlobalMean_pct"]["p_two_sided"])
-    ax_b.set_title("Frozen external Replogle RPE1 (active, n=18)")
+    p_all = float(r_boot["AllDrugs_SVD_k5_minus_M1"]["p_two_sided"])
+    p_tn = float(r_boot["M4_null_proj_k5_minus_M1"]["p_two_sided"])
+    p_diff = float(r_boot["M4_null_proj_k5_minus_AllDrugs_SVD_k5"]["p_two_sided"])
+    ax_b.set_title(
+        f"Untouched RPE1 OOF (n={r_block['n_unique_parents']} parents, "
+        f"{r_block['n_unique_targets']} targets)"
+    )
     ax_b.text(
-        0.04,
-        0.95,
-        f"M4 k=5 vs GlobalMean: {_fmt_p(p_k5)}\nGM+NullC4 vs GlobalMean: {_fmt_p(p_c4)}",
+        0.03,
+        0.96,
+        f"AllDrugs_k5 vs M1: {_fmt_p(p_all)}\n"
+        f"TargetNull_k5 vs M1: {_fmt_p(p_tn)}\n"
+        f"AllDrugs_k5 vs TargetNull_k5: {_fmt_p(p_diff)}",
         transform=ax_b.transAxes,
         va="top",
-        fontsize=7.2,
+        fontsize=6.8,
         bbox={"boxstyle": "round,pad=0.3", "fc": "#F7F7F7", "ec": OI_GREY, "lw": 0.6},
     )
     _panel_label(ax_b, "b")
 
-    # Panel C: Per-drug rank rescue dumbbell plot on untouched Replogle RPE1
-    spotlight_drugs = [
-        "4EGI-1",
-        "Bortezomib",
-        "Irinotecan",
-        "Temsirolimus",
-        "Selinexor",
-        "Topotecan (hydrochloride)",
-        "9-ING-41",
-        "Procainamide (hydrochloride)",
-    ]
-    sub = _as_dataframe(rpe1_csv[_as_series(rpe1_csv, "drug").isin(spotlight_drugs)]).copy()
-    sub["best_moa_rank"] = np.minimum(
-        _as_series(sub, "M4_null_proj_k1_rank").to_numpy(dtype=float),
-        _as_series(sub, "M4_null_proj_k5_rank").to_numpy(dtype=float),
-    )
-    sub = sub.sort_values(by=["best_moa_rank"], ascending=False).reset_index(drop=True)
+    # Panel C: ALL active deduplicated RPE1 drugs (ZERO cherry-picking!)
+    sub = _as_dataframe(
+        rpe1_dedup[
+            _as_series(rpe1_dedup, "used_target_expressing_lines").astype(bool)
+            & _as_series(rpe1_dedup, "is_crispri_active_rpe1").astype(bool)
+        ]
+    ).copy()
+    sub = sub.sort_values(by=["AllDrugs_SVD_k5_rank"], ascending=False).reset_index(drop=True)
 
     yc = np.arange(len(sub))
-    r_m0 = _as_series(sub, "M0_raw_rank").to_numpy(dtype=float)
+    r_m1 = _as_series(sub, "M1_expressed_rank").to_numpy(dtype=float)
     r_gm = _as_series(sub, "GlobalMeanSub_rank").to_numpy(dtype=float)
-    r_moa = _as_series(sub, "M4_null_proj_k5_rank").to_numpy(dtype=float)
-    r_k1 = _as_series(sub, "M4_null_proj_k1_rank").to_numpy(dtype=float)
+    r_tn = _as_series(sub, "M4_null_proj_k5_rank").to_numpy(dtype=float)
+    r_all = _as_series(sub, "AllDrugs_SVD_k5_rank").to_numpy(dtype=float)
     for i in range(len(sub)):
-        ax_c.plot([r_moa[i], r_m0[i]], [yc[i], yc[i]], color=OI_GREY, lw=1.2, zorder=1)
-    ax_c.scatter(r_m0, yc, color=OI_GREY, s=36, zorder=2, label="M0 Raw rank")
-    ax_c.scatter(r_gm, yc, color=OI_ORANGE, marker="s", s=34, zorder=3, label="GlobalMeanSub")
-    ax_c.scatter(r_k1, yc, color=OI_BLUE, marker="^", s=40, zorder=4, label="M4 Null k=1")
-    ax_c.scatter(r_moa, yc, color=OI_GREEN, marker="D", s=42, zorder=5, label="M4 Null k=5")
+        ax_c.plot([r_all[i], r_m1[i]], [yc[i], yc[i]], color=OI_GREY, lw=1.0, zorder=1)
+    ax_c.scatter(r_m1, yc, color=OI_GREY, s=26, zorder=2, label="M1 Expressed")
+    ax_c.scatter(r_gm, yc, color=OI_VERMILION, marker="s", s=24, zorder=3, label="GlobalMeanSub")
+    ax_c.scatter(r_tn, yc, color=OI_BLUE, marker="^", s=30, zorder=4, label="TargetNull_k5")
+    ax_c.scatter(r_all, yc, color=OI_GREEN, marker="D", s=32, zorder=5, label="AllDrugs_SVD_k5")
     ax_c.set_xscale("log")
     ax_c.set_xlim(0.7, 3500)
     ax_c.invert_xaxis()
@@ -856,47 +893,54 @@ def _build_fig5_genetic_phenocopy(res_dir: Path, fig_dir: Path) -> list[str]:
         )
     ]
     ax_c.set_yticks(yc)
-    ax_c.set_yticklabels(labels_c, fontsize=7.5)
-    ax_c.set_xlabel("True target rank out of 2,393 RPE1 targets (log scale, right = better)")
-    ax_c.set_title("Single-drug RPE1 target rank rescues")
-    ax_c.legend(frameon=False, loc="lower right", fontsize=7.0)
+    ax_c.set_yticklabels(labels_c, fontsize=6.7)
+    ax_c.set_xlabel("True target rank out of 2,393 RPE1 targets (right = better)")
+    ax_c.set_title(f"ALL {len(sub)} active deduplicated RPE1 drugs")
+    ax_c.legend(frameon=False, loc="lower right", fontsize=6.6)
     _panel_label(ax_c, "c")
 
     return _save_fig(fig, fig_dir, "fig5_genetic_phenocopy_validation")
 
 
 def _build_fig6_rigor_clinical_audit(res_dir: Path, fig_dir: Path) -> list[str]:
-    """Figure 6: Rank sensitivity, well/QC confounders, & clinical translation boundary."""
+    """Figure 6: Within-fold rank sweep (TargetNull vs AllDrugs), QC regression & clinical."""
     rig = _load_json(res_dir / "rigor/rigor_audit_summary.json")
     clin = _load_json(res_dir / "validation/clinical_translation_summary.json")
     s2 = pd.read_csv(res_dir / "validation/Supplementary_Table_S2_pan_atlas_moadecomp.csv")
 
-    fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.3), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.5), constrained_layout=True)
     ax_a: Axes = axes[0]
     ax_b: Axes = axes[1]
     ax_c: Axes = axes[2]
 
-    # Panel A: Rank sensitivity k = 0..20 (Murcko scaffold)
-    rk = rig["rank_sensitivity_murcko_scaffold"]
+    # Panel A: Fixed within-fold rank sensitivity k = 0..20 (TargetNull vs AllDrugs_SVD)
+    rk_tn = rig["rank_sensitivity_murcko_scaffold"]["TargetNull"]
+    rk_all = rig["rank_sensitivity_murcko_scaffold"]["AllDrugs_SVD"]
     ks = [0, 1, 2, 3, 5, 10, 20]
-    pds_k = [float(rk[f"k{k}"]["pds_residual"]) for k in ks]
-    r_k = [float(rk[f"k{k}"]["r_residual"]) for k in ks]
+    pds_tn = [float(rk_tn[f"k{k}"]["within_fold_pds"]) for k in ks]
+    pds_all = [float(rk_all[f"k{k}"]["within_fold_pds"]) for k in ks]
+    r_tn = [float(rk_tn[f"k{k}"]["centered_r"]) for k in ks]
+
     ax_a2 = ax_a.twinx()
     ax_a2.spines["top"].set_visible(False)
-    l1 = ax_a.plot(ks, pds_k, "-o", color=OI_GREEN, lw=2.0, ms=6.0, label="Residual PDS")
-    l2 = ax_a2.plot(ks, r_k, "--s", color=OI_VERMILION, lw=1.8, ms=5.5, label="Residual Pearson r")
-    ax_a.axvline(5, color=OI_BLUE, ls=":", lw=1.2)
-    ax_a.text(5.4, 0.565, "Default k=5", color=OI_BLUE, fontsize=7.5, weight="bold")
-    ax_a.set_xlabel("Target-null subspace rank k")
-    ax_a.set_ylabel("Murcko residual PDS", color=OI_GREEN)
-    ax_a2.set_ylabel("Murcko residual Pearson r", color=OI_VERMILION)
-    ax_a.set_title("Subspace rank sensitivity (k = 0..20)")
-    lines = l1 + l2
+    l1 = ax_a.plot(ks, pds_tn, "-o", color=OI_BLUE, lw=2.0, ms=5.8, label="TargetNull_k PDS")
+    l2 = ax_a.plot(ks, pds_all, "-D", color=OI_GREEN, lw=2.0, ms=5.5, label="AllDrugs_SVD_k PDS")
+    l3 = ax_a2.plot(
+        ks, r_tn, "--s", color=OI_VERMILION, lw=1.6, ms=5.0, label="TargetNull_k centered r"
+    )
+    ax_a.axvline(5, color=OI_GREY, ls=":", lw=1.2)
+    ax_a.text(5.4, min(pds_tn) + 0.006, "Default k=5", color=OI_DARK, fontsize=7.2, weight="bold")
+    ax_a.set_xlabel("Projected subspace rank k")
+    ax_a.set_ylabel("Strict within-fold PDS (Murcko)", color=OI_BLUE)
+    ax_a2.set_ylabel("Centered residual Pearson r", color=OI_VERMILION)
+    ax_a.set_title("Within-fold rank sensitivity (k = 0..20)")
+    lines = l1 + l2 + l3
     ax_a.legend(lines, [str(ln.get_label()) for ln in lines], frameon=False, loc="center right")
     _panel_label(ax_a, "a")
 
-    # Panel B: Well-order & single-cell QC confounder correlations
+    # Panel B: Well-order vs QC confounders + covariate-adjusted regression summary
     qc = rig["qc_and_well_layout_confounders"]["correlations"]
+    cov = rig["qc_and_well_layout_confounders"]["covariate_adjusted_regression"]
     qc_specs = [
         ("mean_well_order", "Physical well\norder"),
         ("mean_pcnt_mito", "Mitochondrial\nread %"),
@@ -913,9 +957,9 @@ def _build_fig6_rigor_clinical_audit(res_dir: Path, fig_dir: Path) -> list[str]:
     bars_b = ax_b.barh(yb, rhos, color=cols_b, height=0.55)
     ax_b.set_yticks(yb)
     ax_b.set_yticklabels([lbl for _, lbl in qc_specs], fontsize=8.0)
-    ax_b.set_xlim(0, 0.74)
+    ax_b.set_xlim(0, 0.80)
     ax_b.set_xlabel("Spearman rho with drug target-null energy fraction")
-    ax_b.set_title("Well-layout null vs. cellular QC confounders")
+    ax_b.set_title("QC/RMS confounding & covariate adjustment")
     for b, rho, p in zip(bars_b, rhos, pvals, strict=True):
         ax_b.text(
             rho + 0.015,
@@ -923,15 +967,28 @@ def _build_fig6_rigor_clinical_audit(res_dir: Path, fig_dir: Path) -> list[str]:
             f"rho={rho:.2f} ({_fmt_p(p)})",
             va="center",
             ha="left",
-            fontsize=7.3,
+            fontsize=7.0,
         )
+    ax_b.text(
+        0.97,
+        0.06,
+        f"OLS R2(UMI,genes,RMS)={cov['r2_explained_by_UMI_genes_RMS']:.2f}\n"
+        f"Approved vs Non:\n"
+        f"  Raw: {_fmt_p(float(cov['Approved_vs_Non_raw_p']))}\n"
+        f"  Adj: {_fmt_p(float(cov['Approved_vs_Non_after_QC_RMS_p']))}",
+        transform=ax_b.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=6.8,
+        bbox={"boxstyle": "round,pad=0.3", "fc": "#F7F7F7", "ec": OI_GREY, "lw": 0.6},
+    )
     _panel_label(ax_b, "b")
 
-    # Panel C: Clinical translation boundary (unique mapped parents)
+    # Panel C: Fixed clinical safety boundary (deduplicated by parent_stereo_id + approval union)
     mapped = _as_dataframe(s2[_as_series(s2, "chembl_id").fillna("").astype(str) != ""])
-    p_agg = mapped.groupby("parent_id", as_index=False).agg(
+    p_agg = mapped.groupby("parent_stereo_id", as_index=False).agg(
         mean_nuis=("mean_nuisance_energy_frac", "mean"),
-        is_appr=("ot_is_approved", "first"),
+        is_appr=("is_approved_union", "max"),
         has_safe=("has_safety_warning_or_withdrawn", "first"),
     )
     if not isinstance(p_agg, pd.DataFrame):
@@ -989,10 +1046,10 @@ def _build_fig6_rigor_clinical_audit(res_dir: Path, fig_dir: Path) -> list[str]:
         clin["tests_approved_parents_only"]["nuis_frac_safety_warning_vs_none"]["p_two_sided"]
     )
     ax_c.set_xticks([1, 2, 3])
-    ax_c.set_xticklabels(c_labels, fontsize=7.2)
+    ax_c.set_xticklabels(c_labels, fontsize=7.0)
     ax_c.set_ylabel("5-D target-null nuisance energy (%)")
     ax_c.set_ylim(2, 52)
-    ax_c.set_title("Clinical boundary: repurposing bias vs. toxicity null")
+    ax_c.set_title("Clinical safety boundary (stereo-dedup parents)")
     ax_c.text(
         0.04,
         0.95,
@@ -1000,7 +1057,7 @@ def _build_fig6_rigor_clinical_audit(res_dir: Path, fig_dir: Path) -> list[str]:
         f"Approved BBW/WD vs Clean: {_fmt_p(p_warn)}",
         transform=ax_c.transAxes,
         va="top",
-        fontsize=7.2,
+        fontsize=7.0,
         bbox={"boxstyle": "round,pad=0.3", "fc": "#F7F7F7", "ec": OI_GREY, "lw": 0.6},
     )
     _panel_label(ax_c, "c")
@@ -1014,28 +1071,29 @@ def _export_summary_tables(res_dir: Path, tab_dir: Path) -> dict[str, str]:
     sc = _load_json(res_dir / "benchmarks/shortcut_audit_summary.json")
     gpu = _load_json(res_dir / "rigor/modal_gpu_sweep_summary.json")
     k562 = _load_json(res_dir / "benchmarks/replogle_k562_ablation_summary.json")
-    rig = _load_json(res_dir / "rigor/rigor_audit_summary.json")
     rpe1 = _load_json(res_dir / "validation/replogle_rpe1_external_summary.json")
-
     agg: list[dict[str, Any]] = gpu["aggregated_results"]
 
-    # Table 1: Perturbation-prediction shortcut & PDS benchmark across models & splits
+    # Table 1: Perturbation-prediction shortcut & strict within-fold PDS benchmark
     t1_rows: list[dict[str, Any]] = []
     for split_k in ("murcko_scaffold", "target_family", "plate_batch", "naive_random_audit_only"):
         r = sc["drug_shortcut_audit_by_split"][split_k]
+        mb = r["matched_rank_baselines"]
         t1_rows.append(
             {
                 "Model": "Morgan Ridge",
                 "Split": split_k.replace("_audit_only", ""),
                 "Loss": "ridge_l2",
-                "r_full": r["pearson_r_Y_full"],
-                "r_residual": r["pearson_r_Y_residual_from_full"],
-                "true_nuis_E": r["median_true_nuisance_energy_frac"],
-                "pred_nuis_E": r["median_pred_nuisance_energy_frac"],
+                "r_full": mb["raw"]["centered_r"],
+                "r_TargetNull_k5": mb["TargetNull_k5"]["centered_r"],
+                "r_AllDrugs_k5": mb["AllDrugs_SVD_k5"]["centered_r"],
                 "Overconc_ratio": r["shortcut_overconcentration_ratio"],
-                "PDS_raw": r["pds_Y_full"],
-                "PDS_GlobalMean": None,
-                "PDS_moadecomp": r["pds_Y_residual_from_full"],
+                "PDS_raw": mb["raw"]["within_fold_pds"],
+                "PDS_GlobalMeanSub": mb["GlobalMeanSub"]["within_fold_pds"],
+                "PDS_GlobalMeanProj_k1": mb["GlobalMeanProj_k1"]["within_fold_pds"],
+                "PDS_TargetNull_k5": mb["TargetNull_k5"]["within_fold_pds"],
+                "PDS_AllDrugs_SVD_k5": mb["AllDrugs_SVD_k5"]["within_fold_pds"],
+                "WithinDrug_Cell_r": None,
             }
         )
 
@@ -1043,14 +1101,15 @@ def _export_summary_tables(res_dir: Path, tab_dir: Path) -> dict[str, str]:
         ("ChemBERTa-2 Fine-Tuned", "chemberta_finetune", "murcko_scaffold", "finetune_mse"),
         ("ChemBERTa-2 Fine-Tuned", "chemberta_finetune", "target_family", "finetune_mse"),
         ("ChemBERTa-2 Fine-Tuned", "chemberta_finetune", "plate_batch", "finetune_mse"),
-        ("ChemBERTa-2 MLP", "chemberta_mlp_strict", "murcko_scaffold", "cos_mse"),
-        ("ChemBERTa-2 MLP", "chemberta_mlp_strict", "target_family", "cos_mse"),
-        ("ChemBERTa-2 MLP", "chemberta_mlp_strict", "plate_batch", "cos_mse"),
-        ("ChemBERTa-2 MLP", "chemberta_mlp_strict", "naive_random", "cos_mse"),
+        ("ChemBERTa-2 MLP", "chemberta_mlp_strict", "murcko_scaffold", "mse"),
+        ("ChemBERTa-2 MLP", "chemberta_mlp_strict", "target_family", "mse"),
+        ("ChemBERTa-2 MLP", "chemberta_mlp_strict", "plate_batch", "mse"),
+        ("ChemBERTa-2 MLP", "chemberta_mlp_strict", "naive_random", "mse"),
         ("ChemBERTa-2 MLP (SHUFFLE)", "chemberta_mlp_strict", "murcko_SHUFFLE", "mse"),
         ("Morgan MLP", "morgan_mlp_strict", "murcko_scaffold", "mse"),
         ("Morgan MLP (SHUFFLE)", "morgan_mlp_strict", "murcko_SHUFFLE", "mse"),
         ("Dual Encoder", "dual_encoder_drug_splits", "murcko_scaffold", "dual_mse"),
+        ("Dual Encoder", "dual_encoder_drug_splits", "target_family", "dual_mse"),
         ("Dual Encoder", "dual_encoder_drug_splits", "plate_batch", "dual_mse"),
         ("Dual Encoder", "dual_encoder_cell_splits", "cell_line", "dual_mse"),
         ("Dual Encoder", "dual_encoder_cell_splits", "organ", "dual_mse"),
@@ -1065,13 +1124,15 @@ def _export_summary_tables(res_dir: Path, tab_dir: Path) -> dict[str, str]:
                 "Split": split,
                 "Loss": loss,
                 "r_full": g["r_full_mean"],
-                "r_residual": g["r_residual_centered_mean"],
-                "true_nuis_E": g["true_nuis_E_mean"],
-                "pred_nuis_E": g["pred_nuis_E_mean"],
+                "r_TargetNull_k5": g["r_residual_centered_mean"],
+                "r_AllDrugs_k5": g.get("r_all_drugs_svd_k5_mean"),
                 "Overconc_ratio": g["overconcentration_ratio_mean"],
                 "PDS_raw": g["pds_full_within_fold_mean"],
-                "PDS_GlobalMean": g.get("pds_global_mean_sub_within_fold_mean"),
-                "PDS_moadecomp": g["pds_residual_within_fold_mean"],
+                "PDS_GlobalMeanSub": g.get("pds_global_mean_sub_within_fold_mean"),
+                "PDS_GlobalMeanProj_k1": g.get("pds_global_mean_proj_k1_within_fold_mean"),
+                "PDS_TargetNull_k5": g["pds_residual_within_fold_mean"],
+                "PDS_AllDrugs_SVD_k5": g.get("pds_all_drugs_svd_k5_within_fold_mean"),
+                "WithinDrug_Cell_r": g.get("within_drug_across_cell_median_r_mean"),
             }
         )
     t1_df = pd.DataFrame(t1_rows)
@@ -1080,74 +1141,60 @@ def _export_summary_tables(res_dir: Path, tab_dir: Path) -> dict[str, str]:
     t1_df.to_csv(t1_csv, index=False)
     t1_md.write_text(_df_to_markdown(t1_df), encoding="utf-8")
 
-    # Table 2: Cross-modality Replogle K562 & frozen untouched RPE1 retrieval
+    # Table 2: Salt-collapsed, target-cluster-bootstrapped Replogle K562 & RPE1 retrieval
     t2_rows: list[dict[str, Any]] = []
-    k_gm_map = rig["mean_vs_target_null_disentanglement"][
-        "replogle_k562_disentanglement_and_discordance_sensitivity"
+    t2_conds = (
+        "M0_raw",
+        "M1_expressed",
+        "GlobalMeanSub",
+        "GlobalMeanProj_k1",
+        "UMI_Slope_Proj_k1",
+        "M4_null_proj_k1",
+        "M4_null_proj_k5",
+        "AllDrugs_SVD_k1",
+        "AllDrugs_SVD_k5",
+        "TargetExprDE_k5",
+        "GMSub_plus_NullC4",
+        "GMSub_plus_AllC4",
+        "M5_prism_viab_proj",
+        "M6_joint_k5",
+    )
+    cohorts = [
+        (
+            "K562 OOF target-expressing",
+            k562["oof_target_family_5fold"]["target_expressing_dedup_parents"],
+        ),
+        ("K562 OOF CRISPRi-active", k562["oof_target_family_5fold"]["active_dedup_parents"]),
+        ("RPE1 OOF all dedup", rpe1["oof_target_family_5fold"]["all_dedup_parents"]),
+        ("RPE1 OOF CRISPRi-active", rpe1["oof_target_family_5fold"]["active_dedup_parents"]),
+        (
+            "RPE1 Frozen CRISPRi-active",
+            rpe1["frozen_full_tahoe_deployment"]["active_dedup_parents"],
+        ),
     ]
-    for cohort_lbl, k_key, gm_key in [
-        ("K562 target-expressing (n=69)", "target_expressing_only", "target_expressing_all"),
-        ("K562 CRISPRi-active (n=19)", "crispri_active_targets", "crispri_active"),
-    ]:
-        conds = k562["strata"][k_key]["conditions"]
-        for cname in (
-            "M0_raw",
-            "M1_expressed",
-            "M2_all_plate_centered",
-            "M4_null_proj_k1",
-            "M4_null_proj_k5",
-            "M5_prism_viab_proj",
-            "M6_joint_k5",
-        ):
+    for cohort_lbl, block in cohorts:
+        conds = block["conditions"]
+        contrasts = block["cluster_boot_contrasts"]
+        for cname in t2_conds:
+            if cname not in conds:
+                continue
             m = conds[cname]
+            c_key = f"{cname}_minus_M1"
+            p_m1 = contrasts[c_key]["p_two_sided"] if c_key in contrasts else None
+            q_m1 = contrasts[c_key].get("bh_q") if c_key in contrasts else None
             t2_rows.append(
                 {
                     "Cohort": cohort_lbl,
                     "Condition": cname,
-                    "n_drugs": m["n_drugs"],
+                    "n_parents": m["n_drugs"],
+                    "n_targets": m["n_unique_targets"],
                     "Mean_Pct": m["mean_pct_rank"],
-                    "Top1_Pct": m["top1pct_recall"],
+                    "CI95_lo": m["mean_pct_ci95"][0],
+                    "CI95_hi": m["mean_pct_ci95"][1],
                     "Top5_Pct": m["top5pct_recall"],
                     "MRR": m["mrr"],
-                }
-            )
-        gm = k_gm_map[gm_key]["methods"]["GlobalMeanSub"]
-        t2_rows.append(
-            {
-                "Cohort": cohort_lbl,
-                "Condition": "GlobalMeanSub",
-                "n_drugs": k_gm_map[gm_key]["n_drugs"],
-                "Mean_Pct": gm["mean_pct"],
-                "Top1_Pct": gm["top1pct"],
-                "Top5_Pct": gm["top5pct"],
-                "MRR": gm["mrr"],
-            }
-        )
-
-    for cohort_lbl, r_key in [
-        ("RPE1 external all matched (n=23)", "all_matched_single_target"),
-        ("RPE1 external CRISPRi-active (n=18)", "crispri_active_targets"),
-    ]:
-        conds = rpe1["oof_target_family_5fold"][r_key]["conditions"]
-        for cname in (
-            "M0_raw",
-            "M1_expressed",
-            "GlobalMeanSub",
-            "GlobalMean_plus_NullC4",
-            "M4_null_proj_k1",
-            "M4_null_proj_k5",
-            "M6_joint_k5",
-        ):
-            m = conds[cname]
-            t2_rows.append(
-                {
-                    "Cohort": cohort_lbl,
-                    "Condition": cname,
-                    "n_drugs": m["n_drugs"],
-                    "Mean_Pct": m["mean_pct_rank"],
-                    "Top1_Pct": m["top1pct_recall"],
-                    "Top5_Pct": m["top5pct_recall"],
-                    "MRR": m["mrr"],
+                    "p_vs_M1": p_m1,
+                    "bh_q": q_m1,
                 }
             )
 
@@ -1195,5 +1242,7 @@ def generate_all_figures_and_tables(cfg: ExperimentConfig) -> dict[str, Any]:
         "tables": _export_summary_tables(res_dir, tab_dir),
     }
     manifest_path = fig_dir / "figures_manifest.json"
-    manifest_path.write_text(json.dumps(outputs, indent=2), encoding="utf-8")
+    manifest_path.write_text(
+        json.dumps(_sanitize_json(outputs), indent=2, allow_nan=False), encoding="utf-8"
+    )
     return outputs

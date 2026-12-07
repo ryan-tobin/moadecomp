@@ -38,7 +38,13 @@ class TargetNullAuditConfig(BaseModel):
 class SplitsConfig(BaseModel):
     enforce_well_grouping: bool = True
     primary_axes: list[str] = Field(
-        default_factory=lambda: ["well_group", "murcko_scaffold", "target_family", "cell_line"]
+        default_factory=lambda: [
+            "murcko_scaffold",
+            "target_family",
+            "plate_batch",
+            "cell_line",
+            "organ",
+        ]
     )
     n_folds: int = Field(default=5, ge=2)
 

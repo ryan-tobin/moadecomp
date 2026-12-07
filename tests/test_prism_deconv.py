@@ -8,6 +8,23 @@ from moadecomp.eval.prism_deconv import (
     _oof_prism_viability_by_fold,
     evaluate_viability_predictions,
 )
+from moadecomp.features.subspaces import PrismViabilityDecomposer
+
+
+def test_prism_decomposer_drug_grouped_inner_cv() -> None:
+    rng = np.random.default_rng(123)
+    n, d = 100, 15
+    x = rng.normal(size=(n, d))
+    w = np.zeros(d)
+    w[:3] = -1.2
+    y = x @ w + rng.normal(scale=0.25, size=n)
+    groups = [f"DRUG_{i // 5}" for i in range(n)]
+
+    dec = PrismViabilityDecomposer(ridge_alpha=None, alphas=(1.0, 10.0, 100.0), seed=42)
+    dec.fit(x, y, drug_groups=groups)
+    assert dec.used_drug_grouped_inner_cv_ is True
+    assert np.isfinite(dec.selected_alpha_)
+    assert dec.selected_alpha_ in {1.0, 10.0, 100.0}
 
 
 def test_oof_viability_and_cluster_bootstrap() -> None:

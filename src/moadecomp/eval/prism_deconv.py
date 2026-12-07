@@ -12,6 +12,7 @@ from sklearn.metrics import r2_score, roc_auc_score
 
 from moadecomp.config import ExperimentConfig
 from moadecomp.data.inspect_pie import _as_dataframe, _as_series
+from moadecomp.eval.plate_control_audit import _sanitize_json
 from moadecomp.eval.target_coverage import load_depmap_expression, parse_targets
 from moadecomp.eval.target_null_audit import parse_pert_key
 from moadecomp.features.subspaces import JointMoADecomposer, PrismViabilityDecomposer
@@ -101,17 +102,20 @@ def _oof_prism_viability_by_fold(
     y_vec: np.ndarray,
     folds: np.ndarray,
     ridge_alpha: float | None,
+    drug_groups: list[str] | np.ndarray | None = None,
 ) -> np.ndarray:
     """Fit PrismViabilityDecomposer strictly inside each training fold and return
     OOF predictions."""
     oof = np.full(len(y_vec), np.nan, dtype=np.float64)
+    g_arr = np.asarray(drug_groups) if drug_groups is not None else None
     for f in sorted(set(folds.tolist())):
         test_mask = folds == int(f)
         train_mask = ~test_mask
         if int(train_mask.sum()) < 20 or int(test_mask.sum()) == 0:
             continue
         dec = PrismViabilityDecomposer(ridge_alpha=ridge_alpha)
-        dec.fit(x_mat[train_mask], y_vec[train_mask])
+        tr_groups = g_arr[train_mask] if g_arr is not None else None
+        dec.fit(x_mat[train_mask], y_vec[train_mask], drug_groups=tr_groups)
         oof[test_mask] = dec.predict_viability(x_mat[test_mask])
     return oof
 
@@ -196,7 +200,7 @@ def run_prism_deconv(
         .merge(prism_join, on=["drug", "ctx_cvcl"], how="left")
     )
 
-    # Mark target-null status per (drug, depmap_id)
+    # Mark target-null status per (drug, depmap_id) for Tahoe-only AND strict multi-DB union
     drug_to_targets = {
         str(d): parse_targets(t)
         for d, t in zip(
@@ -205,8 +209,26 @@ def run_prism_deconv(
             strict=True,
         )
     }
+    drug_to_prism_targets = {
+        str(d): parse_targets(t)
+        for d, t in zip(
+            _as_series(drugs_df, "drug").astype(str).tolist(),
+            _as_series(drugs_df, "prism_targets").fillna("").astype(str).tolist(),
+            strict=True,
+        )
+    }
+    drug_to_concordance = {
+        str(d): str(c)
+        for d, c in zip(
+            _as_series(drugs_df, "drug").astype(str).tolist(),
+            _as_series(drugs_df, "target_concordance").fillna("neither").astype(str).tolist(),
+            strict=True,
+        )
+    }
     null_max = cfg.target_null_audit.target_null_max_log2_tpm1
     is_target_null: list[bool] = []
+    is_union_null_1_0: list[bool] = []
+    is_union_null_0_05: list[bool] = []
     for d, mid in zip(
         _as_series(row_meta, "drug").astype(str).tolist(),
         _as_series(row_meta, "depmap_id").fillna("").astype(str).tolist(),
@@ -215,10 +237,28 @@ def run_prism_deconv(
         tlist = drug_to_targets.get(d, [])
         if not tlist or mid not in valid_models or not all(t in expr_genes_set for t in tlist):
             is_target_null.append(False)
-            continue
-        vals = [float(expr_df.at[mid, t]) for t in tlist]
-        is_target_null.append(max(vals) <= null_max)
+        else:
+            vals = [float(expr_df.at[mid, t]) for t in tlist]
+            is_target_null.append(max(vals) <= null_max)
+
+        union_t = sorted(set(tlist) | set(drug_to_prism_targets.get(d, [])))
+        concord = drug_to_concordance.get(d, "neither")
+        if (
+            concord == "discordant"
+            or not union_t
+            or mid not in valid_models
+            or not all(t in expr_genes_set for t in union_t)
+        ):
+            is_union_null_1_0.append(False)
+            is_union_null_0_05.append(False)
+        else:
+            u_max = max(float(expr_df.at[mid, t]) for t in union_t)
+            is_union_null_1_0.append(u_max <= 1.0)
+            is_union_null_0_05.append(u_max <= 0.05)
+
     row_meta["is_target_null_line"] = is_target_null
+    row_meta["is_union_null_1_0_line"] = is_union_null_1_0
+    row_meta["is_union_null_0_05_line"] = is_union_null_0_05
 
     # 3. Part 1: Strict OOF PRISM viability validation across all split axes
     prism_rows = _as_dataframe(row_meta[_as_series(row_meta, "prism_lfc").notna()]).copy()
@@ -241,7 +281,9 @@ def run_prism_deconv(
     oof_preds_by_axis: dict[str, np.ndarray] = {}
     for axis_name, col in split_cols.items():
         folds = _as_series(prism_rows, col).astype(int).to_numpy()
-        preds = _oof_prism_viability_by_fold(x_prism, y_prism, folds=folds, ridge_alpha=ridge_alpha)
+        preds = _oof_prism_viability_by_fold(
+            x_prism, y_prism, folds=folds, ridge_alpha=ridge_alpha, drug_groups=p_parents
+        )
         oof_preds_by_axis[axis_name] = preds
         metrics = evaluate_viability_predictions(
             y_true=y_prism,
@@ -295,9 +337,15 @@ def run_prism_deconv(
         train_prism_df = _as_dataframe(train_df[_as_series(train_df, "prism_lfc").notna()])
         x_p_tr = x_dose[_as_series(train_prism_df, "local_idx").astype(int).to_numpy()]
         y_p_tr = _as_series(train_prism_df, "prism_lfc").to_numpy(dtype=np.float64)
+        g_p_tr = _as_series(train_prism_df, "parent_id").astype(str).tolist()
 
         joint = JointMoADecomposer(null_k=null_k, ridge_alpha=ridge_alpha, center_svd=False)
-        joint.fit(x_null_train=x_null_train, x_prism_train=x_p_tr, y_prism_train=y_p_tr)
+        joint.fit(
+            x_null_train=x_null_train,
+            x_prism_train=x_p_tr,
+            y_prism_train=y_p_tr,
+            prism_drug_groups=g_p_tr,
+        )
 
         test_idxs = _as_series(test_df, "local_idx").astype(int).to_numpy()
         res = joint.decompose(x_dose[test_idxs])
@@ -321,6 +369,7 @@ def run_prism_deconv(
             [
                 "drug",
                 "parent_id",
+                "parent_stereo_id",
                 "stratum",
                 "tahoe_targets",
                 "prism_targets",
@@ -341,6 +390,18 @@ def run_prism_deconv(
         p_sub = _as_dataframe(grp[_as_series(grp, "prism_lfc").notna()])
         null_sub = _as_dataframe(grp[_as_series(grp, "is_target_null_line")])
         null_prism = _as_dataframe(null_sub[_as_series(null_sub, "prism_lfc").notna()])
+        u10_prism = _as_dataframe(
+            grp[
+                _as_series(grp, "is_union_null_1_0_line")
+                & _as_series(grp, "prism_lfc").notna()
+            ]
+        )
+        u05_prism = _as_dataframe(
+            grp[
+                _as_series(grp, "is_union_null_0_05_line")
+                & _as_series(grp, "prism_lfc").notna()
+            ]
+        )
 
         n_prism_meas = int(len(p_sub))
         n_prism_cyto = (
@@ -355,6 +416,41 @@ def run_prism_deconv(
         )
         mean_null_obs_prism = (
             float(_as_series(null_prism, "prism_lfc").mean()) if n_null_p_meas > 0 else float("nan")
+        )
+        med_null_obs_prism = (
+            float(_as_series(null_prism, "prism_lfc").median())
+            if n_null_p_meas > 0
+            else float("nan")
+        )
+
+        n_u10_meas = int(len(u10_prism))
+        n_u10_cyto = (
+            int((_as_series(u10_prism, "prism_lfc") <= -1.0).sum()) if n_u10_meas > 0 else 0
+        )
+        med_u10_lfc = (
+            float(_as_series(u10_prism, "prism_lfc").median()) if n_u10_meas > 0 else float("nan")
+        )
+        strict_u10_killer = (
+            drug_to_concordance.get(d_str, "neither") != "discordant"
+            and n_u10_meas >= 5
+            and n_u10_cyto >= 3
+            and np.isfinite(med_u10_lfc)
+            and med_u10_lfc <= -0.5
+        )
+
+        n_u05_meas = int(len(u05_prism))
+        n_u05_cyto = (
+            int((_as_series(u05_prism, "prism_lfc") <= -1.0).sum()) if n_u05_meas > 0 else 0
+        )
+        med_u05_lfc = (
+            float(_as_series(u05_prism, "prism_lfc").median()) if n_u05_meas > 0 else float("nan")
+        )
+        strict_u05_killer = (
+            drug_to_concordance.get(d_str, "neither") != "discordant"
+            and n_u05_meas >= 5
+            and n_u05_cyto >= 3
+            and np.isfinite(med_u05_lfc)
+            and med_u05_lfc <= -0.5
         )
 
         agg_rows.append(
@@ -389,6 +485,21 @@ def run_prism_deconv(
                 "mean_null_obs_prism_lfc": (
                     round(mean_null_obs_prism, 4) if np.isfinite(mean_null_obs_prism) else np.nan
                 ),
+                "median_null_obs_prism_lfc": (
+                    round(med_null_obs_prism, 4) if np.isfinite(med_null_obs_prism) else np.nan
+                ),
+                "n_union_null_1_0_prism_measured": n_u10_meas,
+                "n_union_null_1_0_prism_cytotoxic": n_u10_cyto,
+                "median_union_null_1_0_prism_lfc": (
+                    round(med_u10_lfc, 4) if np.isfinite(med_u10_lfc) else np.nan
+                ),
+                "is_strict_union_null_killer_1_0": strict_u10_killer,
+                "n_union_null_0_05_prism_measured": n_u05_meas,
+                "n_union_null_0_05_prism_cytotoxic": n_u05_cyto,
+                "median_union_null_0_05_prism_lfc": (
+                    round(med_u05_lfc, 4) if np.isfinite(med_u05_lfc) else np.nan
+                ),
+                "is_strict_union_null_killer_0_05": strict_u05_killer,
             }
         )
 
@@ -442,15 +553,57 @@ def run_prism_deconv(
             [
                 "drug",
                 "stratum",
+                "target_concordance",
                 "tahoe_targets",
                 "prism_targets",
                 "n_null_lines_prism_measured",
                 "n_null_lines_prism_cytotoxic",
                 "frac_null_lines_prism_cytotoxic",
                 "mean_null_obs_prism_lfc",
+                "median_null_obs_prism_lfc",
+                "is_strict_union_null_killer_1_0",
+                "is_strict_union_null_killer_0_05",
                 "mean_nuisance_energy_frac",
             ]
         ].head(15)
+    ).to_dict(orient="records")
+
+    strict_u10_df = _as_dataframe(
+        pan_df[_as_series(pan_df, "is_strict_union_null_killer_1_0")]
+    ).sort_values(by=["median_union_null_1_0_prism_lfc", "drug"], ascending=[True, True])
+    strict_u05_df = _as_dataframe(
+        pan_df[_as_series(pan_df, "is_strict_union_null_killer_0_05")]
+    ).sort_values(by=["median_union_null_0_05_prism_lfc", "drug"], ascending=[True, True])
+
+    strict_u10_records = _as_dataframe(
+        strict_u10_df[
+            [
+                "drug",
+                "stratum",
+                "target_concordance",
+                "tahoe_targets",
+                "prism_targets",
+                "n_union_null_1_0_prism_measured",
+                "n_union_null_1_0_prism_cytotoxic",
+                "median_union_null_1_0_prism_lfc",
+                "mean_nuisance_energy_frac",
+            ]
+        ]
+    ).to_dict(orient="records")
+    strict_u05_records = _as_dataframe(
+        strict_u05_df[
+            [
+                "drug",
+                "stratum",
+                "target_concordance",
+                "tahoe_targets",
+                "prism_targets",
+                "n_union_null_0_05_prism_measured",
+                "n_union_null_0_05_prism_cytotoxic",
+                "median_union_null_0_05_prism_lfc",
+                "mean_nuisance_energy_frac",
+            ]
+        ]
     ).to_dict(orient="records")
 
     summary: dict[str, Any] = {
@@ -477,10 +630,24 @@ def run_prism_deconv(
         "stratum_decomposition_summary": stratum_summary,
         "n_drugs_killing_ge3_target_null_lines_in_prism": int(len(null_kill_df)),
         "top_15_target_null_prism_cytotoxic_drugs": top_null_killers,
+        "strict_union_target_null_audit": {
+            "criteria": (
+                "target_concordance != discordant, tahoe u prism targets all <= thresh, "
+                "n_measured >= 5, n_cytotoxic >= 3, median_null_obs_prism_lfc <= -0.5"
+            ),
+            "threshold_1_0": {
+                "n_survivors": int(len(strict_u10_df)),
+                "drugs": strict_u10_records,
+            },
+            "threshold_0_05": {
+                "n_survivors": int(len(strict_u05_df)),
+                "drugs": strict_u05_records,
+            },
+        },
     }
 
     pan_df.to_csv(out_dir / "pan_atlas_moa_decomposition.csv", index=False)
     (out_dir / "prism_deconv_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
+        json.dumps(_sanitize_json(summary), indent=2, allow_nan=False), encoding="utf-8"
     )
     return summary

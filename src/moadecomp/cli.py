@@ -406,9 +406,12 @@ def eval_prism(
             f"rho={m['spearman_rho']:.4f} | AUROC={m['cytotoxic_auroc']} | "
             f"within-drug rho={m['within_cytotoxic_drug_median_rho']}"
         )
+    su = summary["strict_union_target_null_audit"]
     console.print(
         f"\nDrugs killing >=3 target-null lines in single-line PRISM: "
-        f"[bold]{summary['n_drugs_killing_ge3_target_null_lines_in_prism']}[/bold]"
+        f"[bold]{summary['n_drugs_killing_ge3_target_null_lines_in_prism']}[/bold] "
+        f"(strict union <=1.0: [bold]{su['threshold_1_0']['n_survivors']}[/bold], "
+        f"strict union <=0.05: [bold]{su['threshold_0_05']['n_survivors']}[/bold])"
     )
 
 
@@ -419,21 +422,26 @@ def eval_replogle_k562(
     ),
     dose_um: Annotated[float, typer.Option(help="Tahoe drug dose (uM) to evaluate.")] = 5.0,
 ) -> None:
-    """Run 5-fold target_family 7-condition component ablation on Replogle K562."""
+    """Run 5-fold target_family & frozen-deployment component ablation on Replogle K562."""
     exp_cfg = load_experiment_config(experiment)
     summary = run_replogle_k562_ablation(exp_cfg, dose_uM=dose_um)
     console.print(
         f"[bold cyan]Replogle K562 Ablation[/bold cyan] "
         f"(dose={summary['dose_uM']} uM, split={summary['split_axis']})"
     )
-    for sname, block in summary["strata"].items():
-        console.print(f"\n[bold]{sname}[/bold]")
-        for cname, m in block["conditions"].items():
+    for mode in ("oof_target_family_5fold", "frozen_full_tahoe_deployment"):
+        console.print(f"\n[bold underline]{mode}[/bold underline]")
+        for sname, block in summary[mode].items():
             console.print(
-                f"  {cname:24s} n={m['n_drugs']} | mean={m['mean_pct_rank']:.4f} "
-                f"{m['mean_pct_ci95']} | top1%={m['top1pct_recall']:.4f} | "
-                f"top5%={m['top5pct_recall']:.4f} | MRR={m['mrr']:.5f}"
+                f"\n[bold]{sname}[/bold] "
+                f"(parents={block['n_unique_parents']}, targets={block['n_unique_targets']})"
             )
+            for cname, m in block["conditions"].items():
+                console.print(
+                    f"  {cname:24s} mean={m['mean_pct_rank']:.4f} "
+                    f"{m['mean_pct_ci95']} | top5%={m['top5pct_recall']:.4f} | "
+                    f"MRR={m['mrr']:.5f}"
+                )
 
 
 @app.command("eval-shortcuts")
@@ -470,22 +478,26 @@ def eval_rigor(
         "configs/experiment_default.yaml"
     ),
 ) -> None:
-    """Run rigor audit: mean vs target-null disentanglement, dose scaling, shuffles, and QC."""
+    """Run rigor audit: subspace geometry, matched-rank controls, rank sweep, shuffles, and QC."""
     exp_cfg = load_experiment_config(experiment)
     summary = run_rigor_audit(exp_cfg)
 
-    mvn = summary["mean_vs_target_null_disentanglement"]
+    geom = summary["subspace_geometry"]
+    shuf = summary["negative_control_label_shuffles"]
+    cov = summary["qc_and_well_layout_confounders"]["covariate_adjusted_regression"]
     console.print(
         f"[bold cyan]Rigor Audit Complete[/bold cyan]\n"
-        f"Cosine(global_mean, target_null u1): {mvn['mean_cosine_global_mean_vs_u1']}\n"
-        f"Centered non-mean null (k=4) over-concentration: "
-        f"{mvn['centered_non_mean_null_c4_energy']}\n"
-        f"Murcko shortcut disentanglement: "
-        f"{mvn['murcko_scaffold_shortcut_disentanglement']['metrics']}\n"
-        f"Shuffle negative controls (5 seeds): "
-        f"{summary['negative_control_label_shuffles']['mean_r_residual_shuffled']} r_res, "
-        f"{summary['negative_control_label_shuffles']['mean_pds_residual_shuffled']} pds_res\n"
-        f"Well/QC confounders: {summary['qc_and_well_layout_confounders']['correlations']}"
+        f"Principal cosines U_null5 vs U_all5: {geom['principal_cos_U_null5_vs_U_all5']}\n"
+        f"cos(u_null1, global_mean)={geom['cos_u_null1_vs_global_mean']} | "
+        f"U_null5 vs UMI slope={geom['principal_cos_U_null5_vs_umi_slope']}\n"
+        f"Shuffled Murcko within-fold PDS (5 seeds): "
+        f"raw={shuf['mean_pds_full_shuffled']}, "
+        f"TargetNull_k5={shuf['mean_pds_residual_shuffled']}, "
+        f"AllDrugs_SVD_k5={shuf['mean_pds_all_drugs_svd_k5_shuffled']}\n"
+        f"QC/RMS covariate-adjusted regression: R2={cov['r2_explained_by_UMI_genes_RMS']}, "
+        f"ABC vs DE p={cov['ABC_vs_DE_raw_p']} -> {cov['ABC_vs_DE_after_QC_RMS_p']}, "
+        f"Approved vs Non p={cov['Approved_vs_Non_raw_p']} -> "
+        f"{cov['Approved_vs_Non_after_QC_RMS_p']}"
     )
 
 

@@ -24,6 +24,39 @@ rdBase.DisableLog("rdApp.*")
 SAMPLE_CONC_RE = re.compile(r"\(['\"](.+?)['\"],\s*([0-9.]+),\s*['\"]uM['\"]\)")
 PLATE_NUM_RE = re.compile(r"plate(\d+)", flags=re.IGNORECASE)
 SAMPLE_NUM_RE = re.compile(r"smp_(\d+)", flags=re.IGNORECASE)
+STEREO_PREFIX_RE = re.compile(r"^(\((?:[RSrs]|[+-]|±)\)|(?:[DL]|cis|trans|meso))-")
+
+
+def make_parent_stereo_id(
+    drug: str,
+    base_name: str,
+    parent_id: str,
+    inchikey_full: str,
+) -> str:
+    """Build stereochemistry-aware parent ID (27-char InChIKey + flat-SMILES prefix rescue)."""
+    _ = base_name
+    if not inchikey_full:
+        return parent_id
+    if "-UHFFFAOYSA-" not in inchikey_full:
+        return inchikey_full
+    match = STEREO_PREFIX_RE.match(drug.strip())
+    if match:
+        return f"{inchikey_full}:{match.group(1).upper()}"
+    return inchikey_full
+
+
+def _are_salt_related_bases(name_a: str, name_b: str) -> bool:
+    """Return True if two normalized base names are salt variants of the same compound."""
+    a = _norm_drug_key(name_a)
+    b = _norm_drug_key(name_b)
+    if not a or not b:
+        return True
+    if a == b or a in b or b in a:
+        return True
+    for root in ("salicyl", "glycyrrhiz"):
+        if root in a and root in b:
+            return True
+    return len(a) >= 6 and len(b) >= 6 and a[:6] == b[:6]
 
 
 def standardize_smiles_rdkit(smiles: str | None) -> dict[str, Any]:
@@ -33,6 +66,7 @@ def standardize_smiles_rdkit(smiles: str | None) -> dict[str, Any]:
             "rdkit_valid": False,
             "parent_smiles": "",
             "inchikey_conn": "",
+            "inchikey_full": "",
             "murcko_scaffold": "",
         }
 
@@ -42,6 +76,7 @@ def standardize_smiles_rdkit(smiles: str | None) -> dict[str, Any]:
             "rdkit_valid": False,
             "parent_smiles": "",
             "inchikey_conn": "",
+            "inchikey_full": "",
             "murcko_scaffold": "",
         }
 
@@ -68,6 +103,7 @@ def standardize_smiles_rdkit(smiles: str | None) -> dict[str, Any]:
         "rdkit_valid": True,
         "parent_smiles": parent_smiles,
         "inchikey_conn": inchikey_conn,
+        "inchikey_full": inchikey_full,
         "murcko_scaffold": murcko,
     }
 
@@ -332,6 +368,13 @@ def _curate_drugs_and_prism(
         parent_id = (
             chem["inchikey_conn"] if chem["inchikey_conn"] else f"NAME:{_norm_drug_key(base_name)}"
         )
+        inchikey_full = str(chem["inchikey_full"])
+        parent_stereo_id = make_parent_stereo_id(
+            drug=drug,
+            base_name=base_name,
+            parent_id=parent_id,
+            inchikey_full=inchikey_full,
+        )
         scaffold_id = chem["murcko_scaffold"] if chem["murcko_scaffold"] else f"NOSMI:{parent_id}"
 
         t_targets = parse_targets(drow["targets"])
@@ -416,6 +459,8 @@ def _curate_drugs_and_prism(
                 "drug_raw": drug_raw,
                 "base_drug": base_name,
                 "parent_id": parent_id,
+                "inchikey_full": inchikey_full,
+                "parent_stereo_id": parent_stereo_id,
                 "murcko_scaffold": scaffold_id,
                 "parent_smiles": chem["parent_smiles"],
                 "rdkit_valid": chem["rdkit_valid"],
@@ -447,6 +492,27 @@ def _curate_drugs_and_prism(
         )
 
     drugs_out = pd.DataFrame(rows)
+    # Disambiguate flat-SMILES epimers (e.g. doxorubicin vs epirubicin) sharing UHFFFAOYSA InChIKey
+    stereo_ids = _as_series(drugs_out, "parent_stereo_id").astype(str).tolist()
+    base_names = _as_series(drugs_out, "base_drug").astype(str).tolist()
+    psid_to_idxs: dict[str, list[int]] = {}
+    for idx_i, psid in enumerate(stereo_ids):
+        if "-UHFFFAOYSA-" in psid and ":" not in psid:
+            psid_to_idxs.setdefault(psid, []).append(idx_i)
+    for psid, idxs in psid_to_idxs.items():
+        if len(idxs) < 2:
+            continue
+        uniq_bases = sorted({base_names[i] for i in idxs})
+        has_unrelated = any(
+            not _are_salt_related_bases(uniq_bases[i], uniq_bases[j])
+            for i in range(len(uniq_bases))
+            for j in range(i + 1, len(uniq_bases))
+        )
+        if has_unrelated:
+            for i in idxs:
+                stereo_ids[i] = f"{psid}:{_norm_drug_key(base_names[i])}"
+    drugs_out["parent_stereo_id"] = stereo_ids
+
     parent_counts = _as_series(drugs_out, "parent_id").value_counts().to_dict()
     drugs_out["n_salt_forms_in_tahoe"] = [
         int(parent_counts[pid]) for pid in _as_series(drugs_out, "parent_id").tolist()
@@ -493,6 +559,9 @@ def _curate_drugs_and_prism(
         "n_rdkit_valid_smiles": int(_as_series(drugs_out, "rdkit_valid").sum()),
         "n_rdkit_failed_smiles": n_rdkit_fail,
         "n_unique_parent_compounds": int(_as_series(drugs_out, "parent_id").nunique()),
+        "n_unique_parent_stereo_compounds": int(
+            _as_series(drugs_out, "parent_stereo_id").nunique()
+        ),
         "n_salt_duplicate_entries_collapsed": int(
             len(drugs_out) - _as_series(drugs_out, "parent_id").nunique()
         ),

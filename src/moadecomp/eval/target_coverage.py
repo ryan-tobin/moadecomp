@@ -211,6 +211,16 @@ def evaluate_drug_coverage(
     return out_df, counts
 
 
+def _sanitize_json_tc(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {str(k): _sanitize_json_tc(v) for k, v in obj.items()}
+    if isinstance(obj, list | tuple):
+        return [_sanitize_json_tc(v) for v in obj]
+    if isinstance(obj, float):
+        return obj if np.isfinite(obj) else None
+    return obj
+
+
 def run_target_coverage_audit(cfg: ExperimentConfig) -> dict[str, Any]:
     """Run full target-null vs. target-high coverage audit and write CSV + JSON outputs."""
     raw_dir = cfg.paths.raw_dir
@@ -299,6 +309,6 @@ def run_target_coverage_audit(cfg: ExperimentConfig) -> dict[str, Any]:
     )
     qualifying.to_csv(out_dir / "target_coverage_qualifying_drugs.csv", index=False)
     (out_dir / "target_coverage_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
+        json.dumps(_sanitize_json_tc(summary), indent=2, allow_nan=False), encoding="utf-8"
     )
     return summary

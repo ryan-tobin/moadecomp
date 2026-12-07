@@ -8,6 +8,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy.stats import mannwhitneyu
 
 from moadecomp.config import ExperimentConfig
 from moadecomp.data.inspect_pie import _as_dataframe, _as_series
@@ -19,12 +20,45 @@ from moadecomp.eval.target_null_audit import (
     summarize_subspace_svd,
 )
 
+PLATE_NUM_RE = re.compile(r"plate(\d+)", flags=re.IGNORECASE)
+SAMPLE_NUM_RE = re.compile(r"smp_(\d+)", flags=re.IGNORECASE)
+SAMPLE_CONC_RE = re.compile(r"\(['\"](.+?)['\"],\s*([0-9.]+),\s*['\"]uM['\"]\)")
+
 SALT_STRIP_RE = re.compile(
     r"\s*(\([^)]*\)|\b(hydrochloride|mesylate|sulfate|maleate|acetate|sodium|"
     r"calcium|hydrate|hemihydrate|monohydrate|tosylate|isethionate|succinate|"
     r"dipropionate|propionate|phosphate|hemifumarate|olamine)\b).*$",
     flags=re.IGNORECASE,
 )
+
+
+def _sanitize_json(obj: Any) -> Any:
+    """Recursively replace NaN/inf floats with None and convert numpy scalars to builtins."""
+    if isinstance(obj, dict):
+        return {str(k): _sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, list | tuple):
+        return [_sanitize_json(v) for v in obj]
+    if isinstance(obj, bool | np.bool_):
+        return bool(obj)
+    if isinstance(obj, int | np.integer):
+        return int(obj)
+    if isinstance(obj, float | np.floating):
+        val = float(obj)
+        return val if np.isfinite(val) else None
+    return obj
+
+
+def _dist_summary(vals: list[float]) -> dict[str, Any]:
+    if not vals:
+        return {"n_pairs": 0, "median": None, "mean": None, "iqr": None}
+    arr = np.asarray(vals, dtype=np.float64)
+    q25, q75 = np.quantile(arr, [0.25, 0.75])
+    return {
+        "n_pairs": int(len(arr)),
+        "median": round(float(np.median(arr)), 4),
+        "mean": round(float(np.mean(arr)), 4),
+        "iqr": round(float(q75 - q25), 4),
+    }
 
 
 def canonical_base_drug(name: str) -> str:
@@ -339,6 +373,189 @@ def run_plate_control_audit(
         else {"n_profiles": len(cross_plate_active_vecs), "skipped": True}
     )
 
+    # Cross-triplet salt-replicate summary (different_plates == True)
+    diff_plate_salt_cos = [
+        float(sp["plate_centered_5uM_cos"])
+        for sp in salt_pairs
+        if bool(sp["different_plates"]) and np.isfinite(float(sp["plate_centered_5uM_cos"]))
+    ]
+    salt_cross_triplet_summary = _dist_summary(diff_plate_salt_cos)
+
+    # 1. Well-position-matched cross-triplet plate control across paired dose-triplet plates
+    # (plate2<->3, 5<->6, 8<->9, 11<->12)
+    smp_rows: list[dict[str, Any]] = []
+    for _, srow in sample_df.iterrows():
+        plate_str = str(srow["plate"]).strip()
+        smp_str = str(srow["sample"]).strip()
+        raw_dc = str(srow["drugname_drugconc"])
+        m_c = SAMPLE_CONC_RE.search(raw_dc)
+        d_parsed = m_c.group(1).strip() if m_c else str(srow["drug"]).strip()
+        dose_v = float(m_c.group(2)) if m_c else float("nan")
+        m_p = PLATE_NUM_RE.search(plate_str)
+        m_s = SAMPLE_NUM_RE.search(smp_str)
+        smp_rows.append(
+            {
+                "plate": plate_str,
+                "plate_num": int(m_p.group(1)) if m_p else -1,
+                "sample_num": int(m_s.group(1)) if m_s else -1,
+                "drug": d_parsed,
+                "dose_uM": dose_v,
+                "is_dmso": "dmso" in d_parsed.lower(),
+            }
+        )
+    smp_ordered = (
+        pd.DataFrame(smp_rows).sort_values(by=["plate_num", "sample_num"]).reset_index(drop=True)
+    )
+    smp_ordered["well_order_in_plate"] = smp_ordered.groupby("plate").cumcount().astype(int)
+    smp_non_dmso = _as_dataframe(smp_ordered[~_as_series(smp_ordered, "is_dmso")])
+
+    # Map (plate, drug, round(dose, 4)) -> plate-centered consensus vector across all contexts
+    row_df["dose_round"] = np.round(_as_series(row_df, "dose_uM").to_numpy(dtype=float), 4)
+    pdd_to_vec: dict[tuple[str, str, float], np.ndarray] = {}
+    for gkey, grp in row_df.groupby(["plate", "drug", "dose_round"], sort=False):
+        if not isinstance(gkey, tuple) or len(gkey) != 3:
+            continue
+        p_k, d_k, dose_k = gkey
+        idxs = _as_series(grp, "row_idx").astype(int).to_numpy()
+        if len(idxs) >= 5:
+            pdd_to_vec[(str(p_k), str(d_k), float(dose_k))] = np.nanmean(
+                lfc_plate_centered[idxs], axis=0
+            )
+
+    low_plates = [2, 5, 8, 11]
+    high_plates = [3, 6, 9, 12]
+    well_entry: dict[tuple[int, int], tuple[str, str, np.ndarray]] = {}
+    for _, wrow in smp_non_dmso.iterrows():
+        pnum = int(wrow["plate_num"])
+        if pnum not in low_plates and pnum not in high_plates:
+            continue
+        wpos = int(wrow["well_order_in_plate"])
+        dname = str(wrow["drug"])
+        d_rnd = round(float(wrow["dose_uM"]), 4)
+        vec = pdd_to_vec.get((f"plate{pnum}", dname, d_rnd))
+        if vec is not None:
+            well_entry[(pnum, wpos)] = (dname, canonical_base_drug(dname), vec)
+
+    within_same_drug_same_well: list[float] = []
+    cross_diff_drug_same_well: list[float] = []
+    cross_diff_drug_mismatched_pool: list[tuple[tuple[int, int], tuple[int, int]]] = []
+
+    low_keys_by_plate: dict[int, list[int]] = {p: [] for p in low_plates}
+    high_keys_by_plate: dict[int, list[int]] = {p: [] for p in high_plates}
+    for pnum, wpos in sorted(well_entry):
+        if pnum in low_keys_by_plate:
+            low_keys_by_plate[pnum].append(wpos)
+        elif pnum in high_keys_by_plate:
+            high_keys_by_plate[pnum].append(wpos)
+
+    for p_lo in low_plates:
+        for p_hi in high_plates:
+            same_triplet = p_hi == p_lo + 1
+            shared_w = sorted(set(low_keys_by_plate[p_lo]) & set(high_keys_by_plate[p_hi]))
+            for w in shared_w:
+                d1, b1, v1 = well_entry[(p_lo, w)]
+                d2, b2, v2 = well_entry[(p_hi, w)]
+                c = cosine_similarity_vec(v1, v2)
+                if not np.isfinite(c):
+                    continue
+                if same_triplet and d1 == d2:
+                    within_same_drug_same_well.append(c)
+                elif (not same_triplet) and d1 != d2 and b1 != b2:
+                    cross_diff_drug_same_well.append(c)
+            if not same_triplet:
+                for w1 in low_keys_by_plate[p_lo]:
+                    for w2 in high_keys_by_plate[p_hi]:
+                        if w1 != w2:
+                            cross_diff_drug_mismatched_pool.append(((p_lo, w1), (p_hi, w2)))
+
+    cross_diff_drug_mismatch_well: list[float] = []
+    if cross_diff_drug_mismatched_pool:
+        n_pick = min(2000, len(cross_diff_drug_mismatched_pool))
+        pick_idx = rng.choice(len(cross_diff_drug_mismatched_pool), size=n_pick, replace=False)
+        for pi in pick_idx.tolist():
+            k1, k2 = cross_diff_drug_mismatched_pool[int(pi)]
+            d1, b1, v1 = well_entry[k1]
+            d2, b2, v2 = well_entry[k2]
+            if d1 != d2 and b1 != b2:
+                c = cosine_similarity_vec(v1, v2)
+                if np.isfinite(c):
+                    cross_diff_drug_mismatch_well.append(c)
+
+    well_ctrl_p: float | None = None
+    if len(cross_diff_drug_same_well) >= 5 and len(cross_diff_drug_mismatch_well) >= 5:
+        mwu_w = mannwhitneyu(
+            cross_diff_drug_same_well,
+            cross_diff_drug_mismatch_well,
+            alternative="two-sided",
+        )
+        well_ctrl_p = round(float(np.asarray(mwu_w.pvalue, dtype=np.float64).reshape(-1)[0]), 6)
+
+    well_position_control: dict[str, Any] = {
+        "within_triplet_same_drug_same_well": _dist_summary(within_same_drug_same_well),
+        "cross_triplet_diff_drug_same_well": _dist_summary(cross_diff_drug_same_well),
+        "cross_triplet_diff_drug_mismatched_well": _dist_summary(cross_diff_drug_mismatch_well),
+        "same_well_vs_mismatched_well_mwu_p": well_ctrl_p,
+    }
+
+    # 2. Strict-zero (log2(TPM+1) <= 0.05) + union (tahoe u prism) non-discordant survivor count
+    drugs_canon_path = cfg.paths.processed_dir / "drugs_canonical.parquet"
+    strict_zero_survivors: list[dict[str, Any]] = []
+    cp_pers = _as_dataframe(cross_p[_as_series(cross_p, "persistent_plate_centered")])
+    if drugs_canon_path.exists():
+        drugs_canon = pd.read_parquet(drugs_canon_path)
+        disc_set = set(
+            _as_series(
+                _as_dataframe(
+                    drugs_canon[_as_series(drugs_canon, "target_concordance") == "discordant"]
+                ),
+                "drug",
+            )
+            .astype(str)
+            .tolist()
+        )
+        prism_t_map = {
+            str(d): parse_targets(t)
+            for d, t in zip(
+                _as_series(drugs_canon, "drug").astype(str).tolist(),
+                _as_series(drugs_canon, "prism_targets").fillna("").astype(str).tolist(),
+                strict=True,
+            )
+        }
+        tahoe_t_map = {
+            str(d): parse_targets(t)
+            for d, t in zip(
+                _as_series(drugs_canon, "drug").astype(str).tolist(),
+                _as_series(drugs_canon, "tahoe_targets").fillna("").astype(str).tolist(),
+                strict=True,
+            )
+        }
+        rows_5 = _as_dataframe(
+            row_df[(_as_series(row_df, "dose_uM") - 5.0).abs() < 1e-6]
+        )
+        grp_5 = {str(k): g for k, g in rows_5.groupby("drug", sort=False)}
+        for d_str in _as_series(cp_pers, "drug").astype(str).tolist():
+            if d_str in disc_set:
+                continue
+            union_t = sorted(set(tahoe_t_map.get(d_str, [])) | set(prism_t_map.get(d_str, [])))
+            if not union_t or not all(t in depmap_genes for t in union_t):
+                continue
+            g5 = grp_5.get(d_str)
+            if g5 is None:
+                continue
+            n_strict_zero = sum(
+                1
+                for mid in _as_series(g5, "depmap_id").fillna("").astype(str).tolist()
+                if mid in valid_models and max(float(expr_df.at[mid, t]) for t in union_t) <= 0.05
+            )
+            if n_strict_zero >= 5:
+                strict_zero_survivors.append(
+                    {
+                        "drug": d_str,
+                        "union_targets": ";".join(union_t),
+                        "n_strict_zero_lines": n_strict_zero,
+                    }
+                )
+
     summary: dict[str, Any] = {
         "n_unique_plates_in_sample_meta": int(_as_series(sample_df, "plate").nunique()),
         "same_plate_dose_pairs": {
@@ -370,6 +587,13 @@ def run_plate_control_audit(
                 round(float(np.quantile(rand_pc, 0.90)), 4) if rand_pc else None
             ),
         },
+        "well_position_cross_triplet_control": well_position_control,
+        "cross_triplet_salt_replicate_summary": salt_cross_triplet_summary,
+        "strict_zero_union_target_survivors": {
+            "n_orig_cross_plate_persistent": int(len(cp_pers)),
+            "n_surviving_strict_zero_union_nondiscordant": len(strict_zero_survivors),
+            "survivors": strict_zero_survivors,
+        },
         "salt_form_concordance": salt_pairs,
         "strict_cross_plate_svd": svd_cross_plate,
         "top_15_strict_cross_plate_drugs": cross_p.head(15).to_dict(orient="records"),
@@ -377,6 +601,6 @@ def run_plate_control_audit(
 
     rec_df.to_csv(out_dir / "plate_control_audit.csv", index=False)
     (out_dir / "plate_control_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
+        json.dumps(_sanitize_json(summary), indent=2, allow_nan=False), encoding="utf-8"
     )
     return summary
