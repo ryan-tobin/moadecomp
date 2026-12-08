@@ -1,0 +1,124 @@
+{
+  "pie_schema": {
+    "remote_sizes": {
+      "preprocessed_bytes": {
+        "preprocessed/contexts.yaml": 1963,
+        "preprocessed/ctrl_means.npy": 3630328,
+        "preprocessed/ctx_ids.npy": 227436,
+        "preprocessed/delta_p.npy": 4125867636,
+        "preprocessed/fdr.npy": 4125867636,
+        "preprocessed/fold_changes.npy": 4125867636,
+        "preprocessed/lfc_true.npy": 8251735144,
+        "preprocessed/meta.json": 244992,
+        "preprocessed/pert_ids.npy": 227436,
+        "preprocessed/tested.npy": 1031467005
+      },
+      "de_parquet_summary": {
+        "n_files": 50,
+        "total_mb": 22386.58,
+        "median_mb": 460.4
+      }
+    },
+    "downloaded_files": {
+      "preprocessed/meta.json": {
+        "path": "/Users/ryantobin/moadecomp/data/raw/pie_tahoe100m/preprocessed/meta.json",
+        "bytes": 244992,
+        "sha256": "acead8883b47379def87165dc246442e4432f6075bb27a62d7eb8f29dd4c8dd3"
+      },
+      "preprocessed/contexts.yaml": {
+        "path": "/Users/ryantobin/moadecomp/data/raw/pie_tahoe100m/preprocessed/contexts.yaml",
+        "bytes": 1963,
+        "sha256": "79a82645d855548314f449dc453770abbd82686cfaaace7538ec3f43ec43864b"
+      },
+      "preprocessed/pert_ids.npy": {
+        "path": "/Users/ryantobin/moadecomp/data/raw/pie_tahoe100m/preprocessed/pert_ids.npy",
+        "bytes": 227436,
+        "sha256": "39b3dcb056ac36254e251323407e6472b7fe179f864c09beeb99ae1a9b0701c6"
+      },
+      "preprocessed/ctx_ids.npy": {
+        "path": "/Users/ryantobin/moadecomp/data/raw/pie_tahoe100m/preprocessed/ctx_ids.npy",
+        "bytes": 227436,
+        "sha256": "d6fe20bba1fc976436d364688f226e2ff6624f87bf1082a09d92f7011ca6687a"
+      }
+    },
+    "meta_top_level_keys": [
+      "format_version",
+      "dataset",
+      "genes",
+      "context_to_id",
+      "pert_to_id",
+      "pert_ensembl",
+      "pert_kind",
+      "control_label",
+      "num_rows",
+      "num_genes",
+      "num_contexts",
+      "num_perts",
+      "controls_only",
+      "tool_version",
+      "array_sha256"
+    ],
+    "n_rows_pert_ids": 56827,
+    "n_rows_ctx_ids": 56827,
+    "n_unique_ctx_ids": 50,
+    "n_unique_pert_ids": 1137,
+    "n_genes_in_meta": 18151,
+    "sample_context_keys": [
+      "CVCL_0023",
+      "CVCL_0028",
+      "CVCL_0069",
+      "CVCL_0099",
+      "CVCL_0131",
+      "CVCL_0152",
+      "CVCL_0179",
+      "CVCL_0218",
+      "CVCL_0292",
+      "CVCL_0293"
+    ],
+    "sample_pert_keys": [
+      "(R)-Verapamil (hydrochloride)_0.05uM",
+      "(R)-Verapamil (hydrochloride)_0.5uM",
+      "(R)-Verapamil (hydrochloride)_5.0uM",
+      "(S)-Crizotinib_0.05uM",
+      "(S)-Crizotinib_0.5uM",
+      "(S)-Crizotinib_5.0uM",
+      "18\u03b2-Glycyrrhetinic acid_0.05uM",
+      "18\u03b2-Glycyrrhetinic acid_0.5uM",
+      "18\u03b2-Glycyrrhetinic acid_5.0uM",
+      "4EGI-1_0.05uM",
+      "4EGI-1_0.5uM",
+      "4EGI-1_5.0uM",
+      "5-Azacytidine_0.05uM",
+      "5-Azacytidine_0.5uM",
+      "5-Azacytidine_5.0uM"
+    ],
+    "sample_gene_keys": [
+      "TSPAN6",
+      "TNMD",
+      "DPM1",
+      "SCYL3",
+      "C1orf112",
+      "FGR",
+      "CFH",
+      "FUCA2",
+      "GCLC",
+      "NFYA"
+    ]
+  },
+  "context_join": {
+    "matched_cell_metadata_column": "Cell_ID_Cellosaur",
+    "n_pie_contexts": 50,
+    "n_matched_cell_metadata": 50,
+    "n_matched_depmap_expression": 47
+  },
+  "sequenced_strata_counts": {
+    "n_sequenced_lines_in_depmap": 47,
+    "n_unique_drugs": 379,
+    "stratum_a_contrastive_single_target": 21,
+    "stratum_a_unique_targets": 11,
+    "stratum_b_globally_null_single_target": 39,
+    "stratum_b_unique_targets": 29,
+    "stratum_c_multi_target_all_null": 33,
+    "ubiquitous_single_target": 81
+  }
+}

@@ -1,0 +1,470 @@
+{
+  "n_unique_plates_in_sample_meta": 14,
+  "same_plate_dose_pairs": {
+    "n_drugs": 9,
+    "n_persistent": 2,
+    "median_plate_centered_cos": 0.0076
+  },
+  "strict_cross_plate_dose_pairs": {
+    "n_drugs": 84,
+    "n_persistent": 26,
+    "persistent_fraction": 0.3095,
+    "median_plate_centered_cos": 0.1304,
+    "random_unrelated_plate_centered_cos_median": 0.0113,
+    "random_unrelated_plate_centered_cos_p90": 0.1449
+  },
+  "well_position_cross_triplet_control": {
+    "within_triplet_same_drug_same_well": {
+      "n_pairs": 259,
+      "median": 0.1402,
+      "mean": 0.1583,
+      "iqr": 0.2839
+    },
+    "cross_triplet_diff_drug_same_well": {
+      "n_pairs": 724,
+      "median": 0.1052,
+      "mean": 0.1032,
+      "iqr": 0.224
+    },
+    "cross_triplet_diff_drug_mismatched_well": {
+      "n_pairs": 2000,
+      "median": -0.0011,
+      "mean": 0.0007,
+      "iqr": 0.2067
+    },
+    "same_well_vs_mismatched_well_mwu_p": 0.0
+  },
+  "unpaired_cross_triplet_rt_well_barcode_control": {
+    "full_50_lines": {
+      "within_triplet_same_drug_same_well": {
+        "n_pairs": 259,
+        "median": 0.1402,
+        "mean": 0.1583,
+        "iqr": 0.2839
+      },
+      "cross_triplet_diff_drug_same_well": {
+        "n_pairs": 724,
+        "median": 0.1052,
+        "mean": 0.1032,
+        "iqr": 0.224
+      },
+      "cross_triplet_diff_drug_mismatched_well": {
+        "n_pairs": 2000,
+        "median": -0.0011,
+        "mean": 0.0007,
+        "iqr": 0.2067
+      },
+      "same_well_vs_mismatched_well_mwu_p": 0.0
+    },
+    "matched_n10_lines": {
+      "n_lines_matched": 10,
+      "within_triplet_same_drug_same_well": {
+        "n_pairs": 259,
+        "median": 0.1944,
+        "mean": 0.2547,
+        "iqr": 0.4169
+      },
+      "cross_triplet_diff_drug_same_well": {
+        "n_pairs": 724,
+        "median": 0.1329,
+        "mean": 0.1754,
+        "iqr": 0.2811
+      },
+      "cross_triplet_diff_drug_mismatched_well": {
+        "n_pairs": 2000,
+        "median": 0.0066,
+        "mean": 0.0119,
+        "iqr": 0.1502
+      },
+      "same_well_vs_mismatched_well_mwu_p": 0.0
+    }
+  },
+  "cross_triplet_salt_replicate_summary": {
+    "n_pairs": 6,
+    "median": -0.0177,
+    "mean": -0.0203,
+    "iqr": 0.1537
+  },
+  "strict_zero_union_target_survivors": {
+    "n_orig_cross_plate_persistent": 26,
+    "n_surviving_strict_zero_union_nondiscordant": 8,
+    "survivors": [
+      {
+        "drug": "Malotilate",
+        "union_targets": "ALOX5",
+        "n_strict_zero_lines": 16
+      },
+      {
+        "drug": "Sivelestat (sodium tetrahydrate)",
+        "union_targets": "CELA1;ELANE",
+        "n_strict_zero_lines": 15
+      },
+      {
+        "drug": "Imiquimod (maleate)",
+        "union_targets": "TLR7;TLR8",
+        "n_strict_zero_lines": 40
+      },
+      {
+        "drug": "Pralsetinib",
+        "union_targets": "RET",
+        "n_strict_zero_lines": 19
+      },
+      {
+        "drug": "Zileuton",
+        "union_targets": "ALOX5",
+        "n_strict_zero_lines": 16
+      },
+      {
+        "drug": "Anastrozole",
+        "union_targets": "CYP19A1",
+        "n_strict_zero_lines": 16
+      },
+      {
+        "drug": "Medroxyprogesterone acetate",
+        "union_targets": "PGR",
+        "n_strict_zero_lines": 42
+      },
+      {
+        "drug": "Abiraterone acetate",
+        "union_targets": "CYP17A1",
+        "n_strict_zero_lines": 36
+      }
+    ]
+  },
+  "salt_form_concordance": [
+    {
+      "base_drug": "canagliflozin",
+      "drug_1": "Canagliflozin",
+      "drug_2": "Canagliflozin (hemihydrate)",
+      "plate_1": "plate9",
+      "plate_2": "plate12",
+      "different_plates": true,
+      "plate_centered_5uM_cos": -0.3728
+    },
+    {
+      "base_drug": "dapagliflozin",
+      "drug_1": "Dapagliflozin",
+      "drug_2": "Dapagliflozin ((2S)-1,2-propanediol, hydrate)",
+      "plate_1": "plate12",
+      "plate_2": "plate9",
+      "different_plates": true,
+      "plate_centered_5uM_cos": -0.0311
+    },
+    {
+      "base_drug": "imiquimod",
+      "drug_1": "Imiquimod (maleate)",
+      "drug_2": "Imiquimod (hydrochloride)",
+      "plate_1": "plate9",
+      "plate_2": "plate12",
+      "different_plates": true,
+      "plate_centered_5uM_cos": 0.2257
+    },
+    {
+      "base_drug": "larotrectinib",
+      "drug_1": "Larotrectinib",
+      "drug_2": "Larotrectinib sulfate",
+      "plate_1": "plate14;plate6",
+      "plate_2": "plate13",
+      "different_plates": true,
+      "plate_centered_5uM_cos": -0.0043
+    },
+    {
+      "base_drug": "rimonabant",
+      "drug_1": "Rimonabant",
+      "drug_2": "Rimonabant (Hydrochloride)",
+      "plate_1": "plate14;plate6",
+      "plate_2": "plate13",
+      "different_plates": true,
+      "plate_centered_5uM_cos": -0.0676
+    },
+    {
+      "base_drug": "tirabrutinib",
+      "drug_1": "Tirabrutinib (hydrochloride)",
+      "drug_2": "Tirabrutinib",
+      "plate_1": "plate12",
+      "plate_2": "plate9",
+      "different_plates": true,
+      "plate_centered_5uM_cos": 0.1284
+    }
+  ],
+  "strict_cross_plate_svd": {
+    "n_profiles": 26,
+    "n_genes": 5793,
+    "pc1_var_frac": 0.2652,
+    "pc1_to_3_cum_var": 0.5143,
+    "pc1_to_5_cum_var": 0.6562,
+    "pc1_to_10_cum_var": 0.8689,
+    "pc1_top_genes": {
+      "pos": [
+        "IFI27",
+        "PSME2",
+        "OASL",
+        "PELI2",
+        "CLK3",
+        "ANTXR1",
+        "TADA3",
+        "ARL4C",
+        "PLPP5",
+        "DCLRE1C",
+        "NME1",
+        "XAF1"
+      ],
+      "neg": [
+        "WDTC1",
+        "ZNF621",
+        "LRRC1",
+        "JADE3",
+        "CTPS2",
+        "NXF1",
+        "TBC1D12",
+        "PRORP",
+        "PANX1",
+        "NQO2",
+        "LGMN",
+        "TSC2"
+      ]
+    },
+    "pc2_top_genes": {
+      "pos": [
+        "FASN",
+        "MT-ND4L",
+        "TBC1D31",
+        "PLXNA3",
+        "FBRS",
+        "POLG",
+        "ATN1",
+        "PRKCZ",
+        "FKBP9",
+        "ISG20L2",
+        "ZFYVE27",
+        "SLC39A1"
+      ],
+      "neg": [
+        "PPM1G",
+        "NDUFC1",
+        "UTP25",
+        "GCLM",
+        "PARP1",
+        "ANKZF1",
+        "MICOS10",
+        "TRIR",
+        "CAMLG",
+        "FBXO17",
+        "TOMM5",
+        "RNASEK"
+      ]
+    }
+  },
+  "top_15_strict_cross_plate_drugs": [
+    {
+      "drug": "Methylprednisolone succinate",
+      "base_drug": "methylprednisolone",
+      "stratum": "A_contrastive_single",
+      "targets": "NR3C1",
+      "plate_low": "plate2",
+      "plate_high": "plate3",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 12,
+      "median_degs_expr01": 661.5,
+      "rms_plate_centered": 0.25083,
+      "plate_centered_cross_dose_cos": 0.789,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Malotilate",
+      "base_drug": "malotilate",
+      "stratum": "A_contrastive_single",
+      "targets": "ALOX5",
+      "plate_low": "plate11",
+      "plate_high": "plate12",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 35,
+      "median_degs_expr01": 391.0,
+      "rms_plate_centered": 0.22313,
+      "plate_centered_cross_dose_cos": 0.7627,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Triamcinolone",
+      "base_drug": "triamcinolone",
+      "stratum": "A_contrastive_single",
+      "targets": "NR3C1",
+      "plate_low": "plate5",
+      "plate_high": "plate14;plate6",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 12,
+      "median_degs_expr01": 420.5,
+      "rms_plate_centered": 0.16671,
+      "plate_centered_cross_dose_cos": 0.734,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Sodium Salicylate",
+      "base_drug": "sodium salicylate",
+      "stratum": "A_contrastive_single",
+      "targets": "PTGS2",
+      "plate_low": "plate5",
+      "plate_high": "plate14;plate6",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 23,
+      "median_degs_expr01": 399.0,
+      "rms_plate_centered": 0.12569,
+      "plate_centered_cross_dose_cos": 0.7153,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Dexamethasone",
+      "base_drug": "dexamethasone",
+      "stratum": "A_contrastive_single",
+      "targets": "NR3C1",
+      "plate_low": "plate11",
+      "plate_high": "plate12",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 12,
+      "median_degs_expr01": 323.5,
+      "rms_plate_centered": 0.15358,
+      "plate_centered_cross_dose_cos": 0.6584,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Piroxicam",
+      "base_drug": "piroxicam",
+      "stratum": "C_multi_target_all_null",
+      "targets": "PTGS1;PTGS2",
+      "plate_low": "plate11",
+      "plate_high": "plate12",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 20,
+      "median_degs_expr01": 278.5,
+      "rms_plate_centered": 0.16762,
+      "plate_centered_cross_dose_cos": 0.6498,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Sivelestat (sodium tetrahydrate)",
+      "base_drug": "sivelestat",
+      "stratum": "B_globally_null_single",
+      "targets": "ELANE",
+      "plate_low": "plate8",
+      "plate_high": "plate9",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 45,
+      "median_degs_expr01": 392.0,
+      "rms_plate_centered": 0.5475,
+      "plate_centered_cross_dose_cos": 0.4848,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Imiquimod (maleate)",
+      "base_drug": "imiquimod",
+      "stratum": "B_globally_null_single",
+      "targets": "TLR7",
+      "plate_low": "plate8",
+      "plate_high": "plate9",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 46,
+      "median_degs_expr01": 354.5,
+      "rms_plate_centered": 0.59312,
+      "plate_centered_cross_dose_cos": 0.477,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Budesonide",
+      "base_drug": "budesonide",
+      "stratum": "A_contrastive_single",
+      "targets": "NR3C1",
+      "plate_low": "plate11",
+      "plate_high": "plate12",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 12,
+      "median_degs_expr01": 260.5,
+      "rms_plate_centered": 0.18926,
+      "plate_centered_cross_dose_cos": 0.4718,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Pralsetinib",
+      "base_drug": "pralsetinib",
+      "stratum": "B_globally_null_single",
+      "targets": "RET",
+      "plate_low": "plate2",
+      "plate_high": "plate3",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 39,
+      "median_degs_expr01": 1285.0,
+      "rms_plate_centered": 0.664,
+      "plate_centered_cross_dose_cos": 0.4429,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Betamethasone dipropionate",
+      "base_drug": "betamethasone",
+      "stratum": "A_contrastive_single",
+      "targets": "NR3C1",
+      "plate_low": "plate8",
+      "plate_high": "plate9",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 12,
+      "median_degs_expr01": 544.0,
+      "rms_plate_centered": 0.15104,
+      "plate_centered_cross_dose_cos": 0.411,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Clobetasol propionate",
+      "base_drug": "clobetasol",
+      "stratum": "C_multi_target_all_null",
+      "targets": "CYP3A5;CYP3A4",
+      "plate_low": "plate11",
+      "plate_high": "plate12",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 9,
+      "median_degs_expr01": 498.0,
+      "rms_plate_centered": 0.26276,
+      "plate_centered_cross_dose_cos": 0.4033,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Doxycycline (monohydrate)",
+      "base_drug": "doxycycline",
+      "stratum": "C_multi_target_all_null",
+      "targets": "MMP7;MMP8;MMP9;MMP13;MMP14",
+      "plate_low": "plate8",
+      "plate_high": "plate9",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 5,
+      "median_degs_expr01": 651.0,
+      "rms_plate_centered": 0.17416,
+      "plate_centered_cross_dose_cos": 0.3773,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Tolmetin",
+      "base_drug": "tolmetin",
+      "stratum": "C_multi_target_all_null",
+      "targets": "PTGS1;PTGS2",
+      "plate_low": "plate8",
+      "plate_high": "plate9",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 20,
+      "median_degs_expr01": 306.0,
+      "rms_plate_centered": 0.18763,
+      "plate_centered_cross_dose_cos": 0.3694,
+      "persistent_plate_centered": true
+    },
+    {
+      "drug": "Zileuton",
+      "base_drug": "zileuton",
+      "stratum": "A_contrastive_single",
+      "targets": "ALOX5",
+      "plate_low": "plate11",
+      "plate_high": "plate12",
+      "cross_plate_doses": true,
+      "n_shared_null_lines": 35,
+      "median_degs_expr01": 127.0,
+      "rms_plate_centered": 0.15914,
+      "plate_centered_cross_dose_cos": 0.3686,
+      "persistent_plate_centered": true
+    }
+  ]
+}

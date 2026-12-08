@@ -1,0 +1,117 @@
+{
+  "n_folds_configured": 5,
+  "murcko_scaffold_split": {
+    "scaffold_check": {
+      "n_unique_groups": 304,
+      "n_leaked_groups": 0,
+      "passed": true,
+      "fold_sizes": {
+        "0": 76,
+        "1": 76,
+        "2": 76,
+        "3": 76,
+        "4": 75
+      }
+    },
+    "parent_salt_check": {
+      "n_unique_groups": 354,
+      "n_leaked_groups": 0,
+      "passed": true,
+      "fold_sizes": {
+        "0": 76,
+        "1": 76,
+        "2": 76,
+        "3": 76,
+        "4": 75
+      }
+    }
+  },
+  "target_family_split": {
+    "family_group_check": {
+      "n_unique_groups": 207,
+      "n_leaked_groups": 0,
+      "passed": true,
+      "fold_sizes": {
+        "0": 76,
+        "1": 76,
+        "2": 76,
+        "3": 76,
+        "4": 75
+      }
+    },
+    "individual_target_check": {
+      "n_unique_targets": 280,
+      "n_leaked_targets": 0,
+      "passed": true
+    },
+    "parent_salt_check": {
+      "n_unique_groups": 354,
+      "n_leaked_groups": 0,
+      "passed": true,
+      "fold_sizes": {
+        "0": 76,
+        "1": 76,
+        "2": 76,
+        "3": 76,
+        "4": 75
+      }
+    }
+  },
+  "plate_batch_split": {
+    "batch_check": {
+      "n_unique_groups": 5,
+      "n_leaked_groups": 0,
+      "passed": true,
+      "fold_sizes": {
+        "0": 95,
+        "1": 94,
+        "2": 92,
+        "3": 88,
+        "4": 10
+      }
+    },
+    "parent_salt_check": {
+      "n_unique_groups": 354,
+      "n_leaked_groups": 0,
+      "passed": true,
+      "fold_sizes": {
+        "0": 95,
+        "1": 94,
+        "2": 92,
+        "3": 88,
+        "4": 10
+      }
+    }
+  },
+  "cell_line_split": {
+    "ctx_check": {
+      "n_unique_groups": 50,
+      "n_leaked_groups": 0,
+      "passed": true,
+      "fold_sizes": {
+        "0": 10,
+        "1": 10,
+        "2": 10,
+        "3": 10,
+        "4": 10
+      }
+    },
+    "organ_check": {
+      "n_unique_groups": 13,
+      "n_leaked_groups": 0,
+      "passed": true,
+      "fold_sizes": {
+        "0": 15,
+        "1": 9,
+        "2": 9,
+        "3": 9,
+        "4": 8
+      }
+    }
+  },
+  "naive_random_leakage_preview": {
+    "leaked_parents_in_random": 15,
+    "leaked_scaffolds_in_random": 25,
+    "leaked_targets_in_random": 113
+  }
+}

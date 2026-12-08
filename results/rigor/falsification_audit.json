@@ -1,0 +1,795 @@
+{
+  "test1a_subspace_angles": {
+    "cos_u_null1_vs_global_mean": 0.9782,
+    "cos_u_null1_vs_umi_slope": 0.5387,
+    "cos_global_mean_vs_umi_slope": 0.5921,
+    "principal_cos_U_null5_vs_U_all5": [
+      0.0018,
+      0.1871,
+      0.8272,
+      0.9162,
+      0.9946
+    ],
+    "principal_cos_U_null5_vs_U_exprDE5": [
+      0.0349,
+      0.2431,
+      0.6352,
+      0.8788,
+      0.9891
+    ],
+    "principal_cos_U_null5_vs_umi_slope": [
+      0.8805
+    ],
+    "centered_principal_cos_NullC4_vs_AllC4": [
+      0.0496,
+      0.7429,
+      0.9476,
+      0.971
+    ],
+    "centered_principal_cos_NullC4_vs_ExprDEC4": [
+      0.0261,
+      0.525,
+      0.9242,
+      0.9596
+    ]
+  },
+  "test1b_within_fold_ridge_matched_controls": {
+    "fold_murcko_scaffold": {
+      "raw": {
+        "within_fold_pds": 0.5252,
+        "centered_r": 0.464
+      },
+      "GlobalMeanSub": {
+        "within_fold_pds": 0.5732,
+        "centered_r": 0.0557
+      },
+      "GlobalMeanProj_k1": {
+        "within_fold_pds": 0.5898,
+        "centered_r": 0.0584
+      },
+      "UMI_Slope_Proj_k1": {
+        "within_fold_pds": 0.5516,
+        "centered_r": 0.0321
+      },
+      "TargetNull_k1": {
+        "within_fold_pds": 0.5968,
+        "centered_r": 0.063
+      },
+      "AllDrugs_SVD_k1": {
+        "within_fold_pds": 0.5984,
+        "centered_r": 0.0598
+      },
+      "TargetNull_k5": {
+        "within_fold_pds": 0.613,
+        "centered_r": 0.0398
+      },
+      "AllDrugs_SVD_k5": {
+        "within_fold_pds": 0.6064,
+        "centered_r": 0.0287
+      },
+      "TargetExprDE_SVD_k5": {
+        "within_fold_pds": 0.6123,
+        "centered_r": 0.036
+      }
+    },
+    "fold_murcko_scaffold_SHUF": {
+      "raw": {
+        "within_fold_pds": 0.5019,
+        "centered_r": 0.4415
+      },
+      "GlobalMeanSub": {
+        "within_fold_pds": 0.508,
+        "centered_r": 0.001
+      },
+      "GlobalMeanProj_k1": {
+        "within_fold_pds": 0.5156,
+        "centered_r": 0.0027
+      },
+      "UMI_Slope_Proj_k1": {
+        "within_fold_pds": 0.5196,
+        "centered_r": 0.0018
+      },
+      "TargetNull_k1": {
+        "within_fold_pds": 0.5137,
+        "centered_r": 0.0035
+      },
+      "AllDrugs_SVD_k1": {
+        "within_fold_pds": 0.5158,
+        "centered_r": 0.0022
+      },
+      "TargetNull_k5": {
+        "within_fold_pds": 0.4937,
+        "centered_r": 0.0014
+      },
+      "AllDrugs_SVD_k5": {
+        "within_fold_pds": 0.4803,
+        "centered_r": -0.003
+      },
+      "TargetExprDE_SVD_k5": {
+        "within_fold_pds": 0.477,
+        "centered_r": -0.0032
+      }
+    },
+    "fold_target_family": {
+      "raw": {
+        "within_fold_pds": 0.5256,
+        "centered_r": 0.4614
+      },
+      "GlobalMeanSub": {
+        "within_fold_pds": 0.5706,
+        "centered_r": 0.0529
+      },
+      "GlobalMeanProj_k1": {
+        "within_fold_pds": 0.5638,
+        "centered_r": 0.0532
+      },
+      "UMI_Slope_Proj_k1": {
+        "within_fold_pds": 0.5474,
+        "centered_r": 0.0289
+      },
+      "TargetNull_k1": {
+        "within_fold_pds": 0.57,
+        "centered_r": 0.059
+      },
+      "AllDrugs_SVD_k1": {
+        "within_fold_pds": 0.5586,
+        "centered_r": 0.0503
+      },
+      "TargetNull_k5": {
+        "within_fold_pds": 0.5849,
+        "centered_r": 0.0368
+      },
+      "AllDrugs_SVD_k5": {
+        "within_fold_pds": 0.5776,
+        "centered_r": 0.0241
+      },
+      "TargetExprDE_SVD_k5": {
+        "within_fold_pds": 0.5764,
+        "centered_r": 0.0271
+      }
+    },
+    "fold_target_family_SHUF": {
+      "raw": {
+        "within_fold_pds": 0.5019,
+        "centered_r": 0.4427
+      },
+      "GlobalMeanSub": {
+        "within_fold_pds": 0.5147,
+        "centered_r": 0.0068
+      },
+      "GlobalMeanProj_k1": {
+        "within_fold_pds": 0.5115,
+        "centered_r": 0.0073
+      },
+      "UMI_Slope_Proj_k1": {
+        "within_fold_pds": 0.5073,
+        "centered_r": 0.0076
+      },
+      "TargetNull_k1": {
+        "within_fold_pds": 0.5116,
+        "centered_r": 0.0082
+      },
+      "AllDrugs_SVD_k1": {
+        "within_fold_pds": 0.514,
+        "centered_r": 0.0056
+      },
+      "TargetNull_k5": {
+        "within_fold_pds": 0.5007,
+        "centered_r": 0.0028
+      },
+      "AllDrugs_SVD_k5": {
+        "within_fold_pds": 0.468,
+        "centered_r": -0.0061
+      },
+      "TargetExprDE_SVD_k5": {
+        "within_fold_pds": 0.4815,
+        "centered_r": -0.0026
+      }
+    },
+    "fold_plate_batch": {
+      "raw": {
+        "within_fold_pds": 0.5147,
+        "centered_r": 0.3842
+      },
+      "GlobalMeanSub": {
+        "within_fold_pds": 0.5459,
+        "centered_r": 0.0258
+      },
+      "GlobalMeanProj_k1": {
+        "within_fold_pds": 0.5553,
+        "centered_r": 0.0314
+      },
+      "UMI_Slope_Proj_k1": {
+        "within_fold_pds": 0.5648,
+        "centered_r": 0.0075
+      },
+      "TargetNull_k1": {
+        "within_fold_pds": 0.5588,
+        "centered_r": 0.0414
+      },
+      "AllDrugs_SVD_k1": {
+        "within_fold_pds": 0.5651,
+        "centered_r": 0.032
+      },
+      "TargetNull_k5": {
+        "within_fold_pds": 0.5716,
+        "centered_r": 0.0279
+      },
+      "AllDrugs_SVD_k5": {
+        "within_fold_pds": 0.5788,
+        "centered_r": 0.025
+      },
+      "TargetExprDE_SVD_k5": {
+        "within_fold_pds": 0.5689,
+        "centered_r": 0.0223
+      }
+    },
+    "fold_plate_batch_SHUF": {
+      "raw": {
+        "within_fold_pds": 0.4944,
+        "centered_r": 0.3696
+      },
+      "GlobalMeanSub": {
+        "within_fold_pds": 0.4907,
+        "centered_r": -0.0029
+      },
+      "GlobalMeanProj_k1": {
+        "within_fold_pds": 0.4795,
+        "centered_r": -0.0052
+      },
+      "UMI_Slope_Proj_k1": {
+        "within_fold_pds": 0.4916,
+        "centered_r": -0.004
+      },
+      "TargetNull_k1": {
+        "within_fold_pds": 0.4784,
+        "centered_r": -0.0036
+      },
+      "AllDrugs_SVD_k1": {
+        "within_fold_pds": 0.4792,
+        "centered_r": -0.0056
+      },
+      "TargetNull_k5": {
+        "within_fold_pds": 0.4663,
+        "centered_r": -0.0056
+      },
+      "AllDrugs_SVD_k5": {
+        "within_fold_pds": 0.4745,
+        "centered_r": -0.006
+      },
+      "TargetExprDE_SVD_k5": {
+        "within_fold_pds": 0.4764,
+        "centered_r": -0.0082
+      }
+    }
+  },
+  "test1c_qc_and_rms_confounding_regression": {
+    "r2_explained_by_UMI_genes_RMS": 0.2228,
+    "ABC_vs_DE_raw_p": 4e-06,
+    "ABC_vs_DE_after_QC_RMS_p": 0.007583,
+    "ABC_vs_DE_resid_median_diff": 0.0264,
+    "Approved_vs_Non_raw_p": 0.013939,
+    "Approved_vs_Non_after_QC_RMS_p": 0.887582,
+    "Approved_vs_Non_resid_median_diff": -0.0079
+  },
+  "test2_replogle_fair_controls_and_cluster_boot": {
+    "K562_gwps": {
+      "all_dedup_parents": {
+        "n_unique_parents": 68,
+        "n_unique_targets": 45,
+        "methods": {
+          "M1_expressed": {
+            "mean_pct": 0.495,
+            "top5": 0.1176,
+            "mrr": 0.0467
+          },
+          "GlobalMeanSub": {
+            "mean_pct": 0.5054,
+            "top5": 0.0882,
+            "mrr": 0.0028
+          },
+          "GlobalMeanProj_k1": {
+            "mean_pct": 0.5668,
+            "top5": 0.1471,
+            "mrr": 0.0404
+          },
+          "UMI_Slope_Proj_k1": {
+            "mean_pct": 0.5008,
+            "top5": 0.1176,
+            "mrr": 0.0593
+          },
+          "TargetNull_k1": {
+            "mean_pct": 0.5582,
+            "top5": 0.1618,
+            "mrr": 0.0594
+          },
+          "AllDrugs_SVD_k1": {
+            "mean_pct": 0.5676,
+            "top5": 0.1471,
+            "mrr": 0.0594
+          },
+          "TargetExprDE_k1": {
+            "mean_pct": 0.5617,
+            "top5": 0.1471,
+            "mrr": 0.046
+          },
+          "TargetNull_k5": {
+            "mean_pct": 0.5443,
+            "top5": 0.1618,
+            "mrr": 0.0368
+          },
+          "AllDrugs_SVD_k5": {
+            "mean_pct": 0.5372,
+            "top5": 0.1765,
+            "mrr": 0.0166
+          },
+          "TargetExprDE_k5": {
+            "mean_pct": 0.5549,
+            "top5": 0.1765,
+            "mrr": 0.0353
+          },
+          "GMSub_plus_NullC4": {
+            "mean_pct": 0.5361,
+            "top5": 0.1618,
+            "mrr": 0.0267
+          },
+          "GMSub_plus_AllC4": {
+            "mean_pct": 0.5413,
+            "top5": 0.1618,
+            "mrr": 0.0193
+          }
+        },
+        "cluster_boot_contrasts": {
+          "TargetNull_k1_minus_GlobalMeanProj_k1": {
+            "n_clusters": 45,
+            "mean_diff": -0.0086,
+            "ci95_lo": -0.0197,
+            "ci95_hi": 0.0023,
+            "p_two_sided": 0.138
+          },
+          "TargetNull_k5_minus_AllDrugs_SVD_k5": {
+            "n_clusters": 45,
+            "mean_diff": 0.0071,
+            "ci95_lo": -0.0195,
+            "ci95_hi": 0.0359,
+            "p_two_sided": 0.646
+          },
+          "TargetNull_k5_minus_TargetExprDE_k5": {
+            "n_clusters": 45,
+            "mean_diff": -0.0106,
+            "ci95_lo": -0.0427,
+            "ci95_hi": 0.0217,
+            "p_two_sided": 0.541
+          },
+          "TargetNull_k5_minus_GlobalMeanProj_k1": {
+            "n_clusters": 45,
+            "mean_diff": -0.0224,
+            "ci95_lo": -0.0522,
+            "ci95_hi": 0.008,
+            "p_two_sided": 0.147
+          },
+          "TargetNull_k5_minus_M1": {
+            "n_clusters": 45,
+            "mean_diff": 0.0493,
+            "ci95_lo": -0.0236,
+            "ci95_hi": 0.1382,
+            "p_two_sided": 0.222
+          },
+          "GlobalMeanProj_k1_minus_M1": {
+            "n_clusters": 45,
+            "mean_diff": 0.0718,
+            "ci95_lo": 0.0011,
+            "ci95_hi": 0.1593,
+            "p_two_sided": 0.046
+          },
+          "AllDrugs_SVD_k5_minus_M1": {
+            "n_clusters": 45,
+            "mean_diff": 0.0422,
+            "ci95_lo": -0.0331,
+            "ci95_hi": 0.1303,
+            "p_two_sided": 0.33
+          }
+        }
+      },
+      "active_dedup_parents": {
+        "n_unique_parents": 18,
+        "n_unique_targets": 13,
+        "methods": {
+          "M1_expressed": {
+            "mean_pct": 0.5131,
+            "top5": 0.3333,
+            "mrr": 0.1755
+          },
+          "GlobalMeanSub": {
+            "mean_pct": 0.548,
+            "top5": 0.2778,
+            "mrr": 0.0095
+          },
+          "GlobalMeanProj_k1": {
+            "mean_pct": 0.6571,
+            "top5": 0.3889,
+            "mrr": 0.1514
+          },
+          "UMI_Slope_Proj_k1": {
+            "mean_pct": 0.5263,
+            "top5": 0.3333,
+            "mrr": 0.2228
+          },
+          "TargetNull_k1": {
+            "mean_pct": 0.6455,
+            "top5": 0.3889,
+            "mrr": 0.2231
+          },
+          "AllDrugs_SVD_k1": {
+            "mean_pct": 0.6828,
+            "top5": 0.4444,
+            "mrr": 0.2232
+          },
+          "TargetExprDE_k1": {
+            "mean_pct": 0.6739,
+            "top5": 0.4444,
+            "mrr": 0.1727
+          },
+          "TargetNull_k5": {
+            "mean_pct": 0.6286,
+            "top5": 0.4444,
+            "mrr": 0.1374
+          },
+          "AllDrugs_SVD_k5": {
+            "mean_pct": 0.6511,
+            "top5": 0.4444,
+            "mrr": 0.0615
+          },
+          "TargetExprDE_k5": {
+            "mean_pct": 0.6677,
+            "top5": 0.4444,
+            "mrr": 0.1315
+          },
+          "GMSub_plus_NullC4": {
+            "mean_pct": 0.6373,
+            "top5": 0.4444,
+            "mrr": 0.0996
+          },
+          "GMSub_plus_AllC4": {
+            "mean_pct": 0.6913,
+            "top5": 0.4444,
+            "mrr": 0.0714
+          }
+        },
+        "cluster_boot_contrasts": {
+          "TargetNull_k1_minus_GlobalMeanProj_k1": {
+            "n_clusters": 13,
+            "mean_diff": -0.0116,
+            "ci95_lo": -0.0411,
+            "ci95_hi": 0.0131,
+            "p_two_sided": 0.363
+          },
+          "TargetNull_k5_minus_AllDrugs_SVD_k5": {
+            "n_clusters": 13,
+            "mean_diff": -0.0225,
+            "ci95_lo": -0.0661,
+            "ci95_hi": 0.015,
+            "p_two_sided": 0.291
+          },
+          "TargetNull_k5_minus_TargetExprDE_k5": {
+            "n_clusters": 13,
+            "mean_diff": -0.0391,
+            "ci95_lo": -0.1176,
+            "ci95_hi": 0.0145,
+            "p_two_sided": 0.19
+          },
+          "TargetNull_k5_minus_GlobalMeanProj_k1": {
+            "n_clusters": 13,
+            "mean_diff": -0.0285,
+            "ci95_lo": -0.1051,
+            "ci95_hi": 0.037,
+            "p_two_sided": 0.444
+          },
+          "TargetNull_k5_minus_M1": {
+            "n_clusters": 13,
+            "mean_diff": 0.1154,
+            "ci95_lo": 0.0051,
+            "ci95_hi": 0.2659,
+            "p_two_sided": 0.036
+          },
+          "GlobalMeanProj_k1_minus_M1": {
+            "n_clusters": 13,
+            "mean_diff": 0.1439,
+            "ci95_lo": 0.0408,
+            "ci95_hi": 0.2897,
+            "p_two_sided": 0.004
+          },
+          "AllDrugs_SVD_k5_minus_M1": {
+            "n_clusters": 13,
+            "mean_diff": 0.1379,
+            "ci95_lo": 0.0407,
+            "ci95_hi": 0.276,
+            "p_two_sided": 0.001
+          }
+        }
+      }
+    },
+    "RPE1": {
+      "all_dedup_parents": {
+        "n_unique_parents": 22,
+        "n_unique_targets": 13,
+        "methods": {
+          "M1_expressed": {
+            "mean_pct": 0.5415,
+            "top5": 0.1818,
+            "mrr": 0.1381
+          },
+          "GlobalMeanSub": {
+            "mean_pct": 0.5296,
+            "top5": 0.0455,
+            "mrr": 0.0028
+          },
+          "GlobalMeanProj_k1": {
+            "mean_pct": 0.6235,
+            "top5": 0.2273,
+            "mrr": 0.0218
+          },
+          "UMI_Slope_Proj_k1": {
+            "mean_pct": 0.5539,
+            "top5": 0.1818,
+            "mrr": 0.141
+          },
+          "TargetNull_k1": {
+            "mean_pct": 0.6161,
+            "top5": 0.2273,
+            "mrr": 0.0474
+          },
+          "AllDrugs_SVD_k1": {
+            "mean_pct": 0.6243,
+            "top5": 0.2273,
+            "mrr": 0.092
+          },
+          "TargetExprDE_k1": {
+            "mean_pct": 0.6137,
+            "top5": 0.2273,
+            "mrr": 0.1048
+          },
+          "TargetNull_k5": {
+            "mean_pct": 0.6706,
+            "top5": 0.1818,
+            "mrr": 0.0424
+          },
+          "AllDrugs_SVD_k5": {
+            "mean_pct": 0.735,
+            "top5": 0.1818,
+            "mrr": 0.026
+          },
+          "TargetExprDE_k5": {
+            "mean_pct": 0.767,
+            "top5": 0.2727,
+            "mrr": 0.0401
+          },
+          "GMSub_plus_NullC4": {
+            "mean_pct": 0.7007,
+            "top5": 0.1818,
+            "mrr": 0.0296
+          },
+          "GMSub_plus_AllC4": {
+            "mean_pct": 0.7428,
+            "top5": 0.2273,
+            "mrr": 0.0323
+          }
+        },
+        "cluster_boot_contrasts": {
+          "TargetNull_k1_minus_GlobalMeanProj_k1": {
+            "n_clusters": 13,
+            "mean_diff": -0.0074,
+            "ci95_lo": -0.0346,
+            "ci95_hi": 0.011,
+            "p_two_sided": 0.601
+          },
+          "TargetNull_k5_minus_AllDrugs_SVD_k5": {
+            "n_clusters": 13,
+            "mean_diff": -0.0644,
+            "ci95_lo": -0.1254,
+            "ci95_hi": -0.0169,
+            "p_two_sided": 0.006
+          },
+          "TargetNull_k5_minus_TargetExprDE_k5": {
+            "n_clusters": 13,
+            "mean_diff": -0.0964,
+            "ci95_lo": -0.1437,
+            "ci95_hi": -0.0539,
+            "p_two_sided": 0.0
+          },
+          "TargetNull_k5_minus_GlobalMeanProj_k1": {
+            "n_clusters": 13,
+            "mean_diff": 0.0471,
+            "ci95_lo": -0.033,
+            "ci95_hi": 0.1406,
+            "p_two_sided": 0.236
+          },
+          "TargetNull_k5_minus_M1": {
+            "n_clusters": 13,
+            "mean_diff": 0.1291,
+            "ci95_lo": 0.0287,
+            "ci95_hi": 0.2361,
+            "p_two_sided": 0.007
+          },
+          "GlobalMeanProj_k1_minus_M1": {
+            "n_clusters": 13,
+            "mean_diff": 0.0821,
+            "ci95_lo": -0.0343,
+            "ci95_hi": 0.2021,
+            "p_two_sided": 0.18
+          },
+          "AllDrugs_SVD_k5_minus_M1": {
+            "n_clusters": 13,
+            "mean_diff": 0.1936,
+            "ci95_lo": 0.0779,
+            "ci95_hi": 0.3244,
+            "p_two_sided": 0.002
+          }
+        }
+      },
+      "active_dedup_parents": {
+        "n_unique_parents": 17,
+        "n_unique_targets": 11,
+        "methods": {
+          "M1_expressed": {
+            "mean_pct": 0.5083,
+            "top5": 0.2353,
+            "mrr": 0.1782
+          },
+          "GlobalMeanSub": {
+            "mean_pct": 0.5254,
+            "top5": 0.0588,
+            "mrr": 0.0034
+          },
+          "GlobalMeanProj_k1": {
+            "mean_pct": 0.6207,
+            "top5": 0.2941,
+            "mrr": 0.0277
+          },
+          "UMI_Slope_Proj_k1": {
+            "mean_pct": 0.5155,
+            "top5": 0.2353,
+            "mrr": 0.1818
+          },
+          "TargetNull_k1": {
+            "mean_pct": 0.6137,
+            "top5": 0.2941,
+            "mrr": 0.0609
+          },
+          "AllDrugs_SVD_k1": {
+            "mean_pct": 0.6204,
+            "top5": 0.2941,
+            "mrr": 0.1186
+          },
+          "TargetExprDE_k1": {
+            "mean_pct": 0.6016,
+            "top5": 0.2941,
+            "mrr": 0.1351
+          },
+          "TargetNull_k5": {
+            "mean_pct": 0.6817,
+            "top5": 0.2353,
+            "mrr": 0.0543
+          },
+          "AllDrugs_SVD_k5": {
+            "mean_pct": 0.7479,
+            "top5": 0.2353,
+            "mrr": 0.0329
+          },
+          "TargetExprDE_k5": {
+            "mean_pct": 0.7604,
+            "top5": 0.3529,
+            "mrr": 0.051
+          },
+          "GMSub_plus_NullC4": {
+            "mean_pct": 0.7074,
+            "top5": 0.2353,
+            "mrr": 0.0378
+          },
+          "GMSub_plus_AllC4": {
+            "mean_pct": 0.7621,
+            "top5": 0.2941,
+            "mrr": 0.0412
+          }
+        },
+        "cluster_boot_contrasts": {
+          "TargetNull_k1_minus_GlobalMeanProj_k1": {
+            "n_clusters": 11,
+            "mean_diff": -0.007,
+            "ci95_lo": -0.0428,
+            "ci95_hi": 0.0151,
+            "p_two_sided": 0.729
+          },
+          "TargetNull_k5_minus_AllDrugs_SVD_k5": {
+            "n_clusters": 11,
+            "mean_diff": -0.0661,
+            "ci95_lo": -0.1404,
+            "ci95_hi": -0.0022,
+            "p_two_sided": 0.041
+          },
+          "TargetNull_k5_minus_TargetExprDE_k5": {
+            "n_clusters": 11,
+            "mean_diff": -0.0786,
+            "ci95_lo": -0.1288,
+            "ci95_hi": -0.0335,
+            "p_two_sided": 0.0
+          },
+          "TargetNull_k5_minus_GlobalMeanProj_k1": {
+            "n_clusters": 11,
+            "mean_diff": 0.061,
+            "ci95_lo": -0.0389,
+            "ci95_hi": 0.1735,
+            "p_two_sided": 0.223
+          },
+          "TargetNull_k5_minus_M1": {
+            "n_clusters": 11,
+            "mean_diff": 0.1734,
+            "ci95_lo": 0.0526,
+            "ci95_hi": 0.282,
+            "p_two_sided": 0.004
+          },
+          "GlobalMeanProj_k1_minus_M1": {
+            "n_clusters": 11,
+            "mean_diff": 0.1124,
+            "ci95_lo": -0.0204,
+            "ci95_hi": 0.2462,
+            "p_two_sided": 0.118
+          },
+          "AllDrugs_SVD_k5_minus_M1": {
+            "n_clusters": 11,
+            "mean_diff": 0.2395,
+            "ci95_lo": 0.0887,
+            "ci95_hi": 0.3743,
+            "p_two_sided": 0.0
+          }
+        }
+      }
+    }
+  },
+  "test3_strict_zero_union_target_persistent_survivors": {
+    "n_orig_cross_plate_persistent": 26,
+    "n_surviving_strict_zero_union_nondiscordant": 8,
+    "survivors": [
+      {
+        "drug": "Malotilate",
+        "union_targets": "ALOX5",
+        "n_strict_zero_lines": 16
+      },
+      {
+        "drug": "Sivelestat (sodium tetrahydrate)",
+        "union_targets": "CELA1;ELANE",
+        "n_strict_zero_lines": 15
+      },
+      {
+        "drug": "Imiquimod (maleate)",
+        "union_targets": "TLR7;TLR8",
+        "n_strict_zero_lines": 40
+      },
+      {
+        "drug": "Pralsetinib",
+        "union_targets": "RET",
+        "n_strict_zero_lines": 19
+      },
+      {
+        "drug": "Zileuton",
+        "union_targets": "ALOX5",
+        "n_strict_zero_lines": 16
+      },
+      {
+        "drug": "Anastrozole",
+        "union_targets": "CYP19A1",
+        "n_strict_zero_lines": 16
+      },
+      {
+        "drug": "Medroxyprogesterone acetate",
+        "union_targets": "PGR",
+        "n_strict_zero_lines": 42
+      },
+      {
+        "drug": "Abiraterone acetate",
+        "union_targets": "CYP17A1",
+        "n_strict_zero_lines": 36
+      }
+    ]
+  }
+}

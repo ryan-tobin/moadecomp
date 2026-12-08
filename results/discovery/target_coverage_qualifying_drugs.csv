@@ -1,0 +1,39 @@
+drug,target,n_lines_measured,n_null_lines,n_mid_lines,n_high_lines,expr_min,expr_median,expr_max,expr_iqr,qualifies_coverage
+Ataluren,CFTR,95,78,7,10,0.0,0.1375,6.4128,0.4272,True
+Pralsetinib,RET,95,78,11,6,0.0,0.0976,7.5652,0.5321,True
+Malotilate,ALOX5,95,66,20,9,0.0,0.2016,7.0159,1.8925,True
+Zileuton,ALOX5,95,66,20,9,0.0,0.2016,7.0159,1.8925,True
+(R)-Verapamil (hydrochloride),ABCB1,95,63,16,16,0.0,0.3448,7.2367,1.8398,True
+Bestatin,ANPEP,95,59,19,17,0.0426,0.5753,9.0948,1.4075,True
+Celecoxib,PTGS2,95,53,29,13,0.0,0.6041,6.0106,1.82,True
+Nimesulide,PTGS2,95,53,29,13,0.0,0.6041,6.0106,1.82,True
+Sodium Salicylate,PTGS2,95,53,29,13,0.0,0.6041,6.0106,1.82,True
+Valdecoxib,PTGS2,95,53,29,13,0.0,0.6041,6.0106,1.82,True
+Quinidine (15% dihydroquinidine),KCNH2,95,53,34,8,0.0,0.7655,6.1085,2.2338,True
+Indacaterol (maleate),ADRB2,95,49,33,13,0.0,0.8953,6.6324,2.6428,True
+Vilanterol,ADRB2,95,49,33,13,0.0,0.8953,6.6324,2.6428,True
+Glasdegib,SMO,95,43,37,15,0.0,1.373,6.4007,3.3197,True
+Sonidegib,SMO,95,43,37,15,0.0,1.373,6.4007,3.3197,True
+Dorzolamide (hydrochloride),CA2,95,39,36,20,0.0,1.6276,7.9702,3.1964,True
+Pioglitazone,PPARG,95,22,27,46,0.0,3.9373,6.9074,4.2003,True
+Daidzin,ALDH2,95,21,21,53,0.0704,4.8565,8.7213,4.8398,True
+Betamethasone dipropionate,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Budesonide,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Dexamethasone,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Methylprednisolone succinate,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Triamcinolone,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Diphenhydramine,HRH1,95,16,73,6,0.0144,2.2172,4.4822,1.5316,True
+Terfenadine,HRH1,95,16,73,6,0.0144,2.2172,4.4822,1.5316,True
+Sildenafil,PDE5A,95,11,78,6,0.3103,1.8156,6.7642,1.2538,True
+Tadalafil,PDE5A,95,11,78,6,0.3103,1.8156,6.7642,1.2538,True
+Almonertinib (hydrochloride),EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Almonertinib (mesylate),EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Erlotinib,EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Gefitinib,EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Osimertinib (mesylate),EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Simotinib,EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+OTS514,MAP3K8,95,10,72,13,0.0566,2.6668,5.859,1.5209,True
+Carbidopa (monohydrate),AHR,95,7,43,45,0.0286,3.9373,6.6892,1.6667,True
+Capmatinib,MET,95,6,14,75,0.1763,5.5641,9.6473,2.2477,True
+Belzutifan,EPAS1,95,6,34,55,0.251,4.342,7.643,2.2792,True
+ML264,KLF5,95,6,36,53,0.3219,4.4182,8.5493,3.3764,True

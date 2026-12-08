@@ -1,0 +1,19 @@
+{
+  "title": "moadecomp: Target-null auditing and orthogonal subspace deconfounding for Tahoe-100M",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Tobin, Ryan"
+    }
+  ],
+  "keywords": [
+    "Tahoe-100M",
+    "single-cell perturbation transcriptomics",
+    "mechanism of action",
+    "orthogonal subspace projection",
+    "Perturb-seq",
+    "PRISM",
+    "bioinformatics"
+  ]
+}

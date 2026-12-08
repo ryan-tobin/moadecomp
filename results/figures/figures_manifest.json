@@ -1,0 +1,34 @@
+{
+  "figures": {
+    "fig1": [
+      "results/figures/fig1_target_null_mirage.png",
+      "results/figures/fig1_target_null_mirage.pdf"
+    ],
+    "fig2": [
+      "results/figures/fig2_prism_viability_validation.png",
+      "results/figures/fig2_prism_viability_validation.pdf"
+    ],
+    "fig3": [
+      "results/figures/fig3_universal_shortcut.png",
+      "results/figures/fig3_universal_shortcut.pdf"
+    ],
+    "fig4": [
+      "results/figures/fig4_dose_paradox_and_dual_encoder.png",
+      "results/figures/fig4_dose_paradox_and_dual_encoder.pdf"
+    ],
+    "fig5": [
+      "results/figures/fig5_genetic_phenocopy_validation.png",
+      "results/figures/fig5_genetic_phenocopy_validation.pdf"
+    ],
+    "fig6": [
+      "results/figures/fig6_rigor_clinical_audit.png",
+      "results/figures/fig6_rigor_clinical_audit.pdf"
+    ]
+  },
+  "tables": {
+    "table1_csv": "results/tables/Table1_shortcut_and_pds_benchmark.csv",
+    "table1_md": "results/tables/Table1_shortcut_and_pds_benchmark.md",
+    "table2_csv": "results/tables/Table2_cross_modality_retrieval.csv",
+    "table2_md": "results/tables/Table2_cross_modality_retrieval.md"
+  }
+}

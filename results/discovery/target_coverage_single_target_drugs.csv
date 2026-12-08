@@ -1,0 +1,142 @@
+drug,target,n_lines_measured,n_null_lines,n_mid_lines,n_high_lines,expr_min,expr_median,expr_max,expr_iqr,qualifies_coverage
+Ataluren,CFTR,95,78,7,10,0.0,0.1375,6.4128,0.4272,True
+Pralsetinib,RET,95,78,11,6,0.0,0.0976,7.5652,0.5321,True
+Malotilate,ALOX5,95,66,20,9,0.0,0.2016,7.0159,1.8925,True
+Zileuton,ALOX5,95,66,20,9,0.0,0.2016,7.0159,1.8925,True
+(R)-Verapamil (hydrochloride),ABCB1,95,63,16,16,0.0,0.3448,7.2367,1.8398,True
+Bestatin,ANPEP,95,59,19,17,0.0426,0.5753,9.0948,1.4075,True
+Celecoxib,PTGS2,95,53,29,13,0.0,0.6041,6.0106,1.82,True
+Nimesulide,PTGS2,95,53,29,13,0.0,0.6041,6.0106,1.82,True
+Sodium Salicylate,PTGS2,95,53,29,13,0.0,0.6041,6.0106,1.82,True
+Valdecoxib,PTGS2,95,53,29,13,0.0,0.6041,6.0106,1.82,True
+Quinidine (15% dihydroquinidine),KCNH2,95,53,34,8,0.0,0.7655,6.1085,2.2338,True
+Indacaterol (maleate),ADRB2,95,49,33,13,0.0,0.8953,6.6324,2.6428,True
+Vilanterol,ADRB2,95,49,33,13,0.0,0.8953,6.6324,2.6428,True
+Glasdegib,SMO,95,43,37,15,0.0,1.373,6.4007,3.3197,True
+Sonidegib,SMO,95,43,37,15,0.0,1.373,6.4007,3.3197,True
+Dorzolamide (hydrochloride),CA2,95,39,36,20,0.0,1.6276,7.9702,3.1964,True
+Pioglitazone,PPARG,95,22,27,46,0.0,3.9373,6.9074,4.2003,True
+Daidzin,ALDH2,95,21,21,53,0.0704,4.8565,8.7213,4.8398,True
+Betamethasone dipropionate,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Budesonide,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Dexamethasone,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Methylprednisolone succinate,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Triamcinolone,NR3C1,95,21,33,41,0.0286,3.7814,6.1783,2.5974,True
+Diphenhydramine,HRH1,95,16,73,6,0.0144,2.2172,4.4822,1.5316,True
+Terfenadine,HRH1,95,16,73,6,0.0144,2.2172,4.4822,1.5316,True
+Sildenafil,PDE5A,95,11,78,6,0.3103,1.8156,6.7642,1.2538,True
+Tadalafil,PDE5A,95,11,78,6,0.3103,1.8156,6.7642,1.2538,True
+Almonertinib (hydrochloride),EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Almonertinib (mesylate),EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Erlotinib,EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Gefitinib,EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Osimertinib (mesylate),EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+Simotinib,EGFR,95,10,27,58,0.0,4.516,7.9787,1.7278,True
+OTS514,MAP3K8,95,10,72,13,0.0566,2.6668,5.859,1.5209,True
+Carbidopa (monohydrate),AHR,95,7,43,45,0.0286,3.9373,6.6892,1.6667,True
+Capmatinib,MET,95,6,14,75,0.1763,5.5641,9.6473,2.2477,True
+Belzutifan,EPAS1,95,6,34,55,0.251,4.342,7.643,2.2792,True
+ML264,KLF5,95,6,36,53,0.3219,4.4182,8.5493,3.3764,True
+Atazanavir (sulfate),CYP3A4,95,95,0,0,0.0,0.0286,0.5261,0.0772,False
+Cinacalcet,CASR,95,95,0,0,0.0,0.0,0.5059,0.0,False
+Clopidogrel,P2RY12,95,95,0,0,0.0,0.0,0.6135,0.0144,False
+Elagolix sodium,GNRHR,95,95,0,0,0.0,0.0704,0.6871,0.1155,False
+Finasteride,SRD5A2,95,95,0,0,0.0,0.0144,0.6135,0.0286,False
+Goserelin (acetate),GNRHR,95,95,0,0,0.0,0.0704,0.6871,0.1155,False
+Relugolix,GNRHR,95,95,0,0,0.0,0.0704,0.6871,0.1155,False
+Sinomenine,OPRM1,95,95,0,0,0.0,0.0,0.4222,0.0144,False
+Medroxyprogesterone acetate,PGR,95,93,1,1,0.0,0.0,5.765,0.0144,False
+Pentagastrin,CCKBR,95,93,1,1,0.0,0.0,4.0738,0.0144,False
+Imiquimod (hydrochloride),TLR7,95,93,2,0,0.0,0.0,2.6485,0.0144,False
+Imiquimod (maleate),TLR7,95,93,2,0,0.0,0.0,2.6485,0.0144,False
+Tirabrutinib,BTK,95,92,3,0,0.0,0.0976,3.2157,0.1715,False
+Tirabrutinib (hydrochloride),BTK,95,92,3,0,0.0,0.0976,3.2157,0.1715,False
+Abiraterone acetate,CYP17A1,95,91,3,1,0.0,0.0144,5.5714,0.0566,False
+Sivelestat (sodium tetrahydrate),ELANE,95,91,4,0,0.0,0.0566,2.3533,0.2265,False
+Aprepitant,TACR1,95,90,4,1,0.0,0.0426,5.06,0.1362,False
+Citalopram (hydrobromide),SLC6A4,95,90,5,0,0.0,0.0566,3.2311,0.0825,False
+Fluvoxamine,SLC6A4,95,90,5,0,0.0,0.0566,3.2311,0.0825,False
+Fulvestrant,ESR1,95,89,3,3,0.0,0.0976,5.435,0.2619,False
+Anastrozole,CYP19A1,95,89,5,1,0.0,0.1763,4.2411,0.3923,False
+Sacubitril/Valsartan,AGTR1,95,89,5,1,0.0,0.0144,4.9782,0.0772,False
+Aliskiren,REN,95,89,6,0,0.0,0.111,2.4515,0.3681,False
+Ivabradine (hydrochloride),HCN4,95,89,6,0,0.0,0.0286,3.0704,0.1506,False
+Bisoprolol (hemifumarate),ADRB1,95,87,8,0,0.0,0.2016,2.275,0.453,False
+Esmolol (hydrochloride),ADRB1,95,87,8,0,0.0,0.2016,2.275,0.453,False
+Canagliflozin,SLC5A2,95,85,10,0,0.0,0.4005,3.591,0.4518,False
+Canagliflozin (hemihydrate),SLC5A2,95,85,10,0,0.0,0.4005,3.591,0.4518,False
+Dapagliflozin,SLC5A2,95,85,10,0,0.0,0.4005,3.591,0.4518,False
+"Dapagliflozin ((2S)-1,2-propanediol, hydrate)",SLC5A2,95,85,10,0,0.0,0.4005,3.591,0.4518,False
+Rimonabant,CNR1,95,85,10,0,0.0,0.0286,2.9467,0.1231,False
+Rimonabant (Hydrochloride),CNR1,95,85,10,0,0.0,0.0286,2.9467,0.1231,False
+Eplerenone,NR3C2,95,83,12,0,0.0,0.3219,3.0583,0.5667,False
+Cilostazol,PDE3A,95,81,12,2,0.0,0.0704,5.0255,0.2486,False
+Thymol,TRPA1,95,81,12,2,0.0,0.0841,6.6845,0.4025,False
+Penfluridol,DRD2,95,81,13,1,0.0,0.1243,4.1562,0.4239,False
+Edoxaban (tosylate monohydrate),F10,95,80,15,0,0.0,0.275,3.3045,0.4509,False
+Pentamidine (isethionate),PRLR,95,79,12,4,0.0,0.111,6.5099,0.5025,False
+Mozavaptan,AVPR2,95,76,18,1,0.0,0.1635,4.2149,0.7621,False
+Berbamine,CACNA1C,95,75,18,2,0.0,0.189,5.432,0.58,False
+Levobupivacaine (hydrochloride),SCN5A,95,75,19,1,0.0,0.2141,5.2946,0.6622,False
+Apalutamide,AR,95,75,20,0,0.0,0.0566,3.9579,0.8482,False
+Bicalutamide,AR,95,75,20,0,0.0,0.0566,3.9579,0.8482,False
+Darolutamide,AR,95,75,20,0,0.0,0.0566,3.9579,0.8482,False
+Flutamide,AR,95,75,20,0,0.0,0.0566,3.9579,0.8482,False
+Allopurinol,XDH,95,64,29,2,0.0,0.5059,5.1367,1.1747,False
+Captopril,ACE,95,55,39,1,0.0,0.8156,4.0188,1.4287,False
+venetoclax,BCL2,95,44,49,2,0.0566,1.1506,4.6235,1.4598,False
+Verteporfin,YAP1,95,4,3,88,0.2388,5.6854,7.7241,1.0054,False
+NVP-BHG712,EPHB4,95,2,10,83,0.5361,5.4463,7.1924,1.1459,False
+Tucatinib,ERBB2,95,1,18,76,0.4542,5.0968,11.7606,1.3645,False
+(S)-Crizotinib,NUDT1,95,0,0,95,4.6943,6.0501,7.796,0.802,False
+4EGI-1,EIF4E,95,0,0,95,5.0772,6.3514,7.5413,0.7783,False
+5-Azacytidine,DNMT1,95,0,0,95,4.393,6.8154,8.3053,0.8167,False
+5-Fluorouracil,TYMS,95,0,0,95,4.3716,7.069,8.948,1.2852,False
+AZD-7648,PRKDC,95,0,0,95,5.5308,7.0516,8.4472,0.745,False
+Amsacrine,TOP2A,95,0,0,95,4.842,7.0803,8.5323,0.9738,False
+Benproperine (phosphate),ARPC2,95,0,0,95,7.043,8.1823,9.2208,0.6004,False
+Bortezomib,PSMB5,95,0,0,95,6.2512,7.8237,9.0364,0.6227,False
+Cobimetinib,MAP2K1,95,0,0,95,4.0858,5.8048,7.4995,0.8167,False
+Dimethyl fumarate,NFE2L2,95,0,0,95,4.193,5.8994,7.7212,0.756,False
+Epirubicin (hydrochloride),TOP2A,95,0,0,95,4.842,7.0803,8.5323,0.9738,False
+Idarubicin (hydrochloride),TOP2A,95,0,0,95,4.842,7.0803,8.5323,0.9738,False
+Irinotecan,TOP1,95,0,0,95,4.7355,6.2172,7.6642,0.7918,False
+Irinotecan (hydrochloride),TOP1,95,0,0,95,4.7355,6.2172,7.6642,0.7918,False
+Ixazomib,PSMB5,95,0,0,95,6.2512,7.8237,9.0364,0.6227,False
+L-Eflornithine (monohydrochloride),ODC1,95,0,0,95,4.5097,7.1639,8.5467,1.483,False
+Methotrexate,DHFR,95,0,0,95,4.0583,5.6913,7.3668,1.1029,False
+Procainamide (hydrochloride),DNMT1,95,0,0,95,4.393,6.8154,8.3053,0.8167,False
+Raltitrexed,TYMS,95,0,0,95,4.3716,7.069,8.948,1.2852,False
+Selinexor,XPO1,95,0,0,95,5.5491,6.6036,7.8902,0.6192,False
+TAK-733,MAP2K1,95,0,0,95,4.0858,5.8048,7.4995,0.8167,False
+TAK-901,AURKB,95,0,0,95,4.0755,6.6302,7.7916,1.0017,False
+Topotecan (hydrochloride),TOP1,95,0,0,95,4.7355,6.2172,7.6642,0.7918,False
+Trimetrexate,DHFR,95,0,0,95,4.0583,5.6913,7.3668,1.1029,False
+Tolcapone,COMT,95,0,2,93,1.3561,6.6974,9.2299,1.0431,False
+Pitavastatin (Calcium),HMGCR,95,0,3,92,3.7137,5.4767,7.1042,1.0168,False
+Pravastatin (sodium),HMGCR,95,0,3,92,3.7137,5.4767,7.1042,1.0168,False
+EX229,PRKAA1,95,0,4,91,3.0942,5.4239,6.907,0.8303,False
+HI-TOPK-032,PBK,95,0,4,91,3.0444,5.591,7.0123,1.3846,False
+MK-3903,PRKAA1,95,0,4,91,3.0942,5.4239,6.907,0.8303,False
+PF-06260933,MAP4K4,95,0,6,89,3.5198,5.7506,7.914,1.2449,False
+Niclosamide (olamine),STAT3,95,0,7,88,1.9928,5.2791,7.7126,1.1517,False
+9-ING-41,GSK3B,95,0,8,87,2.9928,4.9588,6.9578,0.9051,False
+PH-797804,MAPK14,95,0,8,87,2.8953,4.6696,5.545,0.5739,False
+AZD-8055,MTOR,95,0,9,86,3.3854,4.7501,5.8156,0.6835,False
+Sapanisertib,MTOR,95,0,9,86,3.3854,4.7501,5.8156,0.6835,False
+Temsirolimus,MTOR,95,0,9,86,3.3854,4.7501,5.8156,0.6835,False
+Belinostat,HDAC6,95,0,12,83,3.306,4.7527,6.1926,0.8354,False
+Asciminib,ABL1,95,0,14,81,2.3045,4.6375,6.6075,0.6449,False
+Flumatinib (mesylate),ABL1,95,0,14,81,2.3045,4.6375,6.6075,0.6449,False
+Radotinib,ABL1,95,0,14,81,2.3045,4.6375,6.6075,0.6449,False
+Fingolimod (hydrochloride),PAK1,95,0,16,79,1.3618,5.101,6.8037,1.3014,False
+LY-2584702 (tosylate salt),RPS6KB1,95,0,38,57,2.7463,4.1052,7.9964,0.7052,False
+AZD1390,ATM,95,0,41,54,2.4725,4.1144,7.1368,1.0577,False
+Elimusertib hydrochloride,ATR,95,0,43,52,2.7782,4.0704,5.5969,0.6561,False
+Adagrasib,KRAS,95,0,46,49,2.7377,4.0197,7.2405,0.9849,False
+RMC-6236,KRAS,95,0,46,49,2.7377,4.0197,7.2405,0.9849,False
+ERK5-IN-2,MAPK7,95,0,65,30,1.7181,3.5886,5.3547,0.9491,False
+Resveratrol,SIRT1,95,0,75,20,2.2987,3.5435,5.013,0.725,False
+Alpelisib,PIK3CA,95,0,89,6,1.7268,3.2311,4.3757,0.636,False
+Encorafenib,BRAF,95,0,91,4,2.0321,3.1731,4.5644,0.5607,False
+Vemurafenib,BRAF,95,0,91,4,2.0321,3.1731,4.5644,0.5607,False

@@ -1,0 +1,366 @@
+{
+  "dose_uM": 5.0,
+  "null_k": 5,
+  "ridge_alpha": null,
+  "n_expressed_genes": 5793,
+  "n_drugs_decomposed": 379,
+  "pan_atlas_median_energy_fractions": {
+    "null_energy_frac": 0.2119,
+    "viab_energy_frac": 0.0014,
+    "nuisance_energy_frac": 0.2143,
+    "residual_energy_frac": 0.7857
+  },
+  "oof_prism_viability_by_split": {
+    "murcko_scaffold": {
+      "n_pairs": 11293,
+      "n_clusters": 281,
+      "n_cytotoxic_pairs": 2110,
+      "pearson_r": 0.5266,
+      "pearson_r_ci95": [
+        0.4096,
+        0.6239
+      ],
+      "spearman_rho": 0.2851,
+      "spearman_rho_ci95": [
+        0.2049,
+        0.3577
+      ],
+      "r2": 0.2768,
+      "rmse": 1.1482,
+      "cytotoxic_auroc": 0.7622,
+      "cytotoxic_auroc_ci95": [
+        0.7065,
+        0.8098
+      ],
+      "within_cytotoxic_drug_n": 87,
+      "within_cytotoxic_drug_median_rho": 0.1598
+    },
+    "target_family": {
+      "n_pairs": 11293,
+      "n_clusters": 281,
+      "n_cytotoxic_pairs": 2110,
+      "pearson_r": 0.4628,
+      "pearson_r_ci95": [
+        0.3334,
+        0.5631
+      ],
+      "spearman_rho": 0.2409,
+      "spearman_rho_ci95": [
+        0.1591,
+        0.3129
+      ],
+      "r2": 0.2095,
+      "rmse": 1.2004,
+      "cytotoxic_auroc": 0.7283,
+      "cytotoxic_auroc_ci95": [
+        0.6662,
+        0.7815
+      ],
+      "within_cytotoxic_drug_n": 87,
+      "within_cytotoxic_drug_median_rho": 0.0828
+    },
+    "plate_batch": {
+      "n_pairs": 11293,
+      "n_clusters": 281,
+      "n_cytotoxic_pairs": 2110,
+      "pearson_r": 0.464,
+      "pearson_r_ci95": [
+        0.3425,
+        0.5693
+      ],
+      "spearman_rho": 0.2547,
+      "spearman_rho_ci95": [
+        0.1709,
+        0.3277
+      ],
+      "r2": 0.2131,
+      "rmse": 1.1977,
+      "cytotoxic_auroc": 0.7437,
+      "cytotoxic_auroc_ci95": [
+        0.684,
+        0.7941
+      ],
+      "within_cytotoxic_drug_n": 87,
+      "within_cytotoxic_drug_median_rho": 0.1315
+    },
+    "cell_line": {
+      "n_pairs": 11293,
+      "n_clusters": 281,
+      "n_cytotoxic_pairs": 2110,
+      "pearson_r": 0.6154,
+      "pearson_r_ci95": [
+        0.5144,
+        0.6845
+      ],
+      "spearman_rho": 0.2963,
+      "spearman_rho_ci95": [
+        0.2163,
+        0.3696
+      ],
+      "r2": 0.3738,
+      "rmse": 1.0684,
+      "cytotoxic_auroc": 0.7825,
+      "cytotoxic_auroc_ci95": [
+        0.7306,
+        0.8252
+      ],
+      "within_cytotoxic_drug_n": 87,
+      "within_cytotoxic_drug_median_rho": -0.0279
+    },
+    "organ": {
+      "n_pairs": 11293,
+      "n_clusters": 281,
+      "n_cytotoxic_pairs": 2110,
+      "pearson_r": 0.6095,
+      "pearson_r_ci95": [
+        0.5054,
+        0.6797
+      ],
+      "spearman_rho": 0.3019,
+      "spearman_rho_ci95": [
+        0.2207,
+        0.373
+      ],
+      "r2": 0.3689,
+      "rmse": 1.0726,
+      "cytotoxic_auroc": 0.7868,
+      "cytotoxic_auroc_ci95": [
+        0.7359,
+        0.8279
+      ],
+      "within_cytotoxic_drug_n": 87,
+      "within_cytotoxic_drug_median_rho": -0.0152
+    },
+    "naive_random_audit_only": {
+      "n_pairs": 11293,
+      "n_clusters": 281,
+      "n_cytotoxic_pairs": 2110,
+      "pearson_r": 0.4972,
+      "pearson_r_ci95": [
+        0.3668,
+        0.6039
+      ],
+      "spearman_rho": 0.2628,
+      "spearman_rho_ci95": [
+        0.1817,
+        0.3341
+      ],
+      "r2": 0.246,
+      "rmse": 1.1724,
+      "cytotoxic_auroc": 0.7425,
+      "cytotoxic_auroc_ci95": [
+        0.6841,
+        0.792
+      ],
+      "within_cytotoxic_drug_n": 87,
+      "within_cytotoxic_drug_median_rho": 0.1421
+    }
+  },
+  "stratum_decomposition_summary": {
+    "A_contrastive_single": {
+      "n_drugs": 21,
+      "median_null_energy_frac": 0.2711,
+      "median_viab_energy_frac": 0.001,
+      "median_nuisance_energy_frac": 0.2715,
+      "median_residual_energy_frac": 0.7285,
+      "n_drugs_with_ge5_null_prism_lines": 16,
+      "n_drugs_killing_ge3_null_lines_in_prism": 0
+    },
+    "B_globally_null_single": {
+      "n_drugs": 39,
+      "median_null_energy_frac": 0.2355,
+      "median_viab_energy_frac": 0.0012,
+      "median_nuisance_energy_frac": 0.2361,
+      "median_residual_energy_frac": 0.7639,
+      "n_drugs_with_ge5_null_prism_lines": 33,
+      "n_drugs_killing_ge3_null_lines_in_prism": 2
+    },
+    "C_multi_target_all_null": {
+      "n_drugs": 33,
+      "median_null_energy_frac": 0.2417,
+      "median_viab_energy_frac": 0.0011,
+      "median_nuisance_energy_frac": 0.243,
+      "median_residual_energy_frac": 0.757,
+      "n_drugs_with_ge5_null_prism_lines": 30,
+      "n_drugs_killing_ge3_null_lines_in_prism": 3
+    },
+    "D_ubiquitous_or_mid_single": {
+      "n_drugs": 81,
+      "median_null_energy_frac": 0.1827,
+      "median_viab_energy_frac": 0.0019,
+      "median_nuisance_energy_frac": 0.1879,
+      "median_residual_energy_frac": 0.8121,
+      "n_drugs_with_ge5_null_prism_lines": 12,
+      "n_drugs_killing_ge3_null_lines_in_prism": 2
+    },
+    "E_multi_target_expressed": {
+      "n_drugs": 88,
+      "median_null_energy_frac": 0.1757,
+      "median_viab_energy_frac": 0.0016,
+      "median_nuisance_energy_frac": 0.1786,
+      "median_residual_energy_frac": 0.8214,
+      "n_drugs_with_ge5_null_prism_lines": 0,
+      "n_drugs_killing_ge3_null_lines_in_prism": 0
+    },
+    "F_unannotated": {
+      "n_drugs": 115,
+      "median_null_energy_frac": 0.2339,
+      "median_viab_energy_frac": 0.0011,
+      "median_nuisance_energy_frac": 0.2342,
+      "median_residual_energy_frac": 0.7658,
+      "n_drugs_with_ge5_null_prism_lines": 0,
+      "n_drugs_killing_ge3_null_lines_in_prism": 0
+    },
+    "G_target_not_in_depmap": {
+      "n_drugs": 2,
+      "median_null_energy_frac": 0.1849,
+      "median_viab_energy_frac": 0.0074,
+      "median_nuisance_energy_frac": 0.1923,
+      "median_residual_energy_frac": 0.8077,
+      "n_drugs_with_ge5_null_prism_lines": 0,
+      "n_drugs_killing_ge3_null_lines_in_prism": 0
+    }
+  },
+  "n_drugs_killing_ge3_target_null_lines_in_prism": 7,
+  "top_15_target_null_prism_cytotoxic_drugs": [
+    {
+      "drug": "Norepinephrine (hydrochloride)",
+      "stratum": "C_multi_target_all_null",
+      "target_concordance": "partial_overlap",
+      "tahoe_targets": "ADRA1A;ADRA1B;ADRA1D;ADRA2A;ADRA2B;ADRA2C;ADRB1",
+      "prism_targets": "ADRA1A;ADRA1B;ADRA1D;ADRA2A;ADRA2B;ADRA2C;ADRB1;ADRB2;ADRB3;PAH;SLC18A1;SLC18A2",
+      "n_null_lines_prism_measured": 5,
+      "n_null_lines_prism_cytotoxic": 5,
+      "frac_null_lines_prism_cytotoxic": 1.0,
+      "mean_null_obs_prism_lfc": -1.4766,
+      "median_null_obs_prism_lfc": -1.5422,
+      "is_strict_union_null_killer_1_0": false,
+      "is_strict_union_null_killer_0_05": false,
+      "mean_nuisance_energy_frac": 0.2435
+    },
+    {
+      "drug": "Penfluridol",
+      "stratum": "B_globally_null_single",
+      "target_concordance": "discordant",
+      "tahoe_targets": "DRD2",
+      "prism_targets": "CACNA1G",
+      "n_null_lines_prism_measured": 31,
+      "n_null_lines_prism_cytotoxic": 14,
+      "frac_null_lines_prism_cytotoxic": 0.4516,
+      "mean_null_obs_prism_lfc": -0.9139,
+      "median_null_obs_prism_lfc": -0.8583,
+      "is_strict_union_null_killer_1_0": false,
+      "is_strict_union_null_killer_0_05": false,
+      "mean_nuisance_energy_frac": 0.2574
+    },
+    {
+      "drug": "Piroxicam",
+      "stratum": "C_multi_target_all_null",
+      "target_concordance": "exact_agree",
+      "tahoe_targets": "PTGS1;PTGS2",
+      "prism_targets": "PTGS1;PTGS2",
+      "n_null_lines_prism_measured": 14,
+      "n_null_lines_prism_cytotoxic": 5,
+      "frac_null_lines_prism_cytotoxic": 0.3571,
+      "mean_null_obs_prism_lfc": -0.9131,
+      "median_null_obs_prism_lfc": -0.865,
+      "is_strict_union_null_killer_1_0": true,
+      "is_strict_union_null_killer_0_05": false,
+      "mean_nuisance_energy_frac": 0.2238
+    },
+    {
+      "drug": "Pentamidine (isethionate)",
+      "stratum": "B_globally_null_single",
+      "target_concordance": "discordant",
+      "tahoe_targets": "PRLR",
+      "prism_targets": "TRDMT1",
+      "n_null_lines_prism_measured": 33,
+      "n_null_lines_prism_cytotoxic": 11,
+      "frac_null_lines_prism_cytotoxic": 0.3333,
+      "mean_null_obs_prism_lfc": -0.609,
+      "median_null_obs_prism_lfc": -0.5249,
+      "is_strict_union_null_killer_1_0": false,
+      "is_strict_union_null_killer_0_05": false,
+      "mean_nuisance_energy_frac": 0.3011
+    },
+    {
+      "drug": "Meloxicam",
+      "stratum": "C_multi_target_all_null",
+      "target_concordance": "exact_agree",
+      "tahoe_targets": "PTGS1;PTGS2",
+      "prism_targets": "PTGS1;PTGS2",
+      "n_null_lines_prism_measured": 14,
+      "n_null_lines_prism_cytotoxic": 4,
+      "frac_null_lines_prism_cytotoxic": 0.2857,
+      "mean_null_obs_prism_lfc": -0.8038,
+      "median_null_obs_prism_lfc": -0.8091,
+      "is_strict_union_null_killer_1_0": true,
+      "is_strict_union_null_killer_0_05": false,
+      "mean_nuisance_energy_frac": 0.1939
+    },
+    {
+      "drug": "Quinidine (15% dihydroquinidine)",
+      "stratum": "D_ubiquitous_or_mid_single",
+      "target_concordance": "partial_overlap",
+      "tahoe_targets": "KCNH2",
+      "prism_targets": "KCNA5;KCNA7;KCNH1;KCNH2;KCNH5;KCNK1;KCNK6;SCN5A;SLC29A4",
+      "n_null_lines_prism_measured": 20,
+      "n_null_lines_prism_cytotoxic": 3,
+      "frac_null_lines_prism_cytotoxic": 0.15,
+      "mean_null_obs_prism_lfc": -0.4166,
+      "median_null_obs_prism_lfc": -0.3686,
+      "is_strict_union_null_killer_1_0": false,
+      "is_strict_union_null_killer_0_05": false,
+      "mean_nuisance_energy_frac": 0.2611
+    },
+    {
+      "drug": "Mozavaptan",
+      "stratum": "D_ubiquitous_or_mid_single",
+      "target_concordance": "partial_overlap",
+      "tahoe_targets": "AVPR2",
+      "prism_targets": "AVPR1A;AVPR1B;AVPR2",
+      "n_null_lines_prism_measured": 28,
+      "n_null_lines_prism_cytotoxic": 3,
+      "frac_null_lines_prism_cytotoxic": 0.1071,
+      "mean_null_obs_prism_lfc": 0.2784,
+      "median_null_obs_prism_lfc": 0.2592,
+      "is_strict_union_null_killer_1_0": false,
+      "is_strict_union_null_killer_0_05": false,
+      "mean_nuisance_energy_frac": 0.2743
+    }
+  ],
+  "strict_union_target_null_audit": {
+    "criteria": "target_concordance != discordant, tahoe u prism targets all <= thresh, n_measured >= 5, n_cytotoxic >= 3, median_null_obs_prism_lfc <= -0.5",
+    "threshold_1_0": {
+      "n_survivors": 2,
+      "drugs": [
+        {
+          "drug": "Piroxicam",
+          "stratum": "C_multi_target_all_null",
+          "target_concordance": "exact_agree",
+          "tahoe_targets": "PTGS1;PTGS2",
+          "prism_targets": "PTGS1;PTGS2",
+          "n_union_null_1_0_prism_measured": 14,
+          "n_union_null_1_0_prism_cytotoxic": 5,
+          "median_union_null_1_0_prism_lfc": -0.865,
+          "mean_nuisance_energy_frac": 0.2238
+        },
+        {
+          "drug": "Meloxicam",
+          "stratum": "C_multi_target_all_null",
+          "target_concordance": "exact_agree",
+          "tahoe_targets": "PTGS1;PTGS2",
+          "prism_targets": "PTGS1;PTGS2",
+          "n_union_null_1_0_prism_measured": 14,
+          "n_union_null_1_0_prism_cytotoxic": 4,
+          "median_union_null_1_0_prism_lfc": -0.8091,
+          "mean_nuisance_energy_frac": 0.1939
+        }
+      ]
+    },
+    "threshold_0_05": {
+      "n_survivors": 0,
+      "drugs": []
+    }
+  }
+}

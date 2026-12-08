@@ -749,7 +749,7 @@ def _build_fig4_dose_and_dual_encoder(res_dir: Path, fig_dir: Path) -> list[str]
     bars_a5 = ax_b.bar(xb + 1.5 * wb, pds_all, width=wb, color=OI_GREEN, label="AllDrugs_SVD_k5")
     ax_b.axhline(0.50, color=OI_DARK, ls="--", lw=0.8)
     ax_b.axvline(2.5, color=OI_VERMILION, ls=":", lw=1.1, alpha=0.8)
-    ax_b.text(1.0, 0.90, "Drugs seen in train", ha="center", fontsize=7.2, color=OI_GREY)
+    ax_b.text(1.25, 0.955, "Drugs seen in train", ha="center", fontsize=7.2, color=OI_GREY)
     ax_b.text(4.5, 0.74, "Novel drugs held out", ha="center", fontsize=7.2, color=OI_VERMILION)
     for b, wdr, wdi in zip(bars_a5, wd_cell_r, wd_inter_r, strict=True):
         lbl_txt = f"r_c={wdr:.2f}\nint={float(wdi):.2f}" if wdi is not None else f"r_c={wdr:.2f}"
@@ -764,7 +764,7 @@ def _build_fig4_dose_and_dual_encoder(res_dir: Path, fig_dir: Path) -> list[str]
         )
     ax_b.set_xticks(xb)
     ax_b.set_xticklabels([lbl for _, _, lbl in dual_specs], fontsize=6.9)
-    ax_b.set_ylim(0.45, 0.95)
+    ax_b.set_ylim(0.45, 1.00)
     ax_b.set_ylabel("Strict within-fold PDS (within-drug cell r_c above)")
     ax_b.set_title("Leak-free dual-encoder split hierarchy (in-fold HVGs)")
     ax_b.legend(frameon=False, loc="upper right", ncol=2, fontsize=6.5)

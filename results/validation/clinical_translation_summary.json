@@ -1,0 +1,323 @@
+{
+  "deduplication_key": "parent_stereo_id",
+  "n_unique_parents_total": 359,
+  "n_unique_parents_mapped_chembl": 352,
+  "n_unique_parents_mapped_opentargets": 250,
+  "match_tier_counts": {
+    "chembl_inchikey_exact": 251,
+    "chembl_inchikey_conn14": 87,
+    "opentargets_name_exact": 14,
+    "unmapped": 7
+  },
+  "clinical_counts_mapped_parents": {
+    "n_approved": 272,
+    "n_non_approved_investigational": 80,
+    "n_black_box_warning": 68,
+    "n_withdrawn": 10,
+    "n_any_safety_warning_or_withdrawn": 75,
+    "n_with_faers_count": 249
+  },
+  "tests_all_mapped_parents": {
+    "nuis_frac_safety_warning_vs_none": {
+      "n_pos": 75,
+      "n_neg": 277,
+      "median_pos": 0.2159,
+      "median_neg": 0.2138,
+      "mean_pos": 0.2249,
+      "mean_neg": 0.221,
+      "cliffs_delta": 0.0352,
+      "p_two_sided": 0.640112
+    },
+    "nuis_frac_black_box_vs_none": {
+      "n_pos": 68,
+      "n_neg": 284,
+      "median_pos": 0.2138,
+      "median_neg": 0.2138,
+      "mean_pos": 0.2228,
+      "mean_neg": 0.2216,
+      "cliffs_delta": 0.012,
+      "p_two_sided": 0.878732
+    },
+    "nuis_frac_withdrawn_vs_none": {
+      "n_pos": 10,
+      "n_neg": 342,
+      "median_pos": 0.2401,
+      "median_neg": 0.213,
+      "mean_pos": 0.2473,
+      "mean_neg": 0.2211,
+      "cliffs_delta": 0.2316,
+      "p_two_sided": 0.212428
+    },
+    "nuis_frac_approved_vs_investigational": {
+      "n_pos": 272,
+      "n_neg": 80,
+      "median_pos": 0.2296,
+      "median_neg": 0.1719,
+      "mean_pos": 0.2309,
+      "mean_neg": 0.1911,
+      "cliffs_delta": 0.3083,
+      "p_two_sided": 2.8e-05
+    },
+    "approved_vs_investigational_qc_rms_adjusted": {
+      "n_parents": 352,
+      "n_approved": 272,
+      "n_investigational": 80,
+      "r2": 0.2252,
+      "raw_p": 2.8e-05,
+      "adj_p": 0.180079,
+      "resid_median_diff": 0.0159
+    },
+    "rms_lfc_safety_warning_vs_none": {
+      "n_pos": 75,
+      "n_neg": 277,
+      "median_pos": 0.9938,
+      "median_neg": 1.0406,
+      "mean_pos": 1.0495,
+      "mean_neg": 1.209,
+      "cliffs_delta": -0.0892,
+      "p_two_sided": 0.236206
+    },
+    "faers_ae_vs_nuis_frac_spearman": {
+      "n": 249,
+      "rho": 0.0981,
+      "p_two_sided": 0.122454
+    },
+    "faers_ae_vs_rms_lfc_spearman": {
+      "n": 249,
+      "rho": -0.1399,
+      "p_two_sided": 0.027292
+    },
+    "cytotoxic_ge5_lines_vs_safety_warning_fisher": {
+      "table_2x2": [
+        [
+          16,
+          67
+        ],
+        [
+          59,
+          210
+        ]
+      ],
+      "rate_in_group": 0.1928,
+      "rate_outside_group": 0.2193,
+      "odds_ratio": 0.85,
+      "p_two_sided": 0.6488
+    }
+  },
+  "tests_approved_parents_only": {
+    "nuis_frac_safety_warning_vs_none": {
+      "n_pos": 75,
+      "n_neg": 197,
+      "median_pos": 0.2159,
+      "median_neg": 0.2342,
+      "mean_pos": 0.2249,
+      "mean_neg": 0.2331,
+      "cliffs_delta": -0.0631,
+      "p_two_sided": 0.422028
+    },
+    "nuis_frac_black_box_vs_none": {
+      "n_pos": 68,
+      "n_neg": 204,
+      "median_pos": 0.2138,
+      "median_neg": 0.2342,
+      "mean_pos": 0.2228,
+      "mean_neg": 0.2336,
+      "cliffs_delta": -0.0834,
+      "p_two_sided": 0.303532
+    },
+    "nuis_frac_withdrawn_vs_none": {
+      "n_pos": 10,
+      "n_neg": 262,
+      "median_pos": 0.2401,
+      "median_neg": 0.2294,
+      "mean_pos": 0.2473,
+      "mean_neg": 0.2302,
+      "cliffs_delta": 0.1473,
+      "p_two_sided": 0.430416
+    },
+    "faers_ae_vs_nuis_frac_spearman": {
+      "n": 214,
+      "rho": -0.0868,
+      "p_two_sided": 0.205791
+    }
+  },
+  "tests_target_null_prism_killers": {
+    "n_parents_with_ge5_target_null_prism_lines": 87,
+    "kill_ge3_null_lines_vs_safety_warning_fisher": {
+      "table_2x2": [
+        [
+          3,
+          4
+        ],
+        [
+          30,
+          50
+        ]
+      ],
+      "rate_in_group": 0.4286,
+      "rate_outside_group": 0.375,
+      "odds_ratio": 1.25,
+      "p_two_sided": 1.0
+    },
+    "kill_ge1_null_lines_vs_safety_warning_fisher": {
+      "table_2x2": [
+        [
+          8,
+          24
+        ],
+        [
+          25,
+          30
+        ]
+      ],
+      "rate_in_group": 0.25,
+      "rate_outside_group": 0.4545,
+      "odds_ratio": 0.4,
+      "p_two_sided": 0.069583
+    },
+    "spotlight_target_null_killers_ge3": [
+      {
+        "drug": "Penfluridol",
+        "chembl_id": "CHEMBL47050",
+        "stratum": "B_globally_null_single",
+        "target_concordance": "discordant",
+        "mean_null_obs_prism_lfc": -0.9139,
+        "max_null_prism_cytotoxic_lines": 14,
+        "max_null_prism_measured": 31,
+        "n_union_null_1_0_prism_measured": 0,
+        "n_union_null_1_0_prism_cytotoxic": 0,
+        "median_union_null_1_0_prism_lfc": null,
+        "is_strict_union_null_killer_1_0": false,
+        "is_strict_union_null_killer_0_05": false,
+        "mean_nuis_frac": 0.2574,
+        "is_approved": true,
+        "has_bbox": false,
+        "has_withdrawn": false,
+        "faers_ae_count": 0.0,
+        "warning_classes": ""
+      },
+      {
+        "drug": "Pentamidine (isethionate)",
+        "chembl_id": "CHEMBL55",
+        "stratum": "B_globally_null_single",
+        "target_concordance": "discordant",
+        "mean_null_obs_prism_lfc": -0.609,
+        "max_null_prism_cytotoxic_lines": 11,
+        "max_null_prism_measured": 33,
+        "n_union_null_1_0_prism_measured": 0,
+        "n_union_null_1_0_prism_cytotoxic": 0,
+        "median_union_null_1_0_prism_lfc": null,
+        "is_strict_union_null_killer_1_0": false,
+        "is_strict_union_null_killer_0_05": false,
+        "mean_nuis_frac": 0.3011,
+        "is_approved": true,
+        "has_bbox": false,
+        "has_withdrawn": false,
+        "faers_ae_count": 68.0,
+        "warning_classes": ""
+      },
+      {
+        "drug": "Norepinephrine (hydrochloride)",
+        "chembl_id": "CHEMBL432",
+        "stratum": "C_multi_target_all_null",
+        "target_concordance": "partial_overlap",
+        "mean_null_obs_prism_lfc": -1.4766,
+        "max_null_prism_cytotoxic_lines": 5,
+        "max_null_prism_measured": 5,
+        "n_union_null_1_0_prism_measured": 3,
+        "n_union_null_1_0_prism_cytotoxic": 3,
+        "median_union_null_1_0_prism_lfc": -1.3515,
+        "is_strict_union_null_killer_1_0": false,
+        "is_strict_union_null_killer_0_05": false,
+        "mean_nuis_frac": 0.2435,
+        "is_approved": true,
+        "has_bbox": false,
+        "has_withdrawn": false,
+        "faers_ae_count": null,
+        "warning_classes": ""
+      },
+      {
+        "drug": "Piroxicam",
+        "chembl_id": "CHEMBL527",
+        "stratum": "C_multi_target_all_null",
+        "target_concordance": "exact_agree",
+        "mean_null_obs_prism_lfc": -0.9131,
+        "max_null_prism_cytotoxic_lines": 5,
+        "max_null_prism_measured": 14,
+        "n_union_null_1_0_prism_measured": 14,
+        "n_union_null_1_0_prism_cytotoxic": 5,
+        "median_union_null_1_0_prism_lfc": -0.865,
+        "is_strict_union_null_killer_1_0": true,
+        "is_strict_union_null_killer_0_05": false,
+        "mean_nuis_frac": 0.2238,
+        "is_approved": true,
+        "has_bbox": true,
+        "has_withdrawn": false,
+        "faers_ae_count": 39.0,
+        "warning_classes": "cardiotoxicity;gastrointestinal toxicity;neurotoxicity"
+      },
+      {
+        "drug": "Meloxicam",
+        "chembl_id": "CHEMBL599",
+        "stratum": "C_multi_target_all_null",
+        "target_concordance": "exact_agree",
+        "mean_null_obs_prism_lfc": -0.8038,
+        "max_null_prism_cytotoxic_lines": 4,
+        "max_null_prism_measured": 14,
+        "n_union_null_1_0_prism_measured": 14,
+        "n_union_null_1_0_prism_cytotoxic": 4,
+        "median_union_null_1_0_prism_lfc": -0.8091,
+        "is_strict_union_null_killer_1_0": true,
+        "is_strict_union_null_killer_0_05": false,
+        "mean_nuis_frac": 0.1939,
+        "is_approved": true,
+        "has_bbox": true,
+        "has_withdrawn": false,
+        "faers_ae_count": 57.0,
+        "warning_classes": "cardiotoxicity;gastrointestinal toxicity;neurotoxicity"
+      },
+      {
+        "drug": "Mozavaptan",
+        "chembl_id": "CHEMBL420762",
+        "stratum": "D_ubiquitous_or_mid_single",
+        "target_concordance": "partial_overlap",
+        "mean_null_obs_prism_lfc": 0.2784,
+        "max_null_prism_cytotoxic_lines": 3,
+        "max_null_prism_measured": 28,
+        "n_union_null_1_0_prism_measured": 27,
+        "n_union_null_1_0_prism_cytotoxic": 3,
+        "median_union_null_1_0_prism_lfc": 0.2647,
+        "is_strict_union_null_killer_1_0": false,
+        "is_strict_union_null_killer_0_05": false,
+        "mean_nuis_frac": 0.2743,
+        "is_approved": true,
+        "has_bbox": false,
+        "has_withdrawn": false,
+        "faers_ae_count": 0.0,
+        "warning_classes": ""
+      },
+      {
+        "drug": "Quinidine (15% dihydroquinidine)",
+        "chembl_id": "CHEMBL1294",
+        "stratum": "D_ubiquitous_or_mid_single",
+        "target_concordance": "partial_overlap",
+        "mean_null_obs_prism_lfc": -0.4166,
+        "max_null_prism_cytotoxic_lines": 3,
+        "max_null_prism_measured": 20,
+        "n_union_null_1_0_prism_measured": 0,
+        "n_union_null_1_0_prism_cytotoxic": 0,
+        "median_union_null_1_0_prism_lfc": null,
+        "is_strict_union_null_killer_1_0": false,
+        "is_strict_union_null_killer_0_05": false,
+        "mean_nuis_frac": 0.2611,
+        "is_approved": true,
+        "has_bbox": true,
+        "has_withdrawn": false,
+        "faers_ae_count": 15.0,
+        "warning_classes": "cardiotoxicity"
+      }
+    ]
+  },
+  "supplementary_table_s2_path": "results/validation/Supplementary_Table_S2_pan_atlas_moadecomp.csv",
+  "n_rows_supplementary_table_s2": 379
+}

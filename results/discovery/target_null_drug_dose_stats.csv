@@ -1,0 +1,1138 @@
+drug,dose_uM,stratum,targets,n_null_lines,n_high_lines,median_null_degs,median_high_degs,median_all_degs,median_null_rms_lfc,median_high_rms_lfc,null_to_high_rms_ratio,plates,n_wells
+(R)-Verapamil (hydrochloride),0.05,A_contrastive_single,ABCB1,33,6,643.0,771.5,682.0,0.3579,0.36782,0.973,plate4,1
+(R)-Verapamil (hydrochloride),0.5,A_contrastive_single,ABCB1,33,6,1060.0,1042.0,1060.0,0.58087,0.98997,0.5868,plate5,1
+(R)-Verapamil (hydrochloride),5.0,A_contrastive_single,ABCB1,33,6,521.0,841.0,597.0,0.29884,0.31622,0.945,plate14;plate6,2
+(S)-Crizotinib,0.05,D_ubiquitous_or_mid_single,NUDT1,0,47,,1376.0,1376.0,,0.46904,,plate7,1
+(S)-Crizotinib,0.5,D_ubiquitous_or_mid_single,NUDT1,0,47,,522.0,522.0,,0.37361,,plate8,1
+(S)-Crizotinib,5.0,D_ubiquitous_or_mid_single,NUDT1,0,47,,1049.0,1049.0,,0.56666,,plate9,1
+18β-Glycyrrhetinic acid,0.05,unannotated,,0,0,,,,,,,plate4,1
+18β-Glycyrrhetinic acid,0.5,unannotated,,0,0,,,,,,,plate5,1
+18β-Glycyrrhetinic acid,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+4EGI-1,0.05,D_ubiquitous_or_mid_single,EIF4E,0,47,,732.0,732.0,,0.40927,,plate1,1
+4EGI-1,0.5,D_ubiquitous_or_mid_single,EIF4E,0,47,,1233.0,1233.0,,0.43961,,plate2,1
+4EGI-1,5.0,D_ubiquitous_or_mid_single,EIF4E,0,47,,1606.0,1606.0,,1.44518,,plate3,1
+5-Azacytidine,0.05,D_ubiquitous_or_mid_single,DNMT1,0,47,,904.0,904.0,,0.42639,,plate10,1
+5-Azacytidine,0.5,D_ubiquitous_or_mid_single,DNMT1,0,47,,1457.0,1457.0,,0.63146,,plate11,1
+5-Azacytidine,5.0,D_ubiquitous_or_mid_single,DNMT1,0,47,,1692.0,1692.0,,0.5606,,plate12,1
+5-Fluorouracil,0.05,D_ubiquitous_or_mid_single,TYMS,0,47,,679.0,679.0,,0.47483,,plate10,1
+5-Fluorouracil,0.5,D_ubiquitous_or_mid_single,TYMS,0,47,,1607.0,1607.0,,0.52621,,plate11,1
+5-Fluorouracil,5.0,D_ubiquitous_or_mid_single,TYMS,0,47,,706.0,706.0,,0.38454,,plate12,1
+8-Hydroxyquinoline,0.05,unannotated,,0,0,,,,,,,plate4,1
+8-Hydroxyquinoline,0.5,unannotated,,0,0,,,,,,,plate5,1
+8-Hydroxyquinoline,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+9-ING-41,0.05,D_ubiquitous_or_mid_single,GSK3B,0,43,,606.0,616.0,,0.36234,,plate1,1
+9-ING-41,0.5,D_ubiquitous_or_mid_single,GSK3B,0,43,,1496.0,1496.0,,0.81986,,plate2,1
+9-ING-41,5.0,D_ubiquitous_or_mid_single,GSK3B,0,43,,914.0,938.0,,0.3986,,plate3,1
+APTO-253,0.05,E_multi_target_expressed,MYC;KLF4,0,19,,873.0,822.0,,0.39144,,plate1,1
+APTO-253,0.5,E_multi_target_expressed,MYC;KLF4,0,19,,834.0,831.0,,0.3512,,plate2,1
+APTO-253,5.0,E_multi_target_expressed,MYC;KLF4,0,19,,1000.0,1000.0,,0.57897,,plate3,1
+AT7519,0.05,E_multi_target_expressed,CDK2;CDK4;CDK5;CDK6;CDK9;CDK1;CDK7;GSK3B,0,17,,627.0,702.0,,0.40791,,plate1,1
+AT7519,0.5,E_multi_target_expressed,CDK2;CDK4;CDK5;CDK6;CDK9;CDK1;CDK7;GSK3B,0,17,,807.0,815.0,,0.35878,,plate2,1
+AT7519,5.0,E_multi_target_expressed,CDK2;CDK4;CDK5;CDK6;CDK9;CDK1;CDK7;GSK3B,0,17,,1037.0,1027.0,,0.7217,,plate3,1
+AZD-7648,0.05,D_ubiquitous_or_mid_single,PRKDC,0,47,,845.0,845.0,,0.3722,,plate1,1
+AZD-7648,0.5,D_ubiquitous_or_mid_single,PRKDC,0,47,,972.0,972.0,,0.56108,,plate2,1
+AZD-7648,5.0,D_ubiquitous_or_mid_single,PRKDC,0,47,,1809.0,1809.0,,1.22901,,plate3,1
+AZD-8055,0.05,D_ubiquitous_or_mid_single,MTOR,0,43,,924.0,933.0,,0.39315,,plate1,1
+AZD-8055,0.5,D_ubiquitous_or_mid_single,MTOR,0,43,,946.0,963.0,,0.40625,,plate2,1
+AZD-8055,5.0,D_ubiquitous_or_mid_single,MTOR,0,43,,1813.0,1813.0,,0.71373,,plate3,1
+AZD1390,0.05,D_ubiquitous_or_mid_single,ATM,0,27,,903.0,942.0,,0.41848,,plate1,1
+AZD1390,0.5,D_ubiquitous_or_mid_single,ATM,0,27,,717.0,708.0,,0.4084,,plate2,1
+AZD1390,5.0,D_ubiquitous_or_mid_single,ATM,0,27,,1209.0,1261.0,,2.29045,,plate3,1
+AZD2858,0.05,E_multi_target_expressed,GSK3B;GSK3A,0,43,,978.0,992.0,,0.42835,,plate1,1
+AZD2858,0.5,E_multi_target_expressed,GSK3B;GSK3A,0,43,,272.0,280.0,,3.73464,,plate2,1
+AZD2858,5.0,E_multi_target_expressed,GSK3B;GSK3A,0,43,,946.0,1026.0,,2.4583,,plate3,1
+Abemaciclib,0.05,E_multi_target_expressed,CDK4;CDK6,0,17,,878.0,950.0,,0.39309,,plate1;plate13,2
+Abemaciclib,0.5,E_multi_target_expressed,CDK4;CDK6,0,17,,1273.0,1482.0,,0.45811,,plate2,1
+Abemaciclib,5.0,E_multi_target_expressed,CDK4;CDK6,0,17,,3729.0,3414.0,,1.08484,,plate3,1
+Abiraterone acetate,0.05,B_globally_null_single,CYP17A1,47,0,735.0,,735.0,0.37642,,,plate10,1
+Abiraterone acetate,0.5,B_globally_null_single,CYP17A1,47,0,1079.0,,1079.0,0.39695,,,plate11,1
+Abiraterone acetate,5.0,B_globally_null_single,CYP17A1,47,0,742.0,,742.0,0.36433,,,plate12,1
+Acetazolamide,0.05,unannotated,,0,0,,,,,,,plate10,1
+Acetazolamide,0.5,unannotated,,0,0,,,,,,,plate11,1
+Acetazolamide,5.0,unannotated,,0,0,,,,,,,plate12,1
+Acetohexamide,0.05,unannotated,,0,0,,,,,,,plate4,1
+Acetohexamide,0.5,unannotated,,0,0,,,,,,,plate5,1
+Acetohexamide,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Adagrasib,0.05,D_ubiquitous_or_mid_single,KRAS,0,25,,118.0,106.0,,0.16439,,plate1;plate10;plate11;plate12;plate13;plate14;plate2;plate3;plate4;plate5;plate6;plate7;plate8;plate9,16
+Adagrasib,0.5,D_ubiquitous_or_mid_single,KRAS,0,25,,993.0,949.0,,0.46817,,plate8,1
+Adagrasib,5.0,D_ubiquitous_or_mid_single,KRAS,0,25,,1197.0,1225.0,,0.51702,,plate9,1
+Adenine,0.05,unannotated,,0,0,,,,,,,plate4,1
+Adenine,0.5,unannotated,,0,0,,,,,,,plate5,1
+Adenine,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Adenosine,0.05,E_multi_target_expressed,ADORA1;ADORA2A;ADORA2B;ADORA3,1,0,856.0,,612.0,0.38317,,,plate4,1
+Adenosine,0.5,E_multi_target_expressed,ADORA1;ADORA2A;ADORA2B;ADORA3,1,0,975.0,,871.0,0.35538,,,plate5,1
+Adenosine,5.0,E_multi_target_expressed,ADORA1;ADORA2A;ADORA2B;ADORA3,1,0,1076.0,,1131.0,0.338,,,plate14;plate6,2
+Afatinib,0.05,E_multi_target_expressed,EGFR;ERBB2,0,26,,593.0,548.0,,0.28961,,plate1;plate13;plate7,3
+Afatinib,0.5,E_multi_target_expressed,EGFR;ERBB2,0,26,,166.0,153.0,,0.19814,,plate13;plate2;plate8,3
+Afatinib,5.0,E_multi_target_expressed,EGFR;ERBB2,0,26,,1015.5,954.0,,0.33082,,plate13;plate3;plate9,3
+Aliskiren,0.05,B_globally_null_single,REN,45,0,619.0,,619.0,0.3547,,,plate4,1
+Aliskiren,0.5,B_globally_null_single,REN,45,0,872.0,,902.0,0.43105,,,plate5,1
+Aliskiren,5.0,B_globally_null_single,REN,45,0,735.0,,735.0,0.32574,,,plate14;plate6,2
+Allantoin,0.05,unannotated,,0,0,,,,,,,plate4,1
+Allantoin,0.5,unannotated,,0,0,,,,,,,plate5,1
+Allantoin,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Allopurinol,0.05,D_ubiquitous_or_mid_single,XDH,36,1,1706.0,90.0,1680.0,0.45417,20.10001,0.0226,plate10,1
+Allopurinol,0.5,D_ubiquitous_or_mid_single,XDH,36,1,1339.5,234.0,1340.0,0.46538,21.65594,0.0215,plate11,1
+Allopurinol,5.0,D_ubiquitous_or_mid_single,XDH,36,1,707.5,163.0,704.0,0.32648,21.16793,0.0154,plate12,1
+Almonertinib (hydrochloride),0.05,D_ubiquitous_or_mid_single,EGFR,3,30,444.0,540.5,490.0,0.54483,0.39411,1.3824,plate4,1
+Almonertinib (hydrochloride),0.5,D_ubiquitous_or_mid_single,EGFR,3,30,887.0,1009.0,956.0,0.65969,0.45003,1.4659,plate5,1
+Almonertinib (hydrochloride),5.0,D_ubiquitous_or_mid_single,EGFR,3,30,517.0,678.0,685.0,0.34142,0.34394,0.9927,plate14;plate6,2
+Almonertinib (mesylate),0.05,D_ubiquitous_or_mid_single,EGFR,3,30,826.0,899.5,832.0,0.38138,0.37092,1.0282,plate13;plate7,2
+Almonertinib (mesylate),0.5,D_ubiquitous_or_mid_single,EGFR,3,30,1174.0,1086.5,1028.0,0.35961,0.3712,0.9688,plate13;plate8,2
+Almonertinib (mesylate),5.0,D_ubiquitous_or_mid_single,EGFR,3,30,1546.0,1348.0,1307.0,0.42779,0.39588,1.0806,plate13;plate9,2
+Alpelisib,0.05,D_ubiquitous_or_mid_single,PIK3CA,0,4,,595.5,584.0,,0.58272,,plate1,1
+Alpelisib,0.5,D_ubiquitous_or_mid_single,PIK3CA,0,4,,930.5,999.0,,0.42447,,plate2,1
+Alpelisib,5.0,D_ubiquitous_or_mid_single,PIK3CA,0,4,,1300.0,1690.0,,2.18093,,plate3,1
+Altretamine,0.05,unannotated,,0,0,,,,,,,plate7,1
+Altretamine,0.5,unannotated,,0,0,,,,,,,plate8,1
+Altretamine,5.0,unannotated,,0,0,,,,,,,plate9,1
+Amsacrine,0.05,D_ubiquitous_or_mid_single,TOP2A,0,47,,768.0,768.0,,0.34839,,plate4,1
+Amsacrine,0.5,D_ubiquitous_or_mid_single,TOP2A,0,47,,1821.0,1821.0,,0.43582,,plate5,1
+Amsacrine,5.0,D_ubiquitous_or_mid_single,TOP2A,0,47,,1617.0,1617.0,,0.41019,,plate14;plate6,2
+Anastrozole,0.05,B_globally_null_single,CYP19A1,46,0,795.0,,796.0,0.34719,,,plate1,1
+Anastrozole,0.5,B_globally_null_single,CYP19A1,46,0,894.0,,885.0,0.35312,,,plate2,1
+Anastrozole,5.0,B_globally_null_single,CYP19A1,46,0,1089.5,,1066.0,0.60998,,,plate3,1
+Anethole trithione,0.05,unannotated,,0,0,,,,,,,plate4,1
+Anethole trithione,0.5,unannotated,,0,0,,,,,,,plate5,1
+Anethole trithione,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Apalutamide,0.05,D_ubiquitous_or_mid_single,AR,33,0,1161.0,,1182.0,0.67149,,,plate7,1
+Apalutamide,0.5,D_ubiquitous_or_mid_single,AR,33,0,515.0,,526.0,0.30789,,,plate8,1
+Apalutamide,5.0,D_ubiquitous_or_mid_single,AR,33,0,722.0,,720.0,0.55081,,,plate9,1
+Aprepitant,0.05,B_globally_null_single,TACR1,46,0,1678.0,,1670.0,0.53229,,,plate10,1
+Aprepitant,0.5,B_globally_null_single,TACR1,46,0,1347.0,,1341.0,0.49724,,,plate11,1
+Aprepitant,5.0,B_globally_null_single,TACR1,46,0,855.0,,846.0,0.39181,,,plate12,1
+Arbutin,0.05,E_multi_target_expressed,MYC;KLF4,0,19,,876.0,934.0,,0.58659,,plate7,1
+Arbutin,0.5,E_multi_target_expressed,MYC;KLF4,0,19,,1173.0,1173.0,,0.45994,,plate8,1
+Arbutin,5.0,E_multi_target_expressed,MYC;KLF4,0,19,,1326.0,1224.0,,0.55772,,plate9,1
+Artemether,0.05,unannotated,,0,0,,,,,,,plate10,1
+Artemether,0.5,unannotated,,0,0,,,,,,,plate11,1
+Artemether,5.0,unannotated,,0,0,,,,,,,plate12,1
+Artesunate,0.05,unannotated,,0,0,,,,,,,plate4,1
+Artesunate,0.5,unannotated,,0,0,,,,,,,plate5,1
+Artesunate,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Asciminib,0.05,D_ubiquitous_or_mid_single,ABL1,0,39,,1624.0,1624.0,,0.6417,,plate10,1
+Asciminib,0.5,D_ubiquitous_or_mid_single,ABL1,0,39,,1790.0,1746.0,,0.4829,,plate11,1
+Asciminib,5.0,D_ubiquitous_or_mid_single,ABL1,0,39,,803.0,803.0,,0.44663,,plate12,1
+Aspirin,0.05,C_multi_target_all_null,PTGS1;PTGS2,20,0,729.5,,811.0,0.39224,,,plate10,1
+Aspirin,0.5,C_multi_target_all_null,PTGS1;PTGS2,20,0,1442.5,,1545.0,0.56834,,,plate11,1
+Aspirin,5.0,C_multi_target_all_null,PTGS1;PTGS2,20,0,540.0,,578.0,0.36472,,,plate12,1
+Ataluren,0.05,B_globally_null_single,CFTR,42,3,920.0,1065.0,965.0,0.41707,0.37763,1.1044,plate10,1
+Ataluren,0.5,B_globally_null_single,CFTR,42,3,901.5,1023.0,918.0,0.48619,0.40877,1.1894,plate11,1
+Ataluren,5.0,B_globally_null_single,CFTR,42,3,628.0,746.0,630.0,0.32551,0.30934,1.0523,plate12,1
+Atazanavir (sulfate),0.05,B_globally_null_single,CYP3A4,47,0,1043.0,,1043.0,0.42729,,,plate10,1
+Atazanavir (sulfate),0.5,B_globally_null_single,CYP3A4,47,0,1613.0,,1613.0,0.62654,,,plate11,1
+Atazanavir (sulfate),5.0,B_globally_null_single,CYP3A4,47,0,802.0,,802.0,0.38929,,,plate12,1
+Auranofin,0.05,E_multi_target_expressed,TXNRD1;TXNRD2,0,39,,900.0,900.0,,0.46697,,plate10,1
+Auranofin,0.5,E_multi_target_expressed,TXNRD1;TXNRD2,0,39,,2130.0,2211.0,,0.57719,,plate11,1
+Auranofin,5.0,E_multi_target_expressed,TXNRD1;TXNRD2,0,39,,4461.0,4526.0,,1.25808,,plate12,1
+Azithromycin (hydrate),0.05,unannotated,,0,0,,,,,,,plate4,1
+Azithromycin (hydrate),0.5,unannotated,,0,0,,,,,,,plate5,1
+Azithromycin (hydrate),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+BAY1125976,0.05,E_multi_target_expressed,AKT1;AKT2;AKT3,0,15,,933.0,993.0,,0.46031,,plate1,1
+BAY1125976,0.5,E_multi_target_expressed,AKT1;AKT2;AKT3,0,15,,1017.0,1039.0,,0.93302,,plate2,1
+BAY1125976,5.0,E_multi_target_expressed,AKT1;AKT2;AKT3,0,15,,1909.0,2336.0,,0.59218,,plate3,1
+BI-3406,0.05,E_multi_target_expressed,KRAS;SOS1,0,3,,1025.0,859.0,,0.41316,,plate1,1
+BI-3406,0.5,E_multi_target_expressed,KRAS;SOS1,0,3,,1641.0,1209.0,,0.44497,,plate2,1
+BI-3406,5.0,E_multi_target_expressed,KRAS;SOS1,0,3,,2530.0,1751.0,,0.59059,,plate3,1
+BI-78D3,0.05,unannotated,,0,0,,,,,,,plate1,1
+BI-78D3,0.5,unannotated,,0,0,,,,,,,plate2,1
+BI-78D3,5.0,unannotated,,0,0,,,,,,,plate3,1
+Baicalin,0.05,unannotated,,0,0,,,,,,,plate4,1
+Baicalin,0.5,unannotated,,0,0,,,,,,,plate5,1
+Baicalin,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Balsalazide (sodium hydrate),0.05,E_multi_target_expressed,IL6;STAT3,0,11,,626.0,645.0,,0.37678,,plate4,1
+Balsalazide (sodium hydrate),0.5,E_multi_target_expressed,IL6;STAT3,0,11,,977.0,1008.0,,0.36902,,plate5,1
+Balsalazide (sodium hydrate),5.0,E_multi_target_expressed,IL6;STAT3,0,11,,620.0,622.0,,0.32403,,plate14;plate6,2
+Belinostat,0.05,D_ubiquitous_or_mid_single,HDAC6,0,38,,1144.0,1135.0,,0.50071,,plate10,1
+Belinostat,0.5,D_ubiquitous_or_mid_single,HDAC6,0,38,,2824.0,2827.0,,1.49366,,plate11,1
+Belinostat,5.0,D_ubiquitous_or_mid_single,HDAC6,0,38,,6337.0,6347.0,,1.28094,,plate12,1
+Belumosudil,0.05,E_multi_target_expressed,ROCK2;ROCK1,0,20,,929.0,975.0,,0.37539,,plate13;plate7,2
+Belumosudil,0.5,E_multi_target_expressed,ROCK2;ROCK1,0,20,,1109.0,1094.0,,0.37484,,plate13;plate8,2
+Belumosudil,5.0,E_multi_target_expressed,ROCK2;ROCK1,0,20,,898.5,953.0,,0.52947,,plate13;plate9,2
+Belumosudil (mesylate),0.05,E_multi_target_expressed,ROCK2;ROCK1,0,20,,796.0,816.0,,0.4102,,plate1,1
+Belumosudil (mesylate),0.5,E_multi_target_expressed,ROCK2;ROCK1,0,20,,570.0,710.0,,0.35713,,plate2,1
+Belumosudil (mesylate),5.0,E_multi_target_expressed,ROCK2;ROCK1,0,20,,1585.5,1592.0,,1.0852,,plate3,1
+Belzutifan,0.05,D_ubiquitous_or_mid_single,EPAS1,4,25,257.0,181.0,181.0,15.6648,15.37948,1.0186,plate1,1
+Belzutifan,0.5,D_ubiquitous_or_mid_single,EPAS1,4,27,327.5,492.0,444.0,0.4727,0.3421,1.3818,plate2,1
+Belzutifan,5.0,D_ubiquitous_or_mid_single,EPAS1,4,27,2152.5,2118.0,2096.0,2.22305,1.59133,1.397,plate3,1
+Bendamustine,0.05,unannotated,,0,0,,,,,,,plate7,1
+Bendamustine,0.5,unannotated,,0,0,,,,,,,plate8,1
+Bendamustine,5.0,unannotated,,0,0,,,,,,,plate9,1
+Benproperine (phosphate),0.05,D_ubiquitous_or_mid_single,ARPC2,0,47,,1111.0,1111.0,,0.48836,,plate7,1
+Benproperine (phosphate),0.5,D_ubiquitous_or_mid_single,ARPC2,0,47,,1015.0,1015.0,,0.45453,,plate8,1
+Benproperine (phosphate),5.0,D_ubiquitous_or_mid_single,ARPC2,0,47,,1253.0,1253.0,,0.72617,,plate9,1
+Bentamapimod,0.05,E_multi_target_expressed,MAPK8;MAPK9;MAPK10,0,0,,,499.0,,,,plate1,1
+Bentamapimod,0.5,E_multi_target_expressed,MAPK8;MAPK9;MAPK10,0,0,,,574.0,,,,plate2,1
+Bentamapimod,5.0,E_multi_target_expressed,MAPK8;MAPK9;MAPK10,0,0,,,812.0,,,,plate3,1
+Benztropine (mesylate),0.05,unannotated,,0,0,,,,,,,plate10,1
+Benztropine (mesylate),0.5,unannotated,,0,0,,,,,,,plate11,1
+Benztropine (mesylate),5.0,unannotated,,0,0,,,,,,,plate12,1
+Berbamine,0.05,B_globally_null_single,CACNA1C,38,1,855.5,166.0,911.0,0.37522,7.76921,0.0483,plate4,1
+Berbamine,0.5,B_globally_null_single,CACNA1C,38,1,280.0,47.0,276.0,0.23325,4.27825,0.0545,plate13;plate5,2
+Berbamine,5.0,B_globally_null_single,CACNA1C,38,1,464.5,92.0,459.0,0.29669,2.68827,0.1104,plate14;plate6,2
+Berbamine (dihydrochloride),0.05,unannotated,,0,0,,,,,,,plate13;plate7,2
+Berbamine (dihydrochloride),0.5,unannotated,,0,0,,,,,,,plate13;plate8,2
+Berbamine (dihydrochloride),5.0,unannotated,,0,0,,,,,,,plate13;plate9,2
+Berberine (chloride hydrate),0.05,unannotated,,0,0,,,,,,,plate4,1
+Berberine (chloride hydrate),0.5,unannotated,,0,0,,,,,,,plate5,1
+Berberine (chloride hydrate),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Bergenin,0.05,unannotated,,0,0,,,,,,,plate4,1
+Bergenin,0.5,unannotated,,0,0,,,,,,,plate5,1
+Bergenin,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Bestatin,0.05,A_contrastive_single,ANPEP,26,10,991.5,1040.5,986.0,0.88873,0.59733,1.4878,plate7,1
+Bestatin,0.5,A_contrastive_single,ANPEP,26,10,1099.0,1171.0,1121.0,0.39367,0.38017,1.0355,plate8,1
+Bestatin,5.0,A_contrastive_single,ANPEP,26,10,1140.5,1219.0,1182.0,0.54192,0.47595,1.1386,plate9,1
+Bestatin (hydrochloride),0.05,unannotated,,0,0,,,,,,,plate10,1
+Bestatin (hydrochloride),0.5,unannotated,,0,0,,,,,,,plate11,1
+Bestatin (hydrochloride),5.0,unannotated,,0,0,,,,,,,plate12,1
+Betamethasone dipropionate,0.05,A_contrastive_single,NR3C1,12,25,763.5,1739.0,915.0,1.06461,1.0644,1.0002,plate7,1
+Betamethasone dipropionate,0.5,A_contrastive_single,NR3C1,12,25,693.5,1640.0,1123.0,0.58382,0.83812,0.6966,plate8,1
+Betamethasone dipropionate,5.0,A_contrastive_single,NR3C1,12,25,1305.0,2263.0,1635.0,0.59386,0.72089,0.8238,plate9,1
+Bexarotene,0.05,E_multi_target_expressed,RXRA;RXRB;RXRG,0,0,,,1177.0,,,,plate10,1
+Bexarotene,0.5,E_multi_target_expressed,RXRA;RXRB;RXRG,0,0,,,1671.0,,,,plate11,1
+Bexarotene,5.0,E_multi_target_expressed,RXRA;RXRB;RXRG,0,0,,,994.0,,,,plate12,1
+Bicalutamide,0.05,D_ubiquitous_or_mid_single,AR,33,0,452.0,,453.0,0.32652,,,plate10,1
+Bicalutamide,0.5,D_ubiquitous_or_mid_single,AR,33,0,1192.0,,1218.0,0.49898,,,plate11,1
+Bicalutamide,5.0,D_ubiquitous_or_mid_single,AR,33,0,388.0,,388.0,0.29163,,,plate12,1
+Bimatoprost,0.05,unannotated,,0,0,,,,,,,plate4,1
+Bimatoprost,0.5,unannotated,,0,0,,,,,,,plate5,1
+Bimatoprost,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Bimiralisib,0.05,E_multi_target_expressed,PIK3CA;PIK3CB;MTOR,0,0,,,947.0,,,,plate1,1
+Bimiralisib,0.5,E_multi_target_expressed,PIK3CA;PIK3CB;MTOR,0,0,,,1456.0,,,,plate2,1
+Bimiralisib,5.0,E_multi_target_expressed,PIK3CA;PIK3CB;MTOR,0,0,,,3243.0,,,,plate3,1
+Binimetinib,0.05,E_multi_target_expressed,MAP2K1;MAP2K2,0,47,,792.0,792.0,,0.33902,,plate1;plate10,2
+Binimetinib,0.5,E_multi_target_expressed,MAP2K1;MAP2K2,0,47,,1262.0,1262.0,,0.4348,,plate11;plate2,2
+Binimetinib,5.0,E_multi_target_expressed,MAP2K1;MAP2K2,0,47,,1571.0,1571.0,,0.44308,,plate12;plate3,2
+Bisoprolol (hemifumarate),0.05,B_globally_null_single,ADRB1,41,0,1752.0,,1752.0,0.82255,,,plate7,1
+Bisoprolol (hemifumarate),0.5,B_globally_null_single,ADRB1,41,0,1312.0,,1312.0,0.74237,,,plate8,1
+Bisoprolol (hemifumarate),5.0,B_globally_null_single,ADRB1,41,0,919.0,,909.0,0.62308,,,plate9,1
+Bortezomib,0.05,D_ubiquitous_or_mid_single,PSMB5,0,47,,3508.0,3508.0,,1.05879,,plate1,1
+Bortezomib,0.5,D_ubiquitous_or_mid_single,PSMB5,0,47,,2266.0,2266.0,,0.60062,,plate2,1
+Bortezomib,5.0,D_ubiquitous_or_mid_single,PSMB5,0,47,,2781.0,2781.0,,4.7686,,plate3,1
+Bosentan (hydrate),0.05,C_multi_target_all_null,EDNRA;EDNRB,35,0,1716.0,,1749.0,0.80313,,,plate7,1
+Bosentan (hydrate),0.5,C_multi_target_all_null,EDNRA;EDNRB,35,0,1583.0,,1623.0,0.49429,,,plate8,1
+Bosentan (hydrate),5.0,C_multi_target_all_null,EDNRA;EDNRB,35,0,1308.0,,1226.0,1.54298,,,plate9,1
+Brimonidine,0.05,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,0,740.0,,622.0,0.35264,,,plate10,1
+Brimonidine,0.5,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,0,1281.0,,1226.0,0.57841,,,plate11,1
+Brimonidine,5.0,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,0,296.0,,320.0,0.28521,,,plate12,1
+Brivudine,0.05,unannotated,,0,0,,,,,,,plate1,1
+Brivudine,0.5,unannotated,,0,0,,,,,,,plate2,1
+Brivudine,5.0,unannotated,,0,0,,,,,,,plate3,1
+Budesonide,0.05,A_contrastive_single,NR3C1,12,25,1147.5,2419.0,1482.0,0.54863,0.66602,0.8238,plate10,1
+Budesonide,0.5,A_contrastive_single,NR3C1,12,25,1165.5,2377.0,1472.0,0.57411,0.68047,0.8437,plate11,1
+Budesonide,5.0,A_contrastive_single,NR3C1,12,25,816.5,1631.0,1111.0,0.39485,0.58614,0.6736,plate12,1
+Busulfan,0.05,unannotated,,0,0,,,,,,,plate4,1
+Busulfan,0.5,unannotated,,0,0,,,,,,,plate5,1
+Busulfan,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+CP21R7,0.05,E_multi_target_expressed,GSK3B;PRKCA,0,19,,706.0,706.0,,0.41591,,plate1,1
+CP21R7,0.5,E_multi_target_expressed,GSK3B;PRKCA,0,19,,799.0,808.0,,0.4801,,plate2,1
+CP21R7,5.0,E_multi_target_expressed,GSK3B;PRKCA,0,19,,876.0,880.0,,0.85712,,plate3,1
+Cabozantinib (S-malate),0.05,E_multi_target_expressed,MET;KDR;AXL,3,0,307.0,,482.0,0.59534,,,plate10,1
+Cabozantinib (S-malate),0.5,E_multi_target_expressed,MET;KDR;AXL,3,0,485.0,,964.0,1.06868,,,plate11,1
+Cabozantinib (S-malate),5.0,E_multi_target_expressed,MET;KDR;AXL,3,0,1211.0,,1435.0,0.39454,,,plate12,1
+Canagliflozin,0.05,B_globally_null_single,SLC5A2,41,0,1780.0,,1703.0,1.20098,,,plate7,1
+Canagliflozin,0.5,B_globally_null_single,SLC5A2,41,0,1056.0,,1049.0,0.46642,,,plate8,1
+Canagliflozin,5.0,B_globally_null_single,SLC5A2,41,0,805.0,,805.0,1.0281,,,plate9,1
+Canagliflozin (hemihydrate),0.05,B_globally_null_single,SLC5A2,41,0,908.0,,908.0,0.53506,,,plate10,1
+Canagliflozin (hemihydrate),0.5,B_globally_null_single,SLC5A2,41,0,1209.0,,1209.0,1.33828,,,plate11,1
+Canagliflozin (hemihydrate),5.0,B_globally_null_single,SLC5A2,41,0,488.0,,488.0,0.29163,,,plate12,1
+Capivasertib,0.05,E_multi_target_expressed,AKT1;AKT2;AKT3;RPS6KB1;PRKACA;ROCK2;ROCK1,0,6,,598.0,706.0,,0.45406,,plate1,1
+Capivasertib,0.5,E_multi_target_expressed,AKT1;AKT2;AKT3;RPS6KB1;PRKACA;ROCK2;ROCK1,0,6,,722.0,844.0,,0.35479,,plate2,1
+Capivasertib,5.0,E_multi_target_expressed,AKT1;AKT2;AKT3;RPS6KB1;PRKACA;ROCK2;ROCK1,0,6,,1264.5,1218.0,,1.57129,,plate3,1
+Capmatinib,0.05,D_ubiquitous_or_mid_single,MET,4,37,476.0,755.0,713.0,2.2958,0.41608,5.5177,plate1,1
+Capmatinib,0.5,D_ubiquitous_or_mid_single,MET,4,37,635.5,934.0,822.0,0.58437,0.34515,1.6931,plate2,1
+Capmatinib,5.0,D_ubiquitous_or_mid_single,MET,4,37,1064.5,1544.0,1529.0,5.97136,1.15414,5.1739,plate3,1
+Captopril,0.05,D_ubiquitous_or_mid_single,ACE,26,0,875.0,,911.0,0.37704,,,plate10;plate13,2
+Captopril,0.5,D_ubiquitous_or_mid_single,ACE,26,0,1419.5,,1458.0,0.48029,,,plate11,1
+Captopril,5.0,D_ubiquitous_or_mid_single,ACE,26,0,775.5,,780.0,0.3898,,,plate12,1
+Carbamazepine,0.05,unannotated,,0,0,,,,,,,plate10,1
+Carbamazepine,0.5,unannotated,,0,0,,,,,,,plate11,1
+Carbamazepine,5.0,unannotated,,0,0,,,,,,,plate12,1
+Carbidopa (monohydrate),0.05,A_contrastive_single,AHR,7,22,358.0,678.0,636.0,0.3858,0.40675,0.9485,plate13,1
+Carbidopa (monohydrate),0.5,A_contrastive_single,AHR,7,22,589.0,917.0,802.0,0.57863,0.48936,1.1824,plate13,1
+Carbidopa (monohydrate),5.0,A_contrastive_single,AHR,7,22,779.0,1159.5,1025.0,0.46917,0.47893,0.9796,plate13,1
+Celecoxib,0.05,A_contrastive_single,PTGS2,23,7,640.0,655.0,646.0,0.4946,0.53108,0.9313,plate1,1
+Celecoxib,0.5,A_contrastive_single,PTGS2,23,7,1034.0,967.0,1022.0,0.61424,0.64254,0.956,plate2,1
+Celecoxib,5.0,A_contrastive_single,PTGS2,23,7,1114.0,920.0,1106.0,0.93139,1.67358,0.5565,plate3,1
+Cepharanthine,0.05,C_multi_target_all_null,CYP3A4;CYP2E1;CYP2C9,28,0,830.0,,845.0,0.37571,,,plate4,1
+Cepharanthine,0.5,C_multi_target_all_null,CYP3A4;CYP2E1;CYP2C9,28,0,1185.0,,1120.0,0.56075,,,plate5,1
+Cepharanthine,5.0,C_multi_target_all_null,CYP3A4;CYP2E1;CYP2C9,28,0,1914.5,,1853.0,0.46552,,,plate14;plate6,2
+Chlorhexidine (diacetate),0.05,unannotated,,0,0,,,,,,,plate4,1
+Chlorhexidine (diacetate),0.5,unannotated,,0,0,,,,,,,plate13;plate5,2
+Chlorhexidine (diacetate),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Ciclopirox,0.05,unannotated,,0,0,,,,,,,plate4,1
+Ciclopirox,0.5,unannotated,,0,0,,,,,,,plate5,1
+Ciclopirox,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Cilostazol,0.05,D_ubiquitous_or_mid_single,PDE3A,37,0,1863.0,,1815.0,0.74559,,,plate7,1
+Cilostazol,0.5,D_ubiquitous_or_mid_single,PDE3A,37,0,1343.0,,1343.0,0.42175,,,plate8,1
+Cilostazol,5.0,D_ubiquitous_or_mid_single,PDE3A,37,0,1422.0,,1292.0,0.48717,,,plate9,1
+Cinacalcet,0.05,B_globally_null_single,CASR,47,0,813.0,,813.0,0.49891,,,plate10,1
+Cinacalcet,0.5,B_globally_null_single,CASR,47,0,1370.0,,1370.0,0.5533,,,plate11,1
+Cinacalcet,5.0,B_globally_null_single,CASR,47,0,847.0,,847.0,0.35449,,,plate12,1
+Citalopram (hydrobromide),0.05,B_globally_null_single,SLC6A4,46,0,1096.0,,1118.0,0.42641,,,plate10,1
+Citalopram (hydrobromide),0.5,B_globally_null_single,SLC6A4,46,0,889.0,,914.0,0.71566,,,plate11,1
+Citalopram (hydrobromide),5.0,B_globally_null_single,SLC6A4,46,0,641.0,,643.0,0.33896,,,plate12,1
+Clobetasol propionate,0.05,C_multi_target_all_null,CYP3A5;CYP3A4,9,0,962.0,,962.0,0.55823,,,plate10,1
+Clobetasol propionate,0.5,C_multi_target_all_null,CYP3A5;CYP3A4,9,0,958.0,,958.0,0.57477,,,plate11,1
+Clobetasol propionate,5.0,C_multi_target_all_null,CYP3A5;CYP3A4,9,0,1256.0,,1223.0,0.45803,,,plate12,1
+Clofarabine,0.05,unannotated,,0,0,,,,,,,plate7,1
+Clofarabine,0.5,unannotated,,0,0,,,,,,,plate8,1
+Clofarabine,5.0,unannotated,,0,0,,,,,,,plate9,1
+Clonidine (hydrochloride),0.05,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,0,778.0,,769.0,0.3489,,,plate4,1
+Clonidine (hydrochloride),0.5,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,0,1070.0,,1038.0,0.37318,,,plate5,1
+Clonidine (hydrochloride),5.0,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,0,869.0,,921.0,0.3529,,,plate14;plate6,2
+Clopidogrel,0.05,B_globally_null_single,P2RY12,47,0,1593.0,,1593.0,0.48981,,,plate10,1
+Clopidogrel,0.5,B_globally_null_single,P2RY12,47,0,1387.0,,1387.0,0.51305,,,plate11,1
+Clopidogrel,5.0,B_globally_null_single,P2RY12,47,0,678.0,,678.0,0.37388,,,plate12,1
+Clotrimazole,0.05,E_multi_target_expressed,CYP2A6;CYP51A1,1,0,936.0,,580.0,0.4006,,,plate4,1
+Clotrimazole,0.5,E_multi_target_expressed,CYP2A6;CYP51A1,1,0,1135.0,,849.0,0.488,,,plate5,1
+Clotrimazole,5.0,E_multi_target_expressed,CYP2A6;CYP51A1,1,0,1303.0,,931.0,0.36596,,,plate14;plate6,2
+Cloxacillin (sodium),0.05,unannotated,,0,0,,,,,,,plate4,1
+Cloxacillin (sodium),0.5,unannotated,,0,0,,,,,,,plate5,1
+Cloxacillin (sodium),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Cobimetinib,0.05,D_ubiquitous_or_mid_single,MAP2K1,0,47,,1441.0,1441.0,,1.16872,,plate7,1
+Cobimetinib,0.5,D_ubiquitous_or_mid_single,MAP2K1,0,47,,1414.0,1414.0,,0.71521,,plate8,1
+Cobimetinib,5.0,D_ubiquitous_or_mid_single,MAP2K1,0,47,,1942.0,1942.0,,1.40256,,plate9,1
+Crizotinib (hydrochloride),0.05,E_multi_target_expressed,ALK;MET;ROS1,4,0,725.0,,1159.0,1.48944,,,plate10,1
+Crizotinib (hydrochloride),0.5,E_multi_target_expressed,ALK;MET;ROS1,4,0,763.5,,1650.0,2.85865,,,plate11,1
+Crizotinib (hydrochloride),5.0,E_multi_target_expressed,ALK;MET;ROS1,4,0,840.5,,1141.0,0.45388,,,plate12,1
+Cyclosporin A,0.05,E_multi_target_expressed,PPP3CA;PPP3CB;PPP3CC,0,3,,2001.0,1540.0,,0.49912,,plate10,1
+Cyclosporin A,0.5,E_multi_target_expressed,PPP3CA;PPP3CB;PPP3CC,0,3,,2522.0,1651.0,,0.63063,,plate11,1
+Cyclosporin A,5.0,E_multi_target_expressed,PPP3CA;PPP3CB;PPP3CC,0,3,,1537.0,1281.0,,0.45486,,plate12,1
+Cysteamine (hydrochloride),0.05,unannotated,,0,0,,,,,,,plate4,1
+Cysteamine (hydrochloride),0.5,unannotated,,0,0,,,,,,,plate5,1
+Cysteamine (hydrochloride),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Cytarabine,0.05,unannotated,,0,0,,,,,,,plate13;plate7,2
+Cytarabine,0.5,unannotated,,0,0,,,,,,,plate13;plate8,2
+Cytarabine,5.0,unannotated,,0,0,,,,,,,plate13;plate9,2
+Cytarabine (hydrochloride),0.05,unannotated,,0,0,,,,,,,plate7,1
+Cytarabine (hydrochloride),0.5,unannotated,,0,0,,,,,,,plate8,1
+Cytarabine (hydrochloride),5.0,unannotated,,0,0,,,,,,,plate9,1
+DT-061,0.05,unannotated,,0,0,,,,,,,plate1,1
+DT-061,0.5,unannotated,,0,0,,,,,,,plate2,1
+DT-061,5.0,unannotated,,0,0,,,,,,,plate3,1
+DTP3,0.05,unannotated,,0,0,,,,,,,plate1;plate13,2
+DTP3,0.5,unannotated,,0,0,,,,,,,plate2,1
+DTP3,5.0,unannotated,,0,0,,,,,,,plate3,1
+Dabrafenib,0.05,E_multi_target_expressed,BRAF;RAF1,0,2,,1197.5,975.0,,0.49176,,plate1,1
+Dabrafenib,0.5,E_multi_target_expressed,BRAF;RAF1,0,2,,659.0,724.0,,0.44114,,plate2,1
+Dabrafenib,5.0,E_multi_target_expressed,BRAF;RAF1,0,2,,2236.5,1843.0,,0.58992,,plate3,1
+Daidzin,0.05,A_contrastive_single,ALDH2,10,29,661.5,782.0,729.0,0.34742,0.38684,0.8981,plate13;plate7,2
+Daidzin,0.5,A_contrastive_single,ALDH2,10,29,800.0,794.0,783.0,0.31717,0.3525,0.8998,plate13;plate8,2
+Daidzin,5.0,A_contrastive_single,ALDH2,10,29,1305.0,1238.0,1238.0,0.42747,0.43228,0.9889,plate13;plate9,2
+Dapagliflozin,0.05,B_globally_null_single,SLC5A2,41,0,584.0,,584.0,0.35911,,,plate10,1
+Dapagliflozin,0.5,B_globally_null_single,SLC5A2,41,0,1147.0,,1147.0,0.39235,,,plate11,1
+Dapagliflozin,5.0,B_globally_null_single,SLC5A2,41,0,572.0,,575.0,0.31114,,,plate12,1
+"Dapagliflozin ((2S)-1,2-propanediol, hydrate)",0.05,B_globally_null_single,SLC5A2,41,0,1558.0,,1534.0,1.34576,,,plate7,1
+"Dapagliflozin ((2S)-1,2-propanediol, hydrate)",0.5,B_globally_null_single,SLC5A2,41,0,1094.0,,1089.0,0.68533,,,plate8,1
+"Dapagliflozin ((2S)-1,2-propanediol, hydrate)",5.0,B_globally_null_single,SLC5A2,41,0,1204.0,,1199.0,0.59101,,,plate9,1
+Daptomycin,0.05,unannotated,,0,0,,,,,,,plate13,1
+Daptomycin,0.5,unannotated,,0,0,,,,,,,plate13,1
+Daptomycin,5.0,unannotated,,0,0,,,,,,,plate13,1
+Darinaparsin,0.05,unannotated,,0,0,,,,,,,plate4,1
+Darinaparsin,0.5,unannotated,,0,0,,,,,,,plate5,1
+Darinaparsin,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Darolutamide,0.05,D_ubiquitous_or_mid_single,AR,33,0,1160.0,,1183.0,0.38866,,,plate10,1
+Darolutamide,0.5,D_ubiquitous_or_mid_single,AR,33,0,1663.0,,1773.0,0.50801,,,plate11,1
+Darolutamide,5.0,D_ubiquitous_or_mid_single,AR,33,0,731.0,,738.0,0.35038,,,plate12,1
+Decitabine,0.05,E_multi_target_expressed,DNMT1;DNMT3A;DNMT3B,0,0,,,2023.0,,,,plate7,1
+Decitabine,0.5,E_multi_target_expressed,DNMT1;DNMT3A;DNMT3B,0,0,,,1196.0,,,,plate8,1
+Decitabine,5.0,E_multi_target_expressed,DNMT1;DNMT3A;DNMT3B,0,0,,,1374.0,,,,plate9,1
+Delamanid,0.05,unannotated,,0,0,,,,,,,plate10,1
+Delamanid,0.5,unannotated,,0,0,,,,,,,plate11,1
+Delamanid,5.0,unannotated,,0,0,,,,,,,plate12,1
+Demeclocycline,0.05,unannotated,,0,0,,,,,,,plate4,1
+Demeclocycline,0.5,unannotated,,0,0,,,,,,,plate5,1
+Demeclocycline,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Dexamethasone,0.05,A_contrastive_single,NR3C1,12,25,808.0,1798.0,980.0,0.51391,0.648,0.7931,plate10,1
+Dexamethasone,0.5,A_contrastive_single,NR3C1,12,25,1462.5,2474.0,1730.0,0.51877,0.66529,0.7798,plate11,1
+Dexamethasone,5.0,A_contrastive_single,NR3C1,12,25,755.0,1925.0,1092.0,0.40505,0.64911,0.624,plate12,1
+Dexmedetomidine,0.05,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,0,1623.0,,1543.0,0.54885,,,plate7,1
+Dexmedetomidine,0.5,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,0,1046.0,,1016.0,0.39218,,,plate8,1
+Dexmedetomidine,5.0,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,0,876.0,,868.0,0.4546,,,plate9,1
+Diammonium Glycyrrhizinate,0.05,unannotated,,0,0,,,,,,,plate4,1
+Diammonium Glycyrrhizinate,0.5,unannotated,,0,0,,,,,,,plate5,1
+Diammonium Glycyrrhizinate,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Digitoxin,0.05,unannotated,,0,0,,,,,,,plate10,1
+Digitoxin,0.5,unannotated,,0,0,,,,,,,plate11,1
+Digitoxin,5.0,unannotated,,0,0,,,,,,,plate12,1
+Dihydroartemisinin,0.05,unannotated,,0,0,,,,,,,plate10,1
+Dihydroartemisinin,0.5,unannotated,,0,0,,,,,,,plate11,1
+Dihydroartemisinin,5.0,unannotated,,0,0,,,,,,,plate12,1
+Dimethyl fumarate,0.05,D_ubiquitous_or_mid_single,NFE2L2,0,47,,956.0,956.0,,0.61441,,plate7,1
+Dimethyl fumarate,0.5,D_ubiquitous_or_mid_single,NFE2L2,0,47,,564.0,564.0,,0.32155,,plate8,1
+Dimethyl fumarate,5.0,D_ubiquitous_or_mid_single,NFE2L2,0,47,,1963.0,1963.0,,0.51067,,plate9,1
+Dinaciclib,0.05,E_multi_target_expressed,CDK1;CDK2;CDK5;CDK9,0,44,,3666.5,3845.0,,6.15981,,plate7,1
+Dinaciclib,0.5,E_multi_target_expressed,CDK1;CDK2;CDK5;CDK9,0,44,,5060.5,5097.0,,4.58342,,plate8,1
+Dinaciclib,5.0,E_multi_target_expressed,CDK1;CDK2;CDK5;CDK9,0,44,,3332.5,3360.0,,8.62232,,plate9,1
+Diphenhydramine,0.05,D_ubiquitous_or_mid_single,HRH1,8,4,695.0,1103.5,1030.0,0.68366,0.43386,1.5758,plate7,1
+Diphenhydramine,0.5,D_ubiquitous_or_mid_single,HRH1,8,4,489.5,602.5,602.0,0.38503,0.34433,1.1182,plate8,1
+Diphenhydramine,5.0,D_ubiquitous_or_mid_single,HRH1,8,4,1214.0,1398.0,1622.0,1.03767,0.50193,2.0673,plate9,1
+Docetaxel,0.05,unannotated,,0,0,,,,,,,plate4,1
+Docetaxel,0.5,unannotated,,0,0,,,,,,,plate5,1
+Docetaxel,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Docetaxel (Trihydrate),0.05,E_multi_target_expressed,TUBB1;TUBB3;TUBB4B;TUBB4A;TUBB2A;TUBB2B,0,0,,,1159.0,,,,plate7,1
+Docetaxel (Trihydrate),0.5,E_multi_target_expressed,TUBB1;TUBB3;TUBB4B;TUBB4A;TUBB2A;TUBB2B,0,0,,,1172.0,,,,plate8,1
+Docetaxel (Trihydrate),5.0,E_multi_target_expressed,TUBB1;TUBB3;TUBB4B;TUBB4A;TUBB2A;TUBB2B,0,0,,,1246.0,,,,plate9,1
+Dorzolamide (hydrochloride),0.05,A_contrastive_single,CA2,19,8,1449.0,1522.0,1522.0,0.79966,0.80394,0.9947,plate7,1
+Dorzolamide (hydrochloride),0.5,A_contrastive_single,CA2,19,8,1060.0,1341.5,1232.0,0.51529,0.44961,1.1461,plate8,1
+Dorzolamide (hydrochloride),5.0,A_contrastive_single,CA2,19,8,949.0,1390.5,1026.0,0.49755,0.47302,1.0519,plate9,1
+Doxorubicin (hydrochloride),0.05,E_multi_target_expressed,TOP2A;TOP2B;TOP1,0,47,,1682.0,1682.0,,0.6037,,plate7,1
+Doxorubicin (hydrochloride),0.5,E_multi_target_expressed,TOP2A;TOP2B;TOP1,0,47,,1387.0,1387.0,,0.55542,,plate8,1
+Doxorubicin (hydrochloride),5.0,E_multi_target_expressed,TOP2A;TOP2B;TOP1,0,47,,3838.0,3838.0,,1.98287,,plate9,1
+Doxycycline (monohydrate),0.05,C_multi_target_all_null,MMP7;MMP8;MMP9;MMP13;MMP14,5,0,975.0,,1172.0,0.67981,,,plate7,1
+Doxycycline (monohydrate),0.5,C_multi_target_all_null,MMP7;MMP8;MMP9;MMP13;MMP14,5,0,737.0,,750.0,0.41276,,,plate8,1
+Doxycycline (monohydrate),5.0,C_multi_target_all_null,MMP7;MMP8;MMP9;MMP13;MMP14,5,0,1258.0,,1081.0,0.70803,,,plate9,1
+Drospirenone,0.05,unannotated,,0,0,,,,,,,plate10,1
+Drospirenone,0.5,unannotated,,0,0,,,,,,,plate11,1
+Drospirenone,5.0,unannotated,,0,0,,,,,,,plate12,1
+ERK5-IN-2,0.05,D_ubiquitous_or_mid_single,MAPK7,0,18,,1192.5,1174.0,,0.51454,,plate1,1
+ERK5-IN-2,0.5,D_ubiquitous_or_mid_single,MAPK7,0,18,,607.0,847.0,,1.04907,,plate2,1
+ERK5-IN-2,5.0,D_ubiquitous_or_mid_single,MAPK7,0,18,,1901.5,2075.0,,0.60708,,plate3,1
+ETC-206,0.05,unannotated,,0,0,,,,,,,plate1,1
+ETC-206,0.5,unannotated,,0,0,,,,,,,plate2,1
+ETC-206,5.0,unannotated,,0,0,,,,,,,plate3,1
+EX229,0.05,D_ubiquitous_or_mid_single,PRKAA1,0,45,,1106.0,1106.0,,0.52824,,plate1,1
+EX229,0.5,D_ubiquitous_or_mid_single,PRKAA1,0,45,,1459.0,1459.0,,0.49283,,plate2,1
+EX229,5.0,D_ubiquitous_or_mid_single,PRKAA1,0,45,,2990.0,2990.0,,1.5198,,plate3,1
+Econazole,0.05,unannotated,,0,0,,,,,,,plate10,1
+Econazole,0.5,unannotated,,0,0,,,,,,,plate11,1
+Econazole,5.0,unannotated,,0,0,,,,,,,plate12,1
+Edoxaban (tosylate monohydrate),0.05,B_globally_null_single,F10,40,0,733.5,,745.0,0.35447,,,plate13,1
+Edoxaban (tosylate monohydrate),0.5,B_globally_null_single,F10,40,0,857.0,,883.0,0.52993,,,plate13,1
+Edoxaban (tosylate monohydrate),5.0,B_globally_null_single,F10,40,0,1069.0,,1088.0,0.41857,,,plate13,1
+Elagolix sodium,0.05,B_globally_null_single,GNRHR,47,0,665.0,,665.0,0.40636,,,plate4,1
+Elagolix sodium,0.5,B_globally_null_single,GNRHR,47,0,1269.0,,1269.0,0.62048,,,plate5,1
+Elagolix sodium,5.0,B_globally_null_single,GNRHR,47,0,908.0,,908.0,0.34217,,,plate14;plate6,2
+Elimusertib hydrochloride,0.05,D_ubiquitous_or_mid_single,ATR,0,27,,1770.0,1725.0,,0.57727,,plate1,1
+Elimusertib hydrochloride,0.5,D_ubiquitous_or_mid_single,ATR,0,27,,1327.0,1354.0,,0.46249,,plate2,1
+Elimusertib hydrochloride,5.0,D_ubiquitous_or_mid_single,ATR,0,27,,1472.0,1657.0,,3.4516,,plate3,1
+Encorafenib,0.05,D_ubiquitous_or_mid_single,BRAF,0,2,,884.0,821.0,,0.5095,,plate1,1
+Encorafenib,0.5,D_ubiquitous_or_mid_single,BRAF,0,2,,298.5,184.0,,24.203,,plate2,1
+Encorafenib,5.0,D_ubiquitous_or_mid_single,BRAF,0,2,,2447.0,2011.0,,0.64822,,plate3,1
+Entecavir (monohydrate),0.05,unannotated,,0,0,,,,,,,plate7,1
+Entecavir (monohydrate),0.5,unannotated,,0,0,,,,,,,plate8,1
+Entecavir (monohydrate),5.0,unannotated,,0,0,,,,,,,plate9,1
+Entrectinib,0.05,C_multi_target_all_null,NTRK1;NTRK2;NTRK3;ROS1;ALK,29,0,867.0,,859.0,0.43666,,,plate10,1
+Entrectinib,0.5,C_multi_target_all_null,NTRK1;NTRK2;NTRK3;ROS1;ALK,29,0,1247.0,,1240.0,0.42469,,,plate11,1
+Entrectinib,5.0,C_multi_target_all_null,NTRK1;NTRK2;NTRK3;ROS1;ALK,29,0,752.0,,727.0,0.47228,,,plate12,1
+Epirubicin (hydrochloride),0.05,D_ubiquitous_or_mid_single,TOP2A,0,47,,638.0,638.0,,1.21635,,plate7,1
+Epirubicin (hydrochloride),0.5,D_ubiquitous_or_mid_single,TOP2A,0,47,,1119.0,1119.0,,0.48151,,plate8,1
+Epirubicin (hydrochloride),5.0,D_ubiquitous_or_mid_single,TOP2A,0,47,,3998.0,3998.0,,1.20583,,plate9,1
+Eplerenone,0.05,B_globally_null_single,NR3C2,39,0,1223.0,,1257.0,0.59076,,,plate7,1
+Eplerenone,0.5,B_globally_null_single,NR3C2,39,0,765.0,,800.0,0.38994,,,plate8,1
+Eplerenone,5.0,B_globally_null_single,NR3C2,39,0,783.0,,815.0,0.45222,,,plate9,1
+Erdafitinib ,0.05,unannotated,,0,0,,,,,,,plate1,1
+Erdafitinib ,0.5,unannotated,,0,0,,,,,,,plate2,1
+Erdafitinib ,5.0,unannotated,,0,0,,,,,,,plate3,1
+Erlotinib,0.05,D_ubiquitous_or_mid_single,EGFR,3,30,1143.0,1699.0,1477.0,0.60032,0.54032,1.1111,plate7,1
+Erlotinib,0.5,D_ubiquitous_or_mid_single,EGFR,3,30,1546.0,1408.5,1342.0,0.43345,0.444,0.9762,plate8,1
+Erlotinib,5.0,D_ubiquitous_or_mid_single,EGFR,3,30,1073.0,873.0,942.0,1.18746,0.84491,1.4054,plate9,1
+Erythromycin,0.05,unannotated,,0,0,,,,,,,plate10,1
+Erythromycin,0.5,unannotated,,0,0,,,,,,,plate11,1
+Erythromycin,5.0,unannotated,,0,0,,,,,,,plate12,1
+Esmolol (hydrochloride),0.05,B_globally_null_single,ADRB1,41,0,684.0,,684.0,0.36093,,,plate10,1
+Esmolol (hydrochloride),0.5,B_globally_null_single,ADRB1,41,0,1203.0,,1207.0,0.53748,,,plate11,1
+Esmolol (hydrochloride),5.0,B_globally_null_single,ADRB1,41,0,453.0,,459.0,0.28735,,,plate12,1
+Estrone sulfate (potassium),0.05,unannotated,,0,0,,,,,,,plate10,1
+Estrone sulfate (potassium),0.5,unannotated,,0,0,,,,,,,plate11,1
+Estrone sulfate (potassium),5.0,unannotated,,0,0,,,,,,,plate12,1
+Everolimus,0.05,E_multi_target_expressed,MTOR;FKBP1A,0,43,,1012.0,994.0,,0.40672,,plate1,2
+Everolimus,0.5,E_multi_target_expressed,MTOR;FKBP1A,0,43,,652.0,645.0,,0.30965,,plate2,2
+Everolimus,5.0,E_multi_target_expressed,MTOR;FKBP1A,0,43,,1032.0,1029.0,,0.46876,,plate3,2
+Fedratinib (hydrochloride hydrate),0.05,E_multi_target_expressed,JAK2;FLT3;RET,4,0,1186.0,,1206.0,0.41423,,,plate10,1
+Fedratinib (hydrochloride hydrate),0.5,E_multi_target_expressed,JAK2;FLT3;RET,4,0,1433.5,,1533.0,0.43202,,,plate11,1
+Fedratinib (hydrochloride hydrate),5.0,E_multi_target_expressed,JAK2;FLT3;RET,4,0,1987.5,,1981.0,0.48708,,,plate12,1
+Fenofibrate,0.05,E_multi_target_expressed,CYP2C19;CYP2B6;CYP2C9;CYP2C8;CYP3A4;PPARA,3,0,896.0,,1014.0,0.41088,,,plate7,1
+Fenofibrate,0.5,E_multi_target_expressed,CYP2C19;CYP2B6;CYP2C9;CYP2C8;CYP3A4;PPARA,3,0,889.0,,721.0,0.46404,,,plate8,1
+Fenofibrate,5.0,E_multi_target_expressed,CYP2C19;CYP2B6;CYP2C9;CYP2C8;CYP3A4;PPARA,3,0,1005.0,,998.0,0.77187,,,plate9,1
+Ferulic acid,0.05,E_multi_target_expressed,FGFR1;FGFR2,1,3,1465.0,499.0,1451.0,0.90489,4.77289,0.1896,plate7,1
+Ferulic acid,0.5,E_multi_target_expressed,FGFR1;FGFR2,1,3,1077.0,711.0,1166.0,0.98349,3.76951,0.2609,plate8,1
+Ferulic acid,5.0,E_multi_target_expressed,FGFR1;FGFR2,1,3,1026.0,265.0,1106.0,0.86621,4.46775,0.1939,plate9,1
+Filgotinib,0.05,E_multi_target_expressed,JAK1;JAK2;TYK2;JAK3,0,0,,,369.0,,,,plate10,1
+Filgotinib,0.5,E_multi_target_expressed,JAK1;JAK2;TYK2;JAK3,0,0,,,1190.0,,,,plate11,1
+Filgotinib,5.0,E_multi_target_expressed,JAK1;JAK2;TYK2;JAK3,0,0,,,799.0,,,,plate12,1
+Finasteride,0.05,B_globally_null_single,SRD5A2,47,0,948.0,,948.0,0.73228,,,plate7,1
+Finasteride,0.5,B_globally_null_single,SRD5A2,47,0,723.0,,723.0,0.44732,,,plate8,1
+Finasteride,5.0,B_globally_null_single,SRD5A2,47,0,918.0,,918.0,0.51215,,,plate9,1
+Fingolimod (hydrochloride),0.05,D_ubiquitous_or_mid_single,PAK1,0,38,,586.5,582.0,,0.4177,,plate10,1
+Fingolimod (hydrochloride),0.5,D_ubiquitous_or_mid_single,PAK1,0,38,,1291.0,1174.0,,0.43313,,plate11,1
+Fingolimod (hydrochloride),5.0,D_ubiquitous_or_mid_single,PAK1,0,38,,709.5,652.0,,0.5966,,plate12,1
+Flumatinib (mesylate),0.05,D_ubiquitous_or_mid_single,ABL1,0,39,,927.0,927.0,,0.38386,,plate13;plate7,2
+Flumatinib (mesylate),0.5,D_ubiquitous_or_mid_single,ABL1,0,39,,1538.0,1509.0,,0.42574,,plate13;plate8,2
+Flumatinib (mesylate),5.0,D_ubiquitous_or_mid_single,ABL1,0,39,,1089.0,1091.0,,0.4104,,plate13;plate9,2
+Flutamide,0.05,D_ubiquitous_or_mid_single,AR,33,0,1026.0,,1026.0,0.40274,,,plate10,1
+Flutamide,0.5,D_ubiquitous_or_mid_single,AR,33,0,1512.0,,1622.0,0.56561,,,plate11,1
+Flutamide,5.0,D_ubiquitous_or_mid_single,AR,33,0,583.0,,583.0,0.36344,,,plate12,1
+Fluvoxamine,0.05,B_globally_null_single,SLC6A4,46,0,1269.0,,1273.0,0.53457,,,plate7,1
+Fluvoxamine,0.5,B_globally_null_single,SLC6A4,46,0,1207.5,,1212.0,0.50362,,,plate8,1
+Fluvoxamine,5.0,B_globally_null_single,SLC6A4,46,0,1089.0,,1068.0,0.70056,,,plate9,1
+Fluvoxamine (maleate),0.05,unannotated,,0,0,,,,,,,plate4,1
+Fluvoxamine (maleate),0.5,unannotated,,0,0,,,,,,,plate5,1
+Fluvoxamine (maleate),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Folic acid,0.05,unannotated,,0,0,,,,,,,plate4,1
+Folic acid,0.5,unannotated,,0,0,,,,,,,plate5,1
+Folic acid,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Fostamatinib (disodium hexahydrate),0.05,E_multi_target_expressed,SYK;FLT3;LYN;LCK,2,0,676.5,,575.0,0.3567,,,plate13,1
+Fostamatinib (disodium hexahydrate),0.5,E_multi_target_expressed,SYK;FLT3;LYN;LCK,2,0,945.5,,899.0,0.50259,,,plate13,1
+Fostamatinib (disodium hexahydrate),5.0,E_multi_target_expressed,SYK;FLT3;LYN;LCK,2,0,1018.0,,900.0,0.55638,,,plate13,1
+Fulvestrant,0.05,B_globally_null_single,ESR1,45,1,998.0,553.0,992.0,0.46564,0.66921,0.6958,plate10,1
+Fulvestrant,0.5,B_globally_null_single,ESR1,45,1,1107.0,374.0,1097.0,0.55512,1.1087,0.5007,plate11,1
+Fulvestrant,5.0,B_globally_null_single,ESR1,45,1,563.0,660.0,563.0,0.30848,0.35152,0.8776,plate12,1
+Fumaric acid,0.05,unannotated,,0,0,,,,,,,plate13;plate7,2
+Fumaric acid,0.5,unannotated,,0,0,,,,,,,plate13;plate8,2
+Fumaric acid,5.0,unannotated,,0,0,,,,,,,plate13;plate9,2
+Furosemide,0.05,E_multi_target_expressed,SLC12A1;SLC12A2,0,0,,,328.0,,,,plate4,1
+Furosemide,0.5,E_multi_target_expressed,SLC12A1;SLC12A2,0,0,,,1169.0,,,,plate5,1
+Furosemide,5.0,E_multi_target_expressed,SLC12A1;SLC12A2,0,0,,,811.0,,,,plate14;plate6,2
+Fusidic acid,0.05,unannotated,,0,0,,,,,,,plate4,1
+Fusidic acid,0.5,unannotated,,0,0,,,,,,,plate5,1
+Fusidic acid,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Futibatinib,0.05,E_multi_target_expressed,FGFR1;FGFR2;FGFR3;FGFR4,0,0,,,938.0,,,,plate1,1
+Futibatinib,0.5,E_multi_target_expressed,FGFR1;FGFR2;FGFR3;FGFR4,0,0,,,976.0,,,,plate2,1
+Futibatinib,5.0,E_multi_target_expressed,FGFR1;FGFR2;FGFR3;FGFR4,0,0,,,1675.0,,,,plate3,1
+GSK1059615,0.05,E_multi_target_expressed,PIK3CA;PIK3CB;PIK3CD;PIK3CG;MTOR,0,0,,,848.0,,,,plate1,1
+GSK1059615,0.5,E_multi_target_expressed,PIK3CA;PIK3CB;PIK3CD;PIK3CG;MTOR,0,0,,,1651.0,,,,plate2,1
+GSK1059615,5.0,E_multi_target_expressed,PIK3CA;PIK3CB;PIK3CD;PIK3CG;MTOR,0,0,,,3264.0,,,,plate3,1
+Gallic acid,0.05,unannotated,,0,0,,,,,,,plate4,1
+Gallic acid,0.5,unannotated,,0,0,,,,,,,plate5,1
+Gallic acid,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Gallic acid (hydrate),0.05,unannotated,,0,0,,,,,,,plate4,1
+Gallic acid (hydrate),0.5,unannotated,,0,0,,,,,,,plate5,1
+Gallic acid (hydrate),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Gefitinib,0.05,D_ubiquitous_or_mid_single,EGFR,3,30,662.0,847.0,662.0,0.36814,0.36538,1.0076,plate10,1
+Gefitinib,0.5,D_ubiquitous_or_mid_single,EGFR,3,30,905.0,871.5,734.0,0.41718,0.3838,1.087,plate11,1
+Gefitinib,5.0,D_ubiquitous_or_mid_single,EGFR,3,30,476.0,602.5,604.0,0.27584,0.35032,0.7874,plate12,1
+Gemcitabine,0.05,unannotated,,0,0,,,,,,,plate1,2
+Gemcitabine,0.5,unannotated,,0,0,,,,,,,plate2,2
+Gemcitabine,5.0,unannotated,,0,0,,,,,,,plate3,2
+Gemfibrozil,0.05,E_multi_target_expressed,PPARA;CYP2C9;CYP2C19;CYP2C8;CYP1A2,3,0,411.0,,440.0,0.31648,,,plate4,1
+Gemfibrozil,0.5,E_multi_target_expressed,PPARA;CYP2C9;CYP2C19;CYP2C8;CYP1A2,3,0,1190.0,,1007.0,0.44893,,,plate5,1
+Gemfibrozil,5.0,E_multi_target_expressed,PPARA;CYP2C9;CYP2C19;CYP2C8;CYP1A2,3,0,387.0,,439.0,0.24255,,,plate14;plate6,2
+Glasdegib,0.05,A_contrastive_single,SMO,16,10,491.5,510.0,533.0,0.34198,0.38337,0.892,plate13,1
+Glasdegib,0.5,A_contrastive_single,SMO,16,10,689.5,749.5,708.0,0.33194,0.4285,0.7746,plate13,1
+Glasdegib,5.0,A_contrastive_single,SMO,16,10,1006.0,761.5,997.0,0.4268,0.54216,0.7872,plate13,1
+Glycyrrhizic acid,0.05,unannotated,,0,0,,,,,,,plate7,1
+Glycyrrhizic acid,0.5,unannotated,,0,0,,,,,,,plate8,1
+Glycyrrhizic acid,5.0,unannotated,,0,0,,,,,,,plate9,1
+Goserelin (acetate),0.05,B_globally_null_single,GNRHR,47,0,547.0,,547.0,0.33083,,,plate4,1
+Goserelin (acetate),0.5,B_globally_null_single,GNRHR,47,0,1086.0,,1086.0,0.40095,,,plate5,1
+Goserelin (acetate),5.0,B_globally_null_single,GNRHR,47,0,429.0,,429.0,0.29356,,,plate14;plate6,2
+HI-TOPK-032,0.05,D_ubiquitous_or_mid_single,PBK,0,45,,1428.0,1441.0,,0.65995,,plate1,1
+HI-TOPK-032,0.5,D_ubiquitous_or_mid_single,PBK,0,45,,1455.0,1465.0,,0.44784,,plate2,1
+HI-TOPK-032,5.0,D_ubiquitous_or_mid_single,PBK,0,45,,2323.0,2357.0,,1.68663,,plate3,1
+Harringtonine,0.05,unannotated,,0,0,,,,,,,plate7,1
+Harringtonine,0.5,unannotated,,0,0,,,,,,,plate8,1
+Harringtonine,5.0,unannotated,,0,0,,,,,,,plate9,1
+Hesperidin,0.05,unannotated,,0,0,,,,,,,plate7,1
+Hesperidin,0.5,unannotated,,0,0,,,,,,,plate8,1
+Hesperidin,5.0,unannotated,,0,0,,,,,,,plate9,1
+Hexylresorcinol,0.05,unannotated,,0,0,,,,,,,plate4,1
+Hexylresorcinol,0.5,unannotated,,0,0,,,,,,,plate5,1
+Hexylresorcinol,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Homoharringtonine,0.05,unannotated,,0,0,,,,,,,plate4,1
+Homoharringtonine,0.5,unannotated,,0,0,,,,,,,plate5,1
+Homoharringtonine,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Hydroxyfasudil,0.05,E_multi_target_expressed,ROCK1;ROCK2;PRKACA,0,19,,908.0,929.0,,0.36229,,plate1;plate13,2
+Hydroxyfasudil,0.5,E_multi_target_expressed,ROCK1;ROCK2;PRKACA,0,19,,707.0,752.0,,0.57729,,plate2,1
+Hydroxyfasudil,5.0,E_multi_target_expressed,ROCK1;ROCK2;PRKACA,0,19,,1034.0,1156.0,,1.79744,,plate3,1
+Hydroxyurea,0.05,E_multi_target_expressed,RRM2;RRM1,0,47,,1155.0,1155.0,,1.39661,,plate7,1
+Hydroxyurea,0.5,E_multi_target_expressed,RRM2;RRM1,0,47,,663.0,663.0,,0.61701,,plate8,1
+Hydroxyurea,5.0,E_multi_target_expressed,RRM2;RRM1,0,47,,1162.0,1162.0,,0.58978,,plate9,1
+IQ 1,0.05,unannotated,,0,0,,,,,,,plate1,1
+IQ 1,0.5,unannotated,,0,0,,,,,,,plate2,1
+IQ 1,5.0,unannotated,,0,0,,,,,,,plate3,1
+Idarubicin (hydrochloride),0.05,D_ubiquitous_or_mid_single,TOP2A,0,47,,874.0,874.0,,0.37758,,plate4,1
+Idarubicin (hydrochloride),0.5,D_ubiquitous_or_mid_single,TOP2A,0,47,,3316.0,3316.0,,0.76907,,plate5,1
+Idarubicin (hydrochloride),5.0,D_ubiquitous_or_mid_single,TOP2A,0,47,,6597.0,6597.0,,1.633,,plate14;plate6,2
+Idoxuridine,0.05,unannotated,,0,0,,,,,,,plate10,1
+Idoxuridine,0.5,unannotated,,0,0,,,,,,,plate11,1
+Idoxuridine,5.0,unannotated,,0,0,,,,,,,plate12,1
+Imiquimod (hydrochloride),0.05,B_globally_null_single,TLR7,46,0,977.5,,978.0,0.46475,,,plate10,1
+Imiquimod (hydrochloride),0.5,B_globally_null_single,TLR7,46,0,1454.0,,1429.0,0.46507,,,plate11,1
+Imiquimod (hydrochloride),5.0,B_globally_null_single,TLR7,46,0,788.0,,802.0,1.05099,,,plate12,1
+Imiquimod (maleate),0.05,B_globally_null_single,TLR7,46,0,1147.0,,1167.0,0.82239,,,plate7,1
+Imiquimod (maleate),0.5,B_globally_null_single,TLR7,46,0,610.0,,606.0,0.76086,,,plate8,1
+Imiquimod (maleate),5.0,B_globally_null_single,TLR7,46,0,632.0,,621.0,0.94208,,,plate9,1
+Indacaterol (maleate),0.05,A_contrastive_single,ADRB2,25,6,1411.0,1514.5,1411.0,0.52648,0.46482,1.1326,plate10,1
+Indacaterol (maleate),0.5,A_contrastive_single,ADRB2,25,6,1029.0,1044.5,1029.0,0.44785,0.41608,1.0764,plate11,1
+Indacaterol (maleate),5.0,A_contrastive_single,ADRB2,25,6,645.0,779.0,715.0,0.37913,0.36935,1.0265,plate12,1
+Infigratinib,0.05,E_multi_target_expressed,FGFR1;FGFR2;FGFR3;FGFR4,0,0,,,1574.0,,,,plate1,1
+Infigratinib,0.5,E_multi_target_expressed,FGFR1;FGFR2;FGFR3;FGFR4,0,0,,,874.0,,,,plate2,1
+Infigratinib,5.0,E_multi_target_expressed,FGFR1;FGFR2;FGFR3;FGFR4,0,0,,,1828.0,,,,plate3,1
+Ipatasertib,0.05,E_multi_target_expressed,AKT1;AKT2;AKT3,0,15,,615.0,590.0,,0.58614,,plate1,1
+Ipatasertib,0.5,E_multi_target_expressed,AKT1;AKT2;AKT3,0,15,,1309.0,1363.0,,1.52811,,plate2,1
+Ipatasertib,5.0,E_multi_target_expressed,AKT1;AKT2;AKT3,0,15,,1190.0,1066.0,,0.47859,,plate3,1
+Irinotecan,0.05,D_ubiquitous_or_mid_single,TOP1,0,47,,1142.0,1142.0,,0.42074,,plate1,1
+Irinotecan,0.5,D_ubiquitous_or_mid_single,TOP1,0,47,,1134.0,1134.0,,0.41897,,plate2,1
+Irinotecan,5.0,D_ubiquitous_or_mid_single,TOP1,0,47,,2144.0,2144.0,,0.58421,,plate3,1
+Irinotecan (hydrochloride),0.05,D_ubiquitous_or_mid_single,TOP1,0,47,,1032.0,1032.0,,0.45703,,plate13;plate7,2
+Irinotecan (hydrochloride),0.5,D_ubiquitous_or_mid_single,TOP1,0,47,,1351.0,1351.0,,0.39185,,plate13;plate8,2
+Irinotecan (hydrochloride),5.0,D_ubiquitous_or_mid_single,TOP1,0,47,,1140.0,1140.0,,0.42657,,plate13;plate9,2
+Isocorydine,0.05,unannotated,,0,0,,,,,,,plate4,1
+Isocorydine,0.5,unannotated,,0,0,,,,,,,plate5,1
+Isocorydine,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Ivabradine (hydrochloride),0.05,B_globally_null_single,HCN4,44,0,620.0,,651.0,0.41036,,,plate13,1
+Ivabradine (hydrochloride),0.5,B_globally_null_single,HCN4,44,0,882.0,,901.0,0.71186,,,plate13,1
+Ivabradine (hydrochloride),5.0,B_globally_null_single,HCN4,44,0,1134.0,,1149.0,0.52196,,,plate13,1
+Ivermectin,0.05,unannotated,,0,0,,,,,,,plate10,1
+Ivermectin,0.5,unannotated,,0,0,,,,,,,plate11,1
+Ivermectin,5.0,unannotated,,0,0,,,,,,,plate12,1
+Ixazomib,0.05,D_ubiquitous_or_mid_single,PSMB5,0,47,,872.0,872.0,,0.63264,,plate1,1
+Ixazomib,0.5,D_ubiquitous_or_mid_single,PSMB5,0,47,,971.0,971.0,,0.35665,,plate2,1
+Ixazomib,5.0,D_ubiquitous_or_mid_single,PSMB5,0,47,,1861.0,1861.0,,1.35605,,plate3,1
+Ixazomib citrate,0.05,E_multi_target_expressed,PSMB1;PSMB2;PSMB5,0,47,,665.0,665.0,,0.43768,,plate10,1
+Ixazomib citrate,0.5,E_multi_target_expressed,PSMB1;PSMB2;PSMB5,0,47,,4209.0,4209.0,,1.04241,,plate11,1
+Ixazomib citrate,5.0,E_multi_target_expressed,PSMB1;PSMB2;PSMB5,0,47,,3890.0,3890.0,,0.99916,,plate12,1
+L-Eflornithine (monohydrochloride),0.05,D_ubiquitous_or_mid_single,ODC1,0,47,,1300.0,1300.0,,0.47823,,plate10,1
+L-Eflornithine (monohydrochloride),0.5,D_ubiquitous_or_mid_single,ODC1,0,47,,1583.0,1583.0,,0.64039,,plate11,1
+L-Eflornithine (monohydrochloride),5.0,D_ubiquitous_or_mid_single,ODC1,0,47,,398.0,398.0,,0.35119,,plate12,1
+L-Thyroxine (sodium salt pentahydrate),0.05,unannotated,,0,0,,,,,,,plate4,1
+L-Thyroxine (sodium salt pentahydrate),0.5,unannotated,,0,0,,,,,,,plate5,1
+L-Thyroxine (sodium salt pentahydrate),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+LB-100,0.05,E_multi_target_expressed,PPP2CA;PPP2CB,0,47,,878.0,878.0,,0.34998,,plate1,1
+LB-100,0.5,E_multi_target_expressed,PPP2CA;PPP2CB,0,47,,752.0,752.0,,0.35131,,plate2,1
+LB-100,5.0,E_multi_target_expressed,PPP2CA;PPP2CB,0,47,,799.0,799.0,,0.67904,,plate3,1
+LJI308,0.05,E_multi_target_expressed,RPS6KA1;RPS6KA3;RPS6KA2,0,0,,,913.0,,,,plate1,1
+LJI308,0.5,E_multi_target_expressed,RPS6KA1;RPS6KA3;RPS6KA2,0,0,,,628.0,,,,plate2,1
+LJI308,5.0,E_multi_target_expressed,RPS6KA1;RPS6KA3;RPS6KA2,0,0,,,1054.0,,,,plate3,1
+LY-2584702 (tosylate salt),0.05,D_ubiquitous_or_mid_single,RPS6KB1,0,32,,421.5,419.0,,0.55501,,plate1,1
+LY-2584702 (tosylate salt),0.5,D_ubiquitous_or_mid_single,RPS6KB1,0,31,,650.0,726.0,,0.93123,,plate2,1
+LY-2584702 (tosylate salt),5.0,D_ubiquitous_or_mid_single,RPS6KB1,0,32,,1636.5,1758.0,,5.60119,,plate3,1
+LY2090314,0.05,E_multi_target_expressed,GSK3B;GSK3A,0,43,,784.0,804.0,,0.38196,,plate1,1
+LY2090314,0.5,E_multi_target_expressed,GSK3B;GSK3A,0,43,,652.0,657.0,,0.34446,,plate2,1
+LY2090314,5.0,E_multi_target_expressed,GSK3B;GSK3A,0,43,,1049.0,1054.0,,0.49388,,plate3,1
+Lactate (calcium),0.05,unannotated,,0,0,,,,,,,plate10,1
+Lactate (calcium),0.5,unannotated,,0,0,,,,,,,plate11,1
+Lactate (calcium),5.0,unannotated,,0,0,,,,,,,plate12,1
+Lapatinib ditosylate,0.05,E_multi_target_expressed,EGFR;ERBB2,0,26,,851.0,821.0,,0.40428,,plate1,1
+Lapatinib ditosylate,0.5,E_multi_target_expressed,EGFR;ERBB2,0,26,,789.0,802.0,,0.36687,,plate2,1
+Lapatinib ditosylate,5.0,E_multi_target_expressed,EGFR;ERBB2,0,26,,1185.5,1128.0,,0.45351,,plate3,1
+Larotrectinib,0.05,C_multi_target_all_null,NTRK1;NTRK2;NTRK3,31,0,1223.0,,1213.0,0.42418,,,plate4,1
+Larotrectinib,0.5,C_multi_target_all_null,NTRK1;NTRK2;NTRK3,31,0,1459.0,,1497.0,0.60222,,,plate5,1
+Larotrectinib,5.0,C_multi_target_all_null,NTRK1;NTRK2;NTRK3,31,0,1402.0,,1344.0,0.42395,,,plate14;plate6,2
+Larotrectinib sulfate,0.05,C_multi_target_all_null,NTRK1;NTRK2;NTRK3,31,0,987.0,,1013.0,0.41403,,,plate13,1
+Larotrectinib sulfate,0.5,C_multi_target_all_null,NTRK1;NTRK2;NTRK3,31,0,552.0,,575.0,0.39948,,,plate13,1
+Larotrectinib sulfate,5.0,C_multi_target_all_null,NTRK1;NTRK2;NTRK3,31,0,1303.0,,1278.0,0.43837,,,plate13,1
+Lenalidomide (hemihydrate),0.05,E_multi_target_expressed,CRBN;IKZF1;IKZF3,0,0,,,385.0,,,,plate4,1
+Lenalidomide (hemihydrate),0.5,E_multi_target_expressed,CRBN;IKZF1;IKZF3,0,0,,,1229.0,,,,plate5,1
+Lenalidomide (hemihydrate),5.0,E_multi_target_expressed,CRBN;IKZF1;IKZF3,0,0,,,260.0,,,,plate14;plate6,2
+Levobupivacaine (hydrochloride),0.05,D_ubiquitous_or_mid_single,SCN5A,36,0,969.0,,910.0,0.46346,,,plate7,1
+Levobupivacaine (hydrochloride),0.5,D_ubiquitous_or_mid_single,SCN5A,36,0,907.0,,853.0,0.39842,,,plate8,1
+Levobupivacaine (hydrochloride),5.0,D_ubiquitous_or_mid_single,SCN5A,36,0,799.5,,810.0,0.51648,,,plate9,1
+Lidocaine (hydrochloride),0.05,E_multi_target_expressed,MAP2K1;MAPK1;NFKB1,0,36,,379.0,344.0,,1.52729,,plate4,1
+Lidocaine (hydrochloride),0.5,E_multi_target_expressed,MAP2K1;MAPK1;NFKB1,0,36,,1247.0,1306.0,,0.76508,,plate5,1
+Lidocaine (hydrochloride),5.0,E_multi_target_expressed,MAP2K1;MAPK1;NFKB1,0,36,,892.0,851.0,,0.38729,,plate14;plate6,2
+Ligustrazine,0.05,unannotated,,0,0,,,,,,,plate7,1
+Ligustrazine,0.5,unannotated,,0,0,,,,,,,plate8,1
+Ligustrazine,5.0,unannotated,,0,0,,,,,,,plate9,1
+Lipoic acid,0.05,unannotated,,0,0,,,,,,,plate4,1
+Lipoic acid,0.5,unannotated,,0,0,,,,,,,plate5,1
+Lipoic acid,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Lonafarnib,0.05,E_multi_target_expressed,HRAS;KRAS;NRAS,0,23,,789.0,886.0,,0.40011,,plate1,1
+Lonafarnib,0.5,E_multi_target_expressed,HRAS;KRAS;NRAS,0,23,,805.0,664.0,,0.3655,,plate2,1
+Lonafarnib,5.0,E_multi_target_expressed,HRAS;KRAS;NRAS,0,23,,1633.0,1633.0,,9.11056,,plate3,1
+Loperamide (hydrochloride),0.05,unannotated,,0,0,,,,,,,plate10,1
+Loperamide (hydrochloride),0.5,unannotated,,0,0,,,,,,,plate11,1
+Loperamide (hydrochloride),5.0,unannotated,,0,0,,,,,,,plate12,1
+Lopinavir,0.05,unannotated,,0,0,,,,,,,plate10,1
+Lopinavir,0.5,unannotated,,0,0,,,,,,,plate11,1
+Lopinavir,5.0,unannotated,,0,0,,,,,,,plate12,1
+Lucanthone,0.05,unannotated,,0,0,,,,,,,plate7,1
+Lucanthone,0.5,unannotated,,0,0,,,,,,,plate8,1
+Lucanthone,5.0,unannotated,,0,0,,,,,,,plate9,1
+Lumateperone (tosylate),0.05,C_multi_target_all_null,HTR2A;DRD2,41,0,600.0,,590.0,0.36533,,,plate4,1
+Lumateperone (tosylate),0.5,C_multi_target_all_null,HTR2A;DRD2,41,0,1336.0,,1322.0,0.44809,,,plate5,1
+Lumateperone (tosylate),5.0,C_multi_target_all_null,HTR2A;DRD2,41,0,634.0,,591.0,0.29963,,,plate14;plate6,2
+MK-3903,0.05,D_ubiquitous_or_mid_single,PRKAA1,0,45,,985.0,985.0,,0.48674,,plate1,1
+MK-3903,0.5,D_ubiquitous_or_mid_single,PRKAA1,0,45,,658.0,658.0,,0.45563,,plate2,1
+MK-3903,5.0,D_ubiquitous_or_mid_single,PRKAA1,0,45,,1452.0,1468.0,,1.23435,,plate3,1
+MK-8353,0.05,E_multi_target_expressed,MAPK3;MAPK1,0,43,,687.0,684.0,,0.40576,,plate1,1
+MK-8353,0.5,E_multi_target_expressed,MAPK3;MAPK1,0,43,,744.0,744.0,,0.42499,,plate2,1
+MK-8353,5.0,E_multi_target_expressed,MAPK3;MAPK1,0,43,,1035.0,1056.0,,1.0604,,plate3,1
+ML264,0.05,D_ubiquitous_or_mid_single,KLF5,4,24,668.0,704.0,648.0,0.72571,0.39121,1.855,plate1,1
+ML264,0.5,D_ubiquitous_or_mid_single,KLF5,4,24,576.0,654.0,655.0,0.59203,0.33596,1.7622,plate2,1
+ML264,5.0,D_ubiquitous_or_mid_single,KLF5,4,24,613.5,833.0,834.0,1.13965,0.41782,2.7276,plate3,1
+Macitentan,0.05,C_multi_target_all_null,EDNRA;EDNRB,35,0,1115.0,,1122.0,0.48416,,,plate7,1
+Macitentan,0.5,C_multi_target_all_null,EDNRA;EDNRB,35,0,614.0,,620.0,0.35908,,,plate8,1
+Macitentan,5.0,C_multi_target_all_null,EDNRA;EDNRB,35,0,652.0,,556.0,0.68993,,,plate9,1
+Malotilate,0.05,A_contrastive_single,ALOX5,35,5,1059.0,993.0,1056.0,0.41886,0.3708,1.1296,plate10;plate13,2
+Malotilate,0.5,A_contrastive_single,ALOX5,35,5,1928.0,2167.0,1928.0,0.65557,0.52334,1.2527,plate11,1
+Malotilate,5.0,A_contrastive_single,ALOX5,35,5,1082.0,1359.0,1093.0,0.4028,0.39537,1.0188,plate12,1
+Mebendazole,0.05,E_multi_target_expressed,TUBA1A;TUBA1B;TUBA1C;TUBB;TUBB1;TUBB2A;TUBB3;TUBB4A;TUBB4B;TUBB6,0,0,,,1358.0,,,,plate7,1
+Mebendazole,0.5,E_multi_target_expressed,TUBA1A;TUBA1B;TUBA1C;TUBB;TUBB1;TUBB2A;TUBB3;TUBB4A;TUBB4B;TUBB6,0,0,,,1367.0,,,,plate8,1
+Mebendazole,5.0,E_multi_target_expressed,TUBA1A;TUBA1B;TUBA1C;TUBB;TUBB1;TUBB2A;TUBB3;TUBB4A;TUBB4B;TUBB6,0,0,,,2631.0,,,,plate9,1
+Medroxyprogesterone acetate,0.05,B_globally_null_single,PGR,46,1,741.0,1634.0,745.0,0.42702,0.65517,0.6518,plate4,1
+Medroxyprogesterone acetate,0.5,B_globally_null_single,PGR,46,1,1702.5,2451.0,1712.0,0.85763,1.44889,0.5919,plate5,1
+Medroxyprogesterone acetate,5.0,B_globally_null_single,PGR,46,1,697.0,1505.0,699.0,0.34324,0.44498,0.7714,plate14;plate6,2
+Megestrol,0.05,unannotated,,0,0,,,,,,,plate4,1
+Megestrol,0.5,unannotated,,0,0,,,,,,,plate5,1
+Megestrol,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Meloxicam,0.05,C_multi_target_all_null,PTGS1;PTGS2,20,0,604.0,,670.0,0.43071,,,plate10,1
+Meloxicam,0.5,C_multi_target_all_null,PTGS1;PTGS2,20,0,857.0,,988.0,0.56274,,,plate11,1
+Meloxicam,5.0,C_multi_target_all_null,PTGS1;PTGS2,20,0,634.5,,664.0,0.38214,,,plate12,1
+Menadione,0.05,unannotated,,0,0,,,,,,,plate7,1
+Menadione,0.5,unannotated,,0,0,,,,,,,plate8,1
+Menadione,5.0,unannotated,,0,0,,,,,,,plate9,1
+Methotrexate,0.05,D_ubiquitous_or_mid_single,DHFR,0,47,,623.0,623.0,,0.67706,,plate10,1
+Methotrexate,0.5,D_ubiquitous_or_mid_single,DHFR,0,47,,1607.0,1607.0,,0.50253,,plate11,1
+Methotrexate,5.0,D_ubiquitous_or_mid_single,DHFR,0,47,,958.0,958.0,,0.38408,,plate12,1
+Methyl aminolevulinate (hydrochloride),0.05,unannotated,,0,0,,,,,,,plate10,1
+Methyl aminolevulinate (hydrochloride),0.5,unannotated,,0,0,,,,,,,plate11,1
+Methyl aminolevulinate (hydrochloride),5.0,unannotated,,0,0,,,,,,,plate12,1
+Methylprednisolone succinate,0.05,A_contrastive_single,NR3C1,12,25,883.0,847.0,847.0,0.39701,0.39847,0.9963,plate1;plate13,2
+Methylprednisolone succinate,0.5,A_contrastive_single,NR3C1,12,25,1082.0,965.0,1048.0,0.63994,0.74556,0.8583,plate2,1
+Methylprednisolone succinate,5.0,A_contrastive_single,NR3C1,12,25,1229.5,1027.0,1129.0,0.92818,0.92894,0.9992,plate3,1
+Methylthiouracil,0.05,unannotated,,0,0,,,,,,,plate10,1
+Methylthiouracil,0.5,unannotated,,0,0,,,,,,,plate11,1
+Methylthiouracil,5.0,unannotated,,0,0,,,,,,,plate12,1
+Mifepristone,0.05,C_multi_target_all_null,NR3C1;PGR,11,0,1250.0,,1319.0,0.70432,,,plate7,1
+Mifepristone,0.5,C_multi_target_all_null,NR3C1;PGR,11,0,579.0,,631.0,0.34038,,,plate8,1
+Mifepristone,5.0,C_multi_target_all_null,NR3C1;PGR,11,0,862.0,,990.0,0.65959,,,plate9,1
+Minodronic acid,0.05,C_multi_target_all_null,P2RX2;P2RX3,47,0,1098.0,,1098.0,0.38211,,,plate1,1
+Minodronic acid,0.5,C_multi_target_all_null,P2RX2;P2RX3,47,0,1144.0,,1144.0,0.3798,,,plate2,1
+Minodronic acid,5.0,C_multi_target_all_null,P2RX2;P2RX3,47,0,1419.0,,1419.0,0.63317,,,plate3,1
+Mitoxantrone (dihydrochloride),0.05,E_multi_target_expressed,TOP2A;TOP2B;PRKCA,0,20,,720.0,690.0,,0.44968,,plate4,1
+Mitoxantrone (dihydrochloride),0.5,E_multi_target_expressed,TOP2A;TOP2B;PRKCA,0,20,,1340.5,1306.0,,0.54882,,plate5,1
+Mitoxantrone (dihydrochloride),5.0,E_multi_target_expressed,TOP2A;TOP2B;PRKCA,0,20,,2363.0,2191.0,,0.59966,,plate14;plate6,2
+Monocrotaline,0.05,C_multi_target_all_null,SLC22A1;SLC22A2,44,0,1421.5,,1434.0,1.14941,,,plate7,1
+Monocrotaline,0.5,C_multi_target_all_null,SLC22A1;SLC22A2,44,0,1162.5,,1164.0,0.49356,,,plate8,1
+Monocrotaline,5.0,C_multi_target_all_null,SLC22A1;SLC22A2,44,0,703.5,,705.0,0.64433,,,plate9,1
+Mozavaptan,0.05,D_ubiquitous_or_mid_single,AVPR2,36,0,1250.0,,1258.0,0.90573,,,plate7,1
+Mozavaptan,0.5,D_ubiquitous_or_mid_single,AVPR2,36,0,1107.5,,1118.0,0.52594,,,plate8,1
+Mozavaptan,5.0,D_ubiquitous_or_mid_single,AVPR2,36,0,936.5,,931.0,0.8991,,,plate9,1
+NG25,0.05,unannotated,MAP4K2;MAP3K7;LYN;ABL1;ABL2;FER;SRC;EPHA2;EPHB2;EPHB4;ZAK;ZKSCAN1;RAF1,0,0,,,,,,,plate1,1
+NG25,0.5,unannotated,MAP4K2;MAP3K7;LYN;ABL1;ABL2;FER;SRC;EPHA2;EPHB2;EPHB4;ZAK;ZKSCAN1;RAF1,0,0,,,,,,,plate2,1
+NG25,5.0,unannotated,MAP4K2;MAP3K7;LYN;ABL1;ABL2;FER;SRC;EPHA2;EPHB2;EPHB4;ZAK;ZKSCAN1;RAF1,0,0,,,,,,,plate3,1
+NVP-BHG712,0.05,D_ubiquitous_or_mid_single,EPHB4,1,43,1246.0,954.0,954.0,0.44338,0.36194,1.225,plate1,1
+NVP-BHG712,0.5,D_ubiquitous_or_mid_single,EPHB4,1,43,660.0,980.0,953.0,1.38206,0.55882,2.4732,plate2,1
+NVP-BHG712,5.0,D_ubiquitous_or_mid_single,EPHB4,1,43,514.0,893.0,892.0,1.9781,0.64939,3.0461,plate3,1
+Nafamostat (mesylate),0.05,unannotated,,0,0,,,,,,,plate10,1
+Nafamostat (mesylate),0.5,unannotated,,0,0,,,,,,,plate11,1
+Nafamostat (mesylate),5.0,unannotated,,0,0,,,,,,,plate12,1
+Naproxen,0.05,C_multi_target_all_null,PTGS1;PTGS2,20,0,579.0,,721.0,0.35212,,,plate13;plate7,2
+Naproxen,0.5,C_multi_target_all_null,PTGS1;PTGS2,20,0,737.0,,847.0,0.31649,,,plate13;plate8,2
+Naproxen,5.0,C_multi_target_all_null,PTGS1;PTGS2,20,0,568.5,,687.0,0.36973,,,plate13;plate9,2
+Neratinib,0.05,E_multi_target_expressed,EGFR;ERBB2,0,26,,461.5,431.0,,0.61,,plate10,1
+Neratinib,0.5,E_multi_target_expressed,EGFR;ERBB2,0,26,,1652.0,1522.0,,0.44487,,plate11,1
+Neratinib,5.0,E_multi_target_expressed,EGFR;ERBB2,0,26,,1033.5,1055.0,,0.46192,,plate12,1
+Neratinib (maleate),0.05,E_multi_target_expressed,EGFR;ERBB2,0,26,,820.5,803.0,,0.37118,,plate4,1
+Neratinib (maleate),0.5,E_multi_target_expressed,EGFR;ERBB2,0,26,,1563.5,1515.0,,0.56174,,plate5,1
+Neratinib (maleate),5.0,E_multi_target_expressed,EGFR;ERBB2,0,26,,1566.0,1574.0,,0.40478,,plate14;plate6,2
+Nevirapine,0.05,unannotated,,0,0,,,,,,,plate7,1
+Nevirapine,0.5,unannotated,,0,0,,,,,,,plate8,1
+Nevirapine,5.0,unannotated,,0,0,,,,,,,plate9,1
+Niclosamide (olamine),0.05,D_ubiquitous_or_mid_single,STAT3,0,42,,1672.5,1637.0,,0.47775,,plate7,1
+Niclosamide (olamine),0.5,D_ubiquitous_or_mid_single,STAT3,0,42,,1645.0,1658.0,,0.45532,,plate8,1
+Niclosamide (olamine),5.0,D_ubiquitous_or_mid_single,STAT3,0,42,,3401.5,3284.0,,2.9422,,plate9,1
+Nimesulide,0.05,A_contrastive_single,PTGS2,23,7,801.0,707.0,867.0,0.47382,0.69254,0.6842,plate13,1
+Nimesulide,0.5,A_contrastive_single,PTGS2,23,7,589.0,704.0,671.0,0.43464,0.55963,0.7767,plate13,1
+Nimesulide,5.0,A_contrastive_single,PTGS2,23,7,998.0,877.0,999.0,0.81986,1.99329,0.4113,plate13,1
+Norepinephrine (hydrochloride),0.05,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D;ADRA2A;ADRA2B;ADRA2C;ADRB1,9,0,410.0,,453.0,0.55064,,,plate4,1
+Norepinephrine (hydrochloride),0.5,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D;ADRA2A;ADRA2B;ADRA2C;ADRB1,9,0,957.0,,1013.0,0.44858,,,plate5,1
+Norepinephrine (hydrochloride),5.0,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D;ADRA2A;ADRA2B;ADRA2C;ADRB1,9,0,624.0,,700.0,0.33872,,,plate14;plate6,2
+OTS514,0.05,D_ubiquitous_or_mid_single,MAP3K8,3,7,1031.0,906.0,987.0,0.96135,0.44979,2.1373,plate1,1
+OTS514,0.5,D_ubiquitous_or_mid_single,MAP3K8,3,7,918.0,890.0,756.0,0.43634,0.39278,1.1109,plate2,1
+OTS514,5.0,D_ubiquitous_or_mid_single,MAP3K8,3,7,1259.0,1743.0,1763.0,4.17013,1.97773,2.1085,plate3,1
+Olanzapine,0.05,C_multi_target_all_null,HTR2A;HTR2C;DRD2;DRD4;ADRA1A;ADRA1B;ADRA1D;HTR6;CHRM1;CHRM2;CHRM3;CHRM4;CHRM5,11,0,866.0,,810.0,0.37556,,,plate4,1
+Olanzapine,0.5,C_multi_target_all_null,HTR2A;HTR2C;DRD2;DRD4;ADRA1A;ADRA1B;ADRA1D;HTR6;CHRM1;CHRM2;CHRM3;CHRM4;CHRM5,11,0,1641.0,,1538.0,0.47974,,,plate5,1
+Olanzapine,5.0,C_multi_target_all_null,HTR2A;HTR2C;DRD2;DRD4;ADRA1A;ADRA1B;ADRA1D;HTR6;CHRM1;CHRM2;CHRM3;CHRM4;CHRM5,11,0,1165.0,,1143.0,0.37007,,,plate14;plate6,2
+Oleic acid,0.05,unannotated,,0,0,,,,,,,plate1,1
+Oleic acid,0.5,unannotated,,0,0,,,,,,,plate2,1
+Oleic acid,5.0,unannotated,,0,0,,,,,,,plate3,1
+Omeprazole,0.05,unannotated,,0,0,,,,,,,plate10,1
+Omeprazole,0.5,unannotated,,0,0,,,,,,,plate11,1
+Omeprazole,5.0,unannotated,,0,0,,,,,,,plate12,1
+Omeprazole (sodium),0.05,unannotated,,0,0,,,,,,,plate10,1
+Omeprazole (sodium),0.5,unannotated,,0,0,,,,,,,plate11,1
+Omeprazole (sodium),5.0,unannotated,,0,0,,,,,,,plate12,1
+Orlistat,0.05,unannotated,,0,0,,,,,,,plate7,1
+Orlistat,0.5,unannotated,,0,0,,,,,,,plate8,1
+Orlistat,5.0,unannotated,,0,0,,,,,,,plate9,1
+Ornidazole,0.05,unannotated,,0,0,,,,,,,plate13,1
+Ornidazole,0.5,unannotated,,0,0,,,,,,,plate13,1
+Ornidazole,5.0,unannotated,,0,0,,,,,,,plate13,1
+Osimertinib (mesylate),0.05,D_ubiquitous_or_mid_single,EGFR,3,30,633.0,812.0,680.0,0.57771,0.4563,1.2661,plate10,1
+Osimertinib (mesylate),0.5,D_ubiquitous_or_mid_single,EGFR,3,30,1723.0,1850.0,1649.0,0.52177,0.49236,1.0597,plate11,1
+Osimertinib (mesylate),5.0,D_ubiquitous_or_mid_single,EGFR,3,30,1327.0,1186.5,1100.0,0.70455,0.47324,1.4888,plate12,1
+Ouabain (Octahydrate),0.05,unannotated,,0,0,,,,,,,plate10,1
+Ouabain (Octahydrate),0.5,unannotated,,0,0,,,,,,,plate11,1
+Ouabain (Octahydrate),5.0,unannotated,,0,0,,,,,,,plate12,1
+Oxaliplatin,0.05,unannotated,,0,0,,,,,,,plate1,1
+Oxaliplatin,0.5,unannotated,,0,0,,,,,,,plate2,1
+Oxaliplatin,5.0,unannotated,,0,0,,,,,,,plate3,1
+Oxaprozin,0.05,E_multi_target_expressed,PTGS1;PTGS2;NFKB1,0,0,,,1333.0,,,,plate10,1
+Oxaprozin,0.5,E_multi_target_expressed,PTGS1;PTGS2;NFKB1,0,0,,,1287.0,,,,plate11,1
+Oxaprozin,5.0,E_multi_target_expressed,PTGS1;PTGS2;NFKB1,0,0,,,745.0,,,,plate12,1
+PF-06260933,0.05,D_ubiquitous_or_mid_single,MAP4K4,0,45,,615.0,619.0,,0.35942,,plate1;plate13,2
+PF-06260933,0.5,D_ubiquitous_or_mid_single,MAP4K4,0,45,,819.0,820.0,,0.41853,,plate2,1
+PF-06260933,5.0,D_ubiquitous_or_mid_single,MAP4K4,0,45,,2124.0,2301.0,,2.32654,,plate3,1
+PH-797804,0.05,D_ubiquitous_or_mid_single,MAPK14,0,44,,556.0,563.0,,0.37181,,plate1,1
+PH-797804,0.5,D_ubiquitous_or_mid_single,MAPK14,0,44,,982.0,979.0,,0.79615,,plate2,1
+PH-797804,5.0,D_ubiquitous_or_mid_single,MAPK14,0,44,,5673.0,5812.0,,3.02783,,plate3,1
+Paclitaxel,0.05,unannotated,,0,0,,,,,,,plate1,1
+Paclitaxel,0.5,unannotated,,0,0,,,,,,,plate2,1
+Paclitaxel,5.0,unannotated,,0,0,,,,,,,plate3,1
+Palmatine (chloride),0.05,unannotated,IDO1;WNV NS2B-NS3,0,0,,,,,,,plate4,1
+Palmatine (chloride),0.5,unannotated,IDO1;WNV NS2B-NS3,0,0,,,,,,,plate5,1
+Palmatine (chloride),5.0,unannotated,IDO1;WNV NS2B-NS3,0,0,,,,,,,plate14;plate6,2
+Panobinostat,0.05,E_multi_target_expressed,HDAC1;HDAC2;HDAC3;HDAC6;HDAC8;HDAC10;HDAC11,0,2,,4552.5,4307.0,,0.80989,,plate10,1
+Panobinostat,0.5,E_multi_target_expressed,HDAC1;HDAC2;HDAC3;HDAC6;HDAC8;HDAC10;HDAC11,0,2,,7103.5,6976.0,,1.3647,,plate11,1
+Panobinostat,5.0,E_multi_target_expressed,HDAC1;HDAC2;HDAC3;HDAC6;HDAC8;HDAC10;HDAC11,0,2,,6666.0,6509.0,,1.39469,,plate12,1
+Pasireotide (acetate),0.05,C_multi_target_all_null,SSTR1;SSTR2;SSTR3;SSTR5,32,0,765.5,,813.0,0.35531,,,plate4,1
+Pasireotide (acetate),0.5,C_multi_target_all_null,SSTR1;SSTR2;SSTR3;SSTR5,32,0,1285.0,,1369.0,0.46669,,,plate5,1
+Pasireotide (acetate),5.0,C_multi_target_all_null,SSTR1;SSTR2;SSTR3;SSTR5,32,0,667.0,,710.0,0.30912,,,plate14;plate6,2
+Pemetrexed,0.05,E_multi_target_expressed,TYMS;DHFR;GART,0,47,,1612.0,1612.0,,0.63524,,plate7,1
+Pemetrexed,0.5,E_multi_target_expressed,TYMS;DHFR;GART,0,47,,1142.0,1142.0,,0.56353,,plate8,1
+Pemetrexed,5.0,E_multi_target_expressed,TYMS;DHFR;GART,0,47,,811.0,811.0,,1.01566,,plate9,1
+Pemigatinib,0.05,E_multi_target_expressed,FGFR1;FGFR2;FGFR3;FGFR4,0,0,,,641.0,,,,plate1,1
+Pemigatinib,0.5,E_multi_target_expressed,FGFR1;FGFR2;FGFR3;FGFR4,0,0,,,316.0,,,,plate2,1
+Pemigatinib,5.0,E_multi_target_expressed,FGFR1;FGFR2;FGFR3;FGFR4,0,0,,,1016.0,,,,plate3,1
+Penfluridol,0.05,B_globally_null_single,DRD2,41,1,1605.0,1341.0,1605.0,0.61867,0.60806,1.0175,plate7,1
+Penfluridol,0.5,B_globally_null_single,DRD2,41,1,813.0,821.0,818.0,0.51975,0.40889,1.2711,plate8,1
+Penfluridol,5.0,B_globally_null_single,DRD2,41,1,1332.0,984.0,1293.0,0.86227,0.53949,1.5983,plate9,1
+Pentagastrin,0.05,B_globally_null_single,CCKBR,46,0,556.5,,557.0,0.44109,,,plate4,1
+Pentagastrin,0.5,B_globally_null_single,CCKBR,46,0,777.5,,797.0,0.53835,,,plate5,1
+Pentagastrin,5.0,B_globally_null_single,CCKBR,46,0,445.0,,448.0,0.29701,,,plate14;plate6,2
+Pentamidine (isethionate),0.05,B_globally_null_single,PRLR,42,1,589.5,408.0,597.0,0.434,0.49986,0.8682,plate4,1
+Pentamidine (isethionate),0.5,B_globally_null_single,PRLR,42,1,776.5,998.0,783.0,0.35305,0.37471,0.9422,plate13;plate5,2
+Pentamidine (isethionate),5.0,B_globally_null_single,PRLR,42,1,1351.5,896.0,1353.0,0.38673,0.33044,1.1704,plate14;plate6,2
+Pentoxifylline,0.05,unannotated,,0,0,,,,,,,plate10,1
+Pentoxifylline,0.5,unannotated,,0,0,,,,,,,plate11,1
+Pentoxifylline,5.0,unannotated,,0,0,,,,,,,plate12,1
+Peretinoin,0.05,E_multi_target_expressed,RXRA;RXRB;RXRG,0,0,,,1736.0,,,,plate7,1
+Peretinoin,0.5,E_multi_target_expressed,RXRA;RXRB;RXRG,0,0,,,1867.0,,,,plate8,1
+Peretinoin,5.0,E_multi_target_expressed,RXRA;RXRB;RXRG,0,0,,,1674.0,,,,plate9,1
+Perindopril (erbumine),0.05,E_multi_target_expressed,STAT3;ACE,0,0,,,461.0,,,,plate10,1
+Perindopril (erbumine),0.5,E_multi_target_expressed,STAT3;ACE,0,0,,,1198.0,,,,plate11,1
+Perindopril (erbumine),5.0,E_multi_target_expressed,STAT3;ACE,0,0,,,579.0,,,,plate12,1
+Pexidartinib (hydrochloride),0.05,C_multi_target_all_null,CSF1R;KIT;FLT3,30,0,812.5,,822.0,0.46753,,,plate7,1
+Pexidartinib (hydrochloride),0.5,C_multi_target_all_null,CSF1R;KIT;FLT3,30,0,462.5,,483.0,0.348,,,plate8,1
+Pexidartinib (hydrochloride),5.0,C_multi_target_all_null,CSF1R;KIT;FLT3,30,0,1061.5,,1013.0,0.51188,,,plate9,1
+Phenylephrine (hydrochloride),0.05,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D,24,0,1287.0,,1317.0,0.56631,,,plate10,1
+Phenylephrine (hydrochloride),0.5,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D,24,0,1457.0,,1537.0,0.45814,,,plate11,1
+Phenylephrine (hydrochloride),5.0,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D,24,0,764.0,,948.0,0.46501,,,plate12,1
+Phenytoin (sodium),0.05,unannotated,,0,0,,,,,,,plate7,1
+Phenytoin (sodium),0.5,unannotated,,0,0,,,,,,,plate8,1
+Phenytoin (sodium),5.0,unannotated,,0,0,,,,,,,plate9,1
+Pimitespib,0.05,E_multi_target_expressed,HSP90AA1;HSP90AB1,0,47,,596.0,596.0,,0.42792,,plate1,1
+Pimitespib,0.5,E_multi_target_expressed,HSP90AA1;HSP90AB1,0,47,,626.0,626.0,,0.36193,,plate2,1
+Pimitespib,5.0,E_multi_target_expressed,HSP90AA1;HSP90AB1,0,47,,1284.0,1284.0,,2.13662,,plate3,1
+Pimozide,0.05,C_multi_target_all_null,DRD2;DRD3,41,0,577.0,,583.0,0.98787,,,plate10,1
+Pimozide,0.5,C_multi_target_all_null,DRD2;DRD3,41,0,1378.0,,1378.0,0.87836,,,plate11,1
+Pimozide,5.0,C_multi_target_all_null,DRD2;DRD3,41,0,1027.0,,1036.0,0.40144,,,plate12,1
+Pioglitazone,0.05,A_contrastive_single,PPARG,13,20,966.0,1384.0,1153.0,0.61939,0.43637,1.4194,plate10,1
+Pioglitazone,0.5,A_contrastive_single,PPARG,13,20,897.0,1597.5,1333.0,0.90441,0.58768,1.539,plate11,1
+Pioglitazone,5.0,A_contrastive_single,PPARG,13,20,789.0,1151.0,987.0,0.40421,0.38907,1.0389,plate12,1
+Piroxicam,0.05,C_multi_target_all_null,PTGS1;PTGS2,20,0,1695.5,,2011.0,0.55689,,,plate10,1
+Piroxicam,0.5,C_multi_target_all_null,PTGS1;PTGS2,20,0,1615.0,,1835.0,0.52318,,,plate11,1
+Piroxicam,5.0,C_multi_target_all_null,PTGS1;PTGS2,20,0,778.5,,818.0,0.36746,,,plate12,1
+Pitavastatin (Calcium),0.05,D_ubiquitous_or_mid_single,HMGCR,0,45,,1237.0,1237.0,,0.85313,,plate7,1
+Pitavastatin (Calcium),0.5,D_ubiquitous_or_mid_single,HMGCR,0,45,,1069.0,1075.0,,0.86952,,plate8,1
+Pitavastatin (Calcium),5.0,D_ubiquitous_or_mid_single,HMGCR,0,45,,1437.0,1443.0,,1.18645,,plate9,1
+Plicamycin,0.05,E_multi_target_expressed,SP1;GSTM2,0,10,,738.5,591.0,,0.51587,,plate13,1
+Plicamycin,0.5,E_multi_target_expressed,SP1;GSTM2,0,10,,1079.0,892.0,,0.58164,,plate13,1
+Plicamycin,5.0,E_multi_target_expressed,SP1;GSTM2,0,10,,1473.0,1161.0,,0.88971,,plate13,1
+Ponatinib,0.05,E_multi_target_expressed,ABL1;PDGFRA;KDR;FGFR1;SRC;KIT,0,0,,,1061.0,,,,plate10,1
+Ponatinib,0.5,E_multi_target_expressed,ABL1;PDGFRA;KDR;FGFR1;SRC;KIT,0,0,,,1263.0,,,,plate11,1
+Ponatinib,5.0,E_multi_target_expressed,ABL1;PDGFRA;KDR;FGFR1;SRC;KIT,0,0,,,2950.0,,,,plate12,1
+Posaconazole,0.05,unannotated,,0,0,,,,,,,plate7,1
+Posaconazole,0.5,unannotated,,0,0,,,,,,,plate8,1
+Posaconazole,5.0,unannotated,,0,0,,,,,,,plate9,1
+Pralsetinib,0.05,B_globally_null_single,RET,39,2,628.0,463.5,626.0,0.2898,0.43286,0.6695,plate1;plate13,2
+Pralsetinib,0.5,B_globally_null_single,RET,39,2,910.0,1025.5,909.0,0.36991,1.21554,0.3043,plate2,1
+Pralsetinib,5.0,B_globally_null_single,RET,39,2,2293.0,1193.5,2265.0,1.96471,6.01461,0.3267,plate3,1
+Pravastatin (sodium),0.05,D_ubiquitous_or_mid_single,HMGCR,0,45,,890.0,890.0,,0.38596,,plate13;plate7,2
+Pravastatin (sodium),0.5,D_ubiquitous_or_mid_single,HMGCR,0,45,,926.0,926.0,,0.33946,,plate13;plate8,2
+Pravastatin (sodium),5.0,D_ubiquitous_or_mid_single,HMGCR,0,45,,1362.0,1362.0,,0.39686,,plate13;plate9,2
+Procainamide (hydrochloride),0.05,D_ubiquitous_or_mid_single,DNMT1,0,47,,895.0,895.0,,0.80424,,plate7,1
+Procainamide (hydrochloride),0.5,D_ubiquitous_or_mid_single,DNMT1,0,47,,708.0,708.0,,0.50294,,plate8,1
+Procainamide (hydrochloride),5.0,D_ubiquitous_or_mid_single,DNMT1,0,47,,975.0,975.0,,0.68685,,plate9,1
+Proglumide,0.05,C_multi_target_all_null,CCKBR;CCKAR,44,0,442.0,,439.0,0.52012,,,plate10,1
+Proglumide,0.5,C_multi_target_all_null,CCKBR;CCKAR,44,0,1265.5,,1272.0,0.49379,,,plate11,1
+Proglumide,5.0,C_multi_target_all_null,CCKBR;CCKAR,44,0,530.5,,544.0,0.36219,,,plate12,1
+Pyridoxine,0.05,unannotated,,0,0,,,,,,,plate4,1
+Pyridoxine,0.5,unannotated,,0,0,,,,,,,plate5,1
+Pyridoxine,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Pyridoxine (hydrochloride),0.05,unannotated,,0,0,,,,,,,plate4,1
+Pyridoxine (hydrochloride),0.5,unannotated,,0,0,,,,,,,plate5,1
+Pyridoxine (hydrochloride),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Quinestrol,0.05,unannotated,,0,0,,,,,,,plate4,1
+Quinestrol,0.5,unannotated,,0,0,,,,,,,plate5,1
+Quinestrol,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Quinidine (15% dihydroquinidine),0.05,D_ubiquitous_or_mid_single,KCNH2,23,2,1423.0,742.5,1334.0,0.46639,1.38821,0.336,plate7,1
+Quinidine (15% dihydroquinidine),0.5,D_ubiquitous_or_mid_single,KCNH2,23,2,1228.0,580.0,1120.0,0.45531,0.65586,0.6942,plate8,1
+Quinidine (15% dihydroquinidine),5.0,D_ubiquitous_or_mid_single,KCNH2,23,2,617.0,296.5,719.0,0.59161,1.44085,0.4106,plate9,1
+RMC-6236,0.05,D_ubiquitous_or_mid_single,KRAS,0,25,,829.0,856.0,,0.42994,,plate1,1
+RMC-6236,0.5,D_ubiquitous_or_mid_single,KRAS,0,25,,1138.0,997.0,,0.38131,,plate2,1
+RMC-6236,5.0,D_ubiquitous_or_mid_single,KRAS,0,25,,2791.0,2797.0,,0.63526,,plate3,1
+Radotinib,0.05,D_ubiquitous_or_mid_single,ABL1,0,39,,551.0,555.0,,0.36197,,plate4,1
+Radotinib,0.5,D_ubiquitous_or_mid_single,ABL1,0,39,,836.0,859.0,,1.01858,,plate5,1
+Radotinib,5.0,D_ubiquitous_or_mid_single,ABL1,0,39,,997.0,988.0,,0.39052,,plate14;plate6,2
+Ralimetinib dimesylate,0.05,E_multi_target_expressed,MAPKAPK2;MAPK14;MAPK11,0,9,,1127.0,1214.0,,0.47765,,plate1;plate13,2
+Ralimetinib dimesylate,0.5,E_multi_target_expressed,MAPKAPK2;MAPK14;MAPK11,0,9,,792.0,867.0,,0.89248,,plate2,1
+Ralimetinib dimesylate,5.0,E_multi_target_expressed,MAPKAPK2;MAPK14;MAPK11,0,9,,638.0,851.0,,0.51624,,plate3,1
+Raltitrexed,0.05,D_ubiquitous_or_mid_single,TYMS,0,47,,652.0,652.0,,0.34327,,plate4,1
+Raltitrexed,0.5,D_ubiquitous_or_mid_single,TYMS,0,47,,1137.0,1137.0,,0.65071,,plate5,1
+Raltitrexed,5.0,D_ubiquitous_or_mid_single,TYMS,0,47,,926.0,926.0,,0.31355,,plate14;plate6,2
+Ranolazine,0.05,unannotated,,0,0,,,,,,,plate10,1
+Ranolazine,0.5,unannotated,,0,0,,,,,,,plate11,1
+Ranolazine,5.0,unannotated,,0,0,,,,,,,plate12,1
+Rapamycin,0.05,E_multi_target_expressed,MTOR;FKBP1A,0,43,,934.0,941.0,,0.4305,,plate4,1
+Rapamycin,0.5,E_multi_target_expressed,MTOR;FKBP1A,0,43,,1419.0,1431.0,,0.66156,,plate5,1
+Rapamycin,5.0,E_multi_target_expressed,MTOR;FKBP1A,0,43,,1369.0,1345.0,,0.39166,,plate14;plate6,2
+Regorafenib,0.05,E_multi_target_expressed,BRAF;FLT1;FLT4;KDR;KIT;PDGFRB;RAF1;RET;TEK,0,0,,,392.0,,,,plate1;plate13,2
+Regorafenib,0.5,E_multi_target_expressed,BRAF;FLT1;FLT4;KDR;KIT;PDGFRB;RAF1;RET;TEK,0,0,,,365.0,,,,plate13;plate2,2
+Regorafenib,5.0,E_multi_target_expressed,BRAF;FLT1;FLT4;KDR;KIT;PDGFRB;RAF1;RET;TEK,0,0,,,646.0,,,,plate13;plate3,2
+Relugolix,0.05,B_globally_null_single,GNRHR,47,0,506.0,,506.0,0.36869,,,plate4,1
+Relugolix,0.5,B_globally_null_single,GNRHR,47,0,1026.0,,1026.0,0.37478,,,plate5,1
+Relugolix,5.0,B_globally_null_single,GNRHR,47,0,497.0,,497.0,0.29834,,,plate14;plate6,2
+Resveratrol,0.05,D_ubiquitous_or_mid_single,SIRT1,0,11,,278.0,470.0,,0.77806,,plate4,1
+Resveratrol,0.5,D_ubiquitous_or_mid_single,SIRT1,0,11,,1062.0,1135.0,,0.84676,,plate5,1
+Resveratrol,5.0,D_ubiquitous_or_mid_single,SIRT1,0,11,,653.0,753.0,,0.33482,,plate14;plate6,2
+Retinoic acid,0.05,E_multi_target_expressed,RARB;RARG;RARA;PPARD,0,0,,,1000.0,,,,plate4,1
+Retinoic acid,0.5,E_multi_target_expressed,RARB;RARG;RARA;PPARD,0,0,,,1120.0,,,,plate5,1
+Retinoic acid,5.0,E_multi_target_expressed,RARB;RARG;RARA;PPARD,0,0,,,726.0,,,,plate14;plate6,2
+Ribociclib,0.05,E_multi_target_expressed,CDK4;CDK6,0,17,,479.0,527.0,,0.37397,,plate13,1
+Ribociclib,0.5,E_multi_target_expressed,CDK4;CDK6,0,17,,777.0,880.0,,0.43076,,plate13,1
+Ribociclib,5.0,E_multi_target_expressed,CDK4;CDK6,0,17,,860.0,904.0,,0.41527,,plate13,1
+Rifaximin,0.05,unannotated,,0,0,,,,,,,plate7,1
+Rifaximin,0.5,unannotated,,0,0,,,,,,,plate8,1
+Rifaximin,5.0,unannotated,,0,0,,,,,,,plate9,1
+Riluzole hydrochloride,0.05,unannotated,,0,0,,,,,,,plate4,1
+Riluzole hydrochloride,0.5,unannotated,,0,0,,,,,,,plate5,1
+Riluzole hydrochloride,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Rimonabant,0.05,B_globally_null_single,CNR1,42,0,765.0,,759.0,0.35525,,,plate4,1
+Rimonabant,0.5,B_globally_null_single,CNR1,42,0,1023.0,,1025.0,0.40529,,,plate5,1
+Rimonabant,5.0,B_globally_null_single,CNR1,42,0,906.5,,907.0,0.35704,,,plate14;plate6,2
+Rimonabant (Hydrochloride),0.05,B_globally_null_single,CNR1,42,0,717.5,,719.0,0.40271,,,plate13,1
+Rimonabant (Hydrochloride),0.5,B_globally_null_single,CNR1,42,0,758.0,,746.0,0.47341,,,plate13,1
+Rimonabant (Hydrochloride),5.0,B_globally_null_single,CNR1,42,0,1032.5,,1031.0,0.41686,,,plate13,1
+Ritonavir,0.05,unannotated,,0,0,,,,,,,plate4,1
+Ritonavir,0.5,unannotated,,0,0,,,,,,,plate5,1
+Ritonavir,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Ropivacaine (hydrochloride monohydrate),0.05,unannotated,,0,0,,,,,,,plate4,1
+Ropivacaine (hydrochloride monohydrate),0.5,unannotated,,0,0,,,,,,,plate5,1
+Ropivacaine (hydrochloride monohydrate),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Rosiglitazone,0.05,C_multi_target_all_null,PPARG;TRPC5;TRPM3,12,0,1177.5,,1417.0,0.88164,,,plate7,1
+Rosiglitazone,0.5,C_multi_target_all_null,PPARG;TRPC5;TRPM3,12,0,813.0,,1051.0,0.51975,,,plate8,1
+Rosiglitazone,5.0,C_multi_target_all_null,PPARG;TRPC5;TRPM3,12,0,515.5,,881.0,1.11794,,,plate9,1
+Roxadustat,0.05,unannotated,,0,0,,,,,,,plate7,1
+Roxadustat,0.5,unannotated,,0,0,,,,,,,plate8,1
+Roxadustat,5.0,unannotated,,0,0,,,,,,,plate9,1
+Rucaparib (phosphate),0.05,E_multi_target_expressed,PARP1;PARP2;PARP3,0,20,,1125.0,1145.0,,0.50788,,plate7,1
+Rucaparib (phosphate),0.5,E_multi_target_expressed,PARP1;PARP2;PARP3,0,20,,808.5,731.0,,0.39258,,plate8,1
+Rucaparib (phosphate),5.0,E_multi_target_expressed,PARP1;PARP2;PARP3,0,20,,1257.0,1050.0,,0.39375,,plate9,1
+Rutin (trihydrate),0.05,unannotated,,0,0,,,,,,,plate7,1
+Rutin (trihydrate),0.5,unannotated,,0,0,,,,,,,plate8,1
+Rutin (trihydrate),5.0,unannotated,,0,0,,,,,,,plate9,1
+S-Adenosyl-L-methionine (disulfate tosylate),0.05,unannotated,,0,0,,,,,,,plate4,1
+S-Adenosyl-L-methionine (disulfate tosylate),0.5,unannotated,,0,0,,,,,,,plate5,1
+S-Adenosyl-L-methionine (disulfate tosylate),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+SBI-0640756,0.05,unannotated,,0,0,,,,,,,plate1,1
+SBI-0640756,0.5,unannotated,,0,0,,,,,,,plate2,1
+SBI-0640756,5.0,unannotated,,0,0,,,,,,,plate3,1
+Sacubitril/Valsartan,0.05,B_globally_null_single,AGTR1,42,1,1428.0,1776.0,1457.0,0.59665,0.48696,1.2253,plate7,1
+Sacubitril/Valsartan,0.5,B_globally_null_single,AGTR1,42,1,1240.0,1267.0,1253.0,0.42212,0.40091,1.0529,plate8,1
+Sacubitril/Valsartan,5.0,B_globally_null_single,AGTR1,42,1,1271.0,1028.0,1277.0,0.53753,0.41555,1.2935,plate9,1
+Salicylic acid,0.05,unannotated,,0,0,,,,,,,plate4,1
+Salicylic acid,0.5,unannotated,,0,0,,,,,,,plate5,1
+Salicylic acid,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Sapanisertib,0.05,D_ubiquitous_or_mid_single,MTOR,0,43,,1245.0,1245.0,,0.44149,,plate1,1
+Sapanisertib,0.5,D_ubiquitous_or_mid_single,MTOR,0,43,,1496.0,1515.0,,0.57693,,plate2,1
+Sapanisertib,5.0,D_ubiquitous_or_mid_single,MTOR,0,43,,2408.0,2408.0,,0.56225,,plate3,1
+Saquinavir,0.05,unannotated,,0,0,,,,,,,plate4,1
+Saquinavir,0.5,unannotated,,0,0,,,,,,,plate5,1
+Saquinavir,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Selinexor ,0.05,unannotated,,0,0,,,,,,,plate4,1
+Selinexor ,0.5,unannotated,,0,0,,,,,,,plate5,1
+Selinexor ,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Sildenafil,0.05,D_ubiquitous_or_mid_single,PDE5A,4,4,1026.0,726.0,959.0,0.39309,0.83737,0.4694,plate7,1
+Sildenafil,0.5,D_ubiquitous_or_mid_single,PDE5A,4,4,561.5,676.0,757.0,0.36842,0.54209,0.6796,plate8,1
+Sildenafil,5.0,D_ubiquitous_or_mid_single,PDE5A,4,4,1347.5,1209.5,1407.0,0.37622,0.41982,0.8961,plate9,1
+Silodosin,0.05,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D,24,0,1010.5,,1045.0,0.67817,,,plate7,1
+Silodosin,0.5,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D,24,0,591.5,,586.0,0.44348,,,plate8,1
+Silodosin,5.0,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D,24,0,1270.5,,1345.0,1.09203,,,plate9,1
+Simotinib,0.05,D_ubiquitous_or_mid_single,EGFR,3,30,1327.0,1562.0,1488.0,1.56573,0.74046,2.1145,plate7,1
+Simotinib,0.5,D_ubiquitous_or_mid_single,EGFR,3,30,239.0,363.0,364.0,0.68866,0.5035,1.3677,plate8,1
+Simotinib,5.0,D_ubiquitous_or_mid_single,EGFR,3,30,586.0,636.0,675.0,3.2369,1.39219,2.325,plate9,1
+Sinomenine,0.05,B_globally_null_single,OPRM1,47,0,337.0,,337.0,0.40858,,,plate4,1
+Sinomenine,0.5,B_globally_null_single,OPRM1,47,0,1199.0,,1199.0,0.42764,,,plate5,1
+Sinomenine,5.0,B_globally_null_single,OPRM1,47,0,518.0,,518.0,0.30835,,,plate14;plate6,2
+Sivelestat (sodium tetrahydrate),0.05,B_globally_null_single,ELANE,45,0,1461.0,,1461.0,0.48369,,,plate7,1
+Sivelestat (sodium tetrahydrate),0.5,B_globally_null_single,ELANE,45,0,919.0,,919.0,0.48144,,,plate8,1
+Sivelestat (sodium tetrahydrate),5.0,B_globally_null_single,ELANE,45,0,1221.0,,1221.0,0.39087,,,plate9,1
+Sodium Salicylate,0.05,A_contrastive_single,PTGS2,23,7,809.0,779.0,809.0,0.41664,0.42525,0.9798,plate4,1
+Sodium Salicylate,0.5,A_contrastive_single,PTGS2,23,7,1120.0,940.0,1112.0,0.55195,0.54812,1.007,plate5,1
+Sodium Salicylate,5.0,A_contrastive_single,PTGS2,23,7,1270.0,1390.0,1310.0,0.37321,0.38954,0.9581,plate14;plate6,2
+Sonidegib,0.05,A_contrastive_single,SMO,16,10,802.5,790.0,823.0,0.36973,0.45351,0.8153,plate1;plate13,2
+Sonidegib,0.5,A_contrastive_single,SMO,16,10,1464.0,1231.0,1384.0,0.67222,1.96545,0.342,plate2,1
+Sonidegib,5.0,A_contrastive_single,SMO,16,10,1138.0,895.0,1189.0,2.1174,7.2651,0.2914,plate3,1
+Sulfatinib,0.05,E_multi_target_expressed,FLT1;KDR;FLT4;FGFR1;CSF1R,3,0,766.0,,766.0,0.44673,,,plate7,1
+Sulfatinib,0.5,E_multi_target_expressed,FLT1;KDR;FLT4;FGFR1;CSF1R,3,0,1396.0,,883.0,0.44117,,,plate8,1
+Sulfatinib,5.0,E_multi_target_expressed,FLT1;KDR;FLT4;FGFR1;CSF1R,3,0,1930.0,,1670.0,0.53809,,,plate9,1
+Sulfisoxazole,0.05,C_multi_target_all_null,EDNRA;EDNRB,35,0,704.0,,704.0,0.42494,,,plate4,1
+Sulfisoxazole,0.5,C_multi_target_all_null,EDNRA;EDNRB,35,0,800.0,,770.0,0.37861,,,plate13;plate5,2
+Sulfisoxazole,5.0,C_multi_target_all_null,EDNRA;EDNRB,35,0,867.0,,849.0,0.35323,,,plate14;plate6,2
+Sunitinib,0.05,C_multi_target_all_null,KDR;PDGFRB,26,0,1197.0,,1370.0,0.61278,,,plate10,1
+Sunitinib,0.5,C_multi_target_all_null,KDR;PDGFRB,26,0,1628.5,,1845.0,0.54909,,,plate11,1
+Sunitinib,5.0,C_multi_target_all_null,KDR;PDGFRB,26,0,990.0,,1087.0,0.78948,,,plate12,1
+TAK-733,0.05,D_ubiquitous_or_mid_single,MAP2K1,0,47,,1141.0,1141.0,,0.43108,,plate1,1
+TAK-733,0.5,D_ubiquitous_or_mid_single,MAP2K1,0,47,,1082.0,1082.0,,0.44572,,plate2,1
+TAK-733,5.0,D_ubiquitous_or_mid_single,MAP2K1,0,47,,2800.0,2800.0,,1.15414,,plate3,1
+TAK-901,0.05,D_ubiquitous_or_mid_single,AURKB,0,47,,1728.0,1728.0,,0.65356,,plate1,1
+TAK-901,0.5,D_ubiquitous_or_mid_single,AURKB,0,47,,931.0,931.0,,0.60009,,plate2,1
+TAK-901,5.0,D_ubiquitous_or_mid_single,AURKB,0,47,,7307.0,7307.0,,2.4285,,plate3,1
+Tadalafil,0.05,D_ubiquitous_or_mid_single,PDE5A,4,4,1287.5,972.5,1272.0,0.61697,1.72849,0.3569,plate7,1
+Tadalafil,0.5,D_ubiquitous_or_mid_single,PDE5A,4,4,1354.5,1117.0,1536.0,0.37845,0.4997,0.7574,plate8,1
+Tadalafil,5.0,D_ubiquitous_or_mid_single,PDE5A,4,4,1940.0,1031.5,1427.0,0.80456,1.62026,0.4966,plate9,1
+Talc,0.05,unannotated,,0,0,,,,,,,plate10,1
+Talc,0.5,unannotated,,0,0,,,,,,,plate11,1
+Talc,5.0,unannotated,,0,0,,,,,,,plate12,1
+Tazarotene,0.05,E_multi_target_expressed,RARA;RARB;RARG,0,0,,,1203.0,,,,plate10,1
+Tazarotene,0.5,E_multi_target_expressed,RARA;RARB;RARG,0,0,,,2016.0,,,,plate11,1
+Tazarotene,5.0,E_multi_target_expressed,RARA;RARB;RARG,0,0,,,801.0,,,,plate12,1
+Temsirolimus,0.05,D_ubiquitous_or_mid_single,MTOR,0,43,,1280.0,1291.0,,0.46098,,plate4,1
+Temsirolimus,0.5,D_ubiquitous_or_mid_single,MTOR,0,43,,1286.0,1317.0,,1.14701,,plate5,1
+Temsirolimus,5.0,D_ubiquitous_or_mid_single,MTOR,0,43,,1232.0,1232.0,,0.37504,,plate14;plate6,2
+Temuterkib,0.05,unannotated,,0,0,,,,,,,plate1,1
+Temuterkib,0.5,unannotated,,0,0,,,,,,,plate2,1
+Temuterkib,5.0,unannotated,,0,0,,,,,,,plate3,1
+Terfenadine,0.05,D_ubiquitous_or_mid_single,HRH1,8,4,288.5,354.5,471.0,0.6439,0.35241,1.8271,plate4,1
+Terfenadine,0.5,D_ubiquitous_or_mid_single,HRH1,8,4,570.5,688.0,767.0,0.54642,0.3641,1.5008,plate13;plate5,2
+Terfenadine,5.0,D_ubiquitous_or_mid_single,HRH1,8,4,348.5,504.0,490.0,0.41834,0.32862,1.273,plate14;plate6,2
+Tetracycline (hydrochloride),0.05,unannotated,,0,0,,,,,,,plate7,1
+Tetracycline (hydrochloride),0.5,unannotated,,0,0,,,,,,,plate8,1
+Tetracycline (hydrochloride),5.0,unannotated,,0,0,,,,,,,plate9,1
+Thymol,0.05,D_ubiquitous_or_mid_single,TRPA1,36,2,257.0,173.0,270.0,0.53981,3.25994,0.1656,plate4,1
+Thymol,0.5,D_ubiquitous_or_mid_single,TRPA1,36,2,1291.0,685.5,1262.0,1.0353,5.99614,0.1727,plate5,1
+Thymol,5.0,D_ubiquitous_or_mid_single,TRPA1,36,2,561.5,489.0,576.0,0.3267,1.33942,0.2439,plate14;plate6,2
+Thymopentin,0.05,unannotated,,0,0,,,,,,,plate7,1
+Thymopentin,0.5,unannotated,,0,0,,,,,,,plate8,1
+Thymopentin,5.0,unannotated,,0,0,,,,,,,plate9,1
+Tirabrutinib,0.05,B_globally_null_single,BTK,45,0,727.0,,727.0,0.40723,,,plate7,1
+Tirabrutinib,0.5,B_globally_null_single,BTK,45,0,581.0,,579.0,0.37111,,,plate8,1
+Tirabrutinib,5.0,B_globally_null_single,BTK,45,0,1502.0,,1502.0,0.49443,,,plate9,1
+Tirabrutinib (hydrochloride),0.05,B_globally_null_single,BTK,45,0,1624.0,,1624.0,0.46134,,,plate10,1
+Tirabrutinib (hydrochloride),0.5,B_globally_null_single,BTK,45,0,1044.0,,1044.0,0.4158,,,plate11,1
+Tirabrutinib (hydrochloride),5.0,B_globally_null_single,BTK,45,0,880.0,,875.0,0.37352,,,plate12,1
+Tofacitinib,0.05,E_multi_target_expressed,JAK1;JAK2;JAK3,0,0,,,592.0,,,,plate4,1
+Tofacitinib,0.5,E_multi_target_expressed,JAK1;JAK2;JAK3,0,0,,,1427.0,,,,plate5,1
+Tofacitinib,5.0,E_multi_target_expressed,JAK1;JAK2;JAK3,0,0,,,973.0,,,,plate14;plate6,2
+Tofacitinib (citrate),0.05,E_multi_target_expressed,JAK1;JAK2;JAK3,0,0,,,549.0,,,,plate4,1
+Tofacitinib (citrate),0.5,E_multi_target_expressed,JAK1;JAK2;JAK3,0,0,,,1278.0,,,,plate5,1
+Tofacitinib (citrate),5.0,E_multi_target_expressed,JAK1;JAK2;JAK3,0,0,,,838.0,,,,plate14;plate6,2
+Tolcapone,0.05,D_ubiquitous_or_mid_single,COMT,0,45,,600.0,606.0,,0.34874,,plate4,1
+Tolcapone,0.5,D_ubiquitous_or_mid_single,COMT,0,45,,1337.0,1337.0,,0.43149,,plate5,1
+Tolcapone,5.0,D_ubiquitous_or_mid_single,COMT,0,45,,643.0,654.0,,0.29093,,plate14;plate6,2
+Tolmetin,0.05,C_multi_target_all_null,PTGS1;PTGS2,20,0,1055.5,,1224.0,0.49442,,,plate7,1
+Tolmetin,0.5,C_multi_target_all_null,PTGS1;PTGS2,20,0,927.0,,898.0,0.36959,,,plate8,1
+Tolmetin,5.0,C_multi_target_all_null,PTGS1;PTGS2,20,0,822.5,,831.0,0.54176,,,plate9,1
+Tomivosertib,0.05,unannotated,,0,0,,,,,,,plate1,1
+Tomivosertib,0.5,unannotated,,0,0,,,,,,,plate2,1
+Tomivosertib,5.0,unannotated,,0,0,,,,,,,plate3,1
+Topotecan (hydrochloride),0.05,D_ubiquitous_or_mid_single,TOP1,0,47,,1082.0,1082.0,,0.39163,,plate13;plate7,2
+Topotecan (hydrochloride),0.5,D_ubiquitous_or_mid_single,TOP1,0,47,,1220.0,1220.0,,0.37692,,plate13;plate8,2
+Topotecan (hydrochloride),5.0,D_ubiquitous_or_mid_single,TOP1,0,47,,1183.0,1183.0,,0.42747,,plate13;plate9,2
+Torkinib,0.05,E_multi_target_expressed,MTOR;PDGFRA;PRKDC;PIK3CD;PIK3CG;PIK3CA;PIK3CB;HCK;SRC;KDR;ABL1;EPHB4;EGFR,0,0,,,784.0,,,,plate1,1
+Torkinib,0.5,E_multi_target_expressed,MTOR;PDGFRA;PRKDC;PIK3CD;PIK3CG;PIK3CA;PIK3CB;HCK;SRC;KDR;ABL1;EPHB4;EGFR,0,0,,,571.0,,,,plate2,1
+Torkinib,5.0,E_multi_target_expressed,MTOR;PDGFRA;PRKDC;PIK3CD;PIK3CG;PIK3CA;PIK3CB;HCK;SRC;KDR;ABL1;EPHB4;EGFR,0,0,,,1276.0,,,,plate3,1
+Trametinib,0.05,E_multi_target_expressed,MAP2K1;MAP2K2,0,47,,1065.0,1065.0,,0.38241,,plate1;plate10,2
+Trametinib,0.5,E_multi_target_expressed,MAP2K1;MAP2K2,0,47,,1526.0,1526.0,,0.48444,,plate11;plate2,2
+Trametinib,5.0,E_multi_target_expressed,MAP2K1;MAP2K2,0,47,,2292.0,2292.0,,0.52523,,plate12;plate3,2
+Trametinib (DMSO_TF solvate),0.05,E_multi_target_expressed,MAP2K1;MAP2K2,0,47,,1951.0,1951.0,,0.56745,,plate7,1
+Trametinib (DMSO_TF solvate),0.5,E_multi_target_expressed,MAP2K1;MAP2K2,0,47,,2156.0,2156.0,,0.57671,,plate8,1
+Trametinib (DMSO_TF solvate),5.0,E_multi_target_expressed,MAP2K1;MAP2K2,0,47,,2002.0,2002.0,,0.87647,,plate9,1
+Tranilast,0.05,E_multi_target_expressed,PLA2G2A;EGR1,1,3,1401.0,1105.0,1100.0,0.54686,0.5068,1.0791,plate7,1
+Tranilast,0.5,E_multi_target_expressed,PLA2G2A;EGR1,1,3,800.0,792.0,698.0,0.34872,0.3484,1.0009,plate8,1
+Tranilast,5.0,E_multi_target_expressed,PLA2G2A;EGR1,1,3,938.0,1527.0,926.0,0.41432,0.44357,0.9341,plate9,1
+Triamcinolone,0.05,A_contrastive_single,NR3C1,12,25,841.5,1411.0,1103.0,0.39958,0.51171,0.7809,plate4,1
+Triamcinolone,0.5,A_contrastive_single,NR3C1,12,25,1098.0,1695.0,1328.0,0.51123,0.61419,0.8324,plate5,1
+Triamcinolone,5.0,A_contrastive_single,NR3C1,12,25,1477.5,1988.0,1775.0,0.40873,0.50284,0.8128,plate14;plate6,2
+Triclosan,0.05,unannotated,,0,0,,,,,,,plate4,1
+Triclosan,0.5,unannotated,,0,0,,,,,,,plate5,1
+Triclosan,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Trifluridine,0.05,unannotated,,0,0,,,,,,,plate4,1
+Trifluridine,0.5,unannotated,,0,0,,,,,,,plate5,1
+Trifluridine,5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Trimetrexate,0.05,D_ubiquitous_or_mid_single,DHFR,0,47,,859.0,859.0,,0.45714,,plate4,1
+Trimetrexate,0.5,D_ubiquitous_or_mid_single,DHFR,0,47,,1364.0,1364.0,,0.53459,,plate5,1
+Trimetrexate,5.0,D_ubiquitous_or_mid_single,DHFR,0,47,,669.0,669.0,,0.32519,,plate14;plate6,2
+Tubulin inhibitor 6,0.05,unannotated,,0,0,,,,,,,plate1,1
+Tubulin inhibitor 6,0.5,unannotated,,0,0,,,,,,,plate2,1
+Tubulin inhibitor 6,5.0,unannotated,,0,0,,,,,,,plate3,1
+Tucatinib,0.05,D_ubiquitous_or_mid_single,ERBB2,1,37,1025.0,923.0,926.0,0.41464,0.40666,1.0196,plate1,1
+Tucatinib,0.5,D_ubiquitous_or_mid_single,ERBB2,1,37,460.0,770.0,750.0,0.39023,0.38573,1.0117,plate2,1
+Tucatinib,5.0,D_ubiquitous_or_mid_single,ERBB2,1,37,1005.0,1117.0,1111.0,0.46441,0.4537,1.0236,plate3,1
+Tucidinostat,0.05,E_multi_target_expressed,HDAC1;HDAC2;HDAC3;HDAC10;HDAC8;HDAC11,0,2,,1112.5,1099.0,,0.38105,,plate4,1
+Tucidinostat,0.5,E_multi_target_expressed,HDAC1;HDAC2;HDAC3;HDAC10;HDAC8;HDAC11,0,2,,2721.0,3566.0,,0.60608,,plate5,1
+Tucidinostat,5.0,E_multi_target_expressed,HDAC1;HDAC2;HDAC3;HDAC10;HDAC8;HDAC11,0,2,,3121.0,3654.0,,0.6208,,plate14;plate6,2
+ULK-101,0.05,E_multi_target_expressed,ULK1;ULK2,0,3,,838.0,915.0,,0.396,,plate1,1
+ULK-101,0.5,E_multi_target_expressed,ULK1;ULK2,0,3,,1000.0,1147.0,,0.4242,,plate2,1
+ULK-101,5.0,E_multi_target_expressed,ULK1;ULK2,0,3,,1239.0,1141.0,,0.66426,,plate3,1
+Uridine,0.05,unannotated,,0,0,,,,,,,plate10,1
+Uridine,0.5,unannotated,,0,0,,,,,,,plate11,1
+Uridine,5.0,unannotated,,0,0,,,,,,,plate12,1
+Valdecoxib,0.05,A_contrastive_single,PTGS2,23,7,438.0,455.0,454.0,0.54546,1.08405,0.5032,plate10,1
+Valdecoxib,0.5,A_contrastive_single,PTGS2,23,7,873.0,1148.0,1052.0,0.7454,1.10515,0.6745,plate11,1
+Valdecoxib,5.0,A_contrastive_single,PTGS2,23,7,791.0,695.0,808.0,0.39654,0.437,0.9074,plate12,1
+Vandetanib,0.05,E_multi_target_expressed,EGFR;KDR,2,0,1090.0,,1261.0,0.91791,,,plate10,1
+Vandetanib,0.5,E_multi_target_expressed,EGFR;KDR,2,0,1305.0,,1646.0,1.67765,,,plate11,1
+Vandetanib,5.0,E_multi_target_expressed,EGFR;KDR,2,0,1330.0,,1172.0,0.46278,,,plate12,1
+Vemurafenib,0.05,D_ubiquitous_or_mid_single,BRAF,0,2,,1246.0,1046.0,,0.4761,,plate1,1
+Vemurafenib,0.5,D_ubiquitous_or_mid_single,BRAF,0,2,,630.5,572.0,,0.30172,,plate2,1
+Vemurafenib,5.0,D_ubiquitous_or_mid_single,BRAF,0,2,,1466.5,1344.0,,0.72385,,plate3,1
+Verapamil,0.05,C_multi_target_all_null,CYP3A4;ABCB1,33,0,1265.0,,1298.0,0.54454,,,plate7,1
+Verapamil,0.5,C_multi_target_all_null,CYP3A4;ABCB1,33,0,812.0,,792.0,0.45156,,,plate8,1
+Verapamil,5.0,C_multi_target_all_null,CYP3A4;ABCB1,33,0,774.0,,789.0,0.51156,,,plate9,1
+Verteporfin,0.05,D_ubiquitous_or_mid_single,YAP1,1,45,1633.0,1666.0,1664.0,0.52598,0.69354,0.7584,plate7,1
+Verteporfin,0.5,D_ubiquitous_or_mid_single,YAP1,1,45,1055.0,1289.0,1289.0,0.39746,0.53286,0.7459,plate8,1
+Verteporfin,5.0,D_ubiquitous_or_mid_single,YAP1,1,45,2247.0,2330.0,2316.0,1.33234,1.15945,1.1491,plate9,1
+Vilanterol,0.05,A_contrastive_single,ADRB2,25,6,155.0,298.5,155.0,0.4861,1.30779,0.3717,plate4,1
+Vilanterol,0.5,A_contrastive_single,ADRB2,25,6,1268.0,1248.5,1277.0,0.59902,0.97237,0.616,plate5,1
+Vilanterol,5.0,A_contrastive_single,ADRB2,25,6,344.0,489.0,345.0,0.27303,0.35712,0.7645,plate14;plate6,2
+Vinblastine (sulfate),0.05,unannotated,,0,0,,,,,,,plate4,1
+Vinblastine (sulfate),0.5,unannotated,,0,0,,,,,,,plate5,1
+Vinblastine (sulfate),5.0,unannotated,,0,0,,,,,,,plate14;plate6,2
+Vismodegib,0.05,E_multi_target_expressed,SMO;ABCB1;ABCG2,2,0,436.0,,434.0,0.54896,,,plate10,1
+Vismodegib,0.5,E_multi_target_expressed,SMO;ABCB1;ABCG2,2,0,1348.5,,1448.0,0.55524,,,plate11,1
+Vismodegib,5.0,E_multi_target_expressed,SMO;ABCB1;ABCG2,2,0,528.0,,565.0,0.41396,,,plate12,1
+Vitamin K4,0.05,unannotated,,0,0,,,,,,,plate10,1
+Vitamin K4,0.5,unannotated,,0,0,,,,,,,plate11,1
+Vitamin K4,5.0,unannotated,,0,0,,,,,,,plate12,1
+Volasertib,0.05,E_multi_target_expressed,PLK1;PLK2;PLK3,0,10,,1179.0,996.0,,0.43699,,plate1,1
+Volasertib,0.5,E_multi_target_expressed,PLK1;PLK2;PLK3,0,10,,951.0,864.0,,0.41224,,plate2,1
+Volasertib,5.0,E_multi_target_expressed,PLK1;PLK2;PLK3,0,10,,746.0,755.0,,1.08282,,plate3,1
+Voriconazole,0.05,unannotated,,0,0,,,,,,,plate10,1
+Voriconazole,0.5,unannotated,,0,0,,,,,,,plate11,1
+Voriconazole,5.0,unannotated,,0,0,,,,,,,plate12,1
+Vortioxetine,0.05,C_multi_target_all_null,SLC6A4;HTR3A;HTR7,34,0,1090.5,,1115.0,0.46629,,,plate10,1
+Vortioxetine,0.5,C_multi_target_all_null,SLC6A4;HTR3A;HTR7,34,0,1409.5,,1552.0,0.4369,,,plate11,1
+Vortioxetine,5.0,C_multi_target_all_null,SLC6A4;HTR3A;HTR7,34,0,663.0,,642.0,0.59166,,,plate12,1
+XRK3F2,0.05,unannotated,,0,0,,,,,,,plate1,1
+XRK3F2,0.5,unannotated,,0,0,,,,,,,plate2,1
+XRK3F2,5.0,unannotated,,0,0,,,,,,,plate3,1
+Zileuton,0.05,A_contrastive_single,ALOX5,35,5,749.0,975.0,778.0,0.47805,0.49881,0.9584,plate10,1
+Zileuton,0.5,A_contrastive_single,ALOX5,35,5,1593.0,1662.0,1637.0,0.47859,0.44874,1.0665,plate11,1
+Zileuton,5.0,A_contrastive_single,ALOX5,35,5,389.0,297.0,379.0,0.35811,0.37597,0.9525,plate12,1
+c-Kit-IN-1,0.05,E_multi_target_expressed,KIT;MET;KDR;PDGFRA;PDGFRB,1,0,2462.0,,3258.0,0.58577,,,plate1;plate13,2
+c-Kit-IN-1,0.5,E_multi_target_expressed,KIT;MET;KDR;PDGFRA;PDGFRB,1,0,1206.0,,1112.0,0.45912,,,plate2,1
+c-Kit-IN-1,5.0,E_multi_target_expressed,KIT;MET;KDR;PDGFRA;PDGFRB,1,0,1822.0,,2872.0,1.25759,,,plate3,1
+crizotinib,0.05,E_multi_target_expressed,ALK;MET;ROS1,4,0,497.5,,1097.0,1.92638,,,plate7,1
+crizotinib,0.5,E_multi_target_expressed,ALK;MET;ROS1,4,0,493.5,,1014.0,0.65918,,,plate8,1
+crizotinib,5.0,E_multi_target_expressed,ALK;MET;ROS1,4,0,1089.0,,1553.0,1.2643,,,plate9,1
+olaparib,0.05,E_multi_target_expressed,PARP1;PARP2,0,46,,801.5,802.0,,0.41878,,plate1;plate13,2
+olaparib,0.5,E_multi_target_expressed,PARP1;PARP2,0,46,,865.0,876.0,,0.33423,,plate2,1
+olaparib,5.0,E_multi_target_expressed,PARP1;PARP2,0,46,,1483.0,1491.0,,0.96724,,plate3,1
+palbociclib,0.05,E_multi_target_expressed,CDK4;CDK6,0,17,,1037.0,948.0,,0.56434,,plate1,1
+palbociclib,0.5,E_multi_target_expressed,CDK4;CDK6,0,17,,1049.0,1083.0,,0.43994,,plate2,1
+palbociclib,5.0,E_multi_target_expressed,CDK4;CDK6,0,17,,1809.0,1891.0,,1.22692,,plate3,1
+venetoclax,0.05,D_ubiquitous_or_mid_single,BCL2,19,0,1409.0,,1210.0,0.42971,,,plate1,1
+venetoclax,0.5,D_ubiquitous_or_mid_single,BCL2,19,0,911.0,,911.0,0.3728,,,plate2,1
+venetoclax,5.0,D_ubiquitous_or_mid_single,BCL2,19,0,2864.0,,2468.0,1.63752,,,plate3,1
+vincristine,0.05,unannotated,,0,0,,,,,,,plate1,1
+vincristine,0.5,unannotated,,0,0,,,,,,,plate2,1
+vincristine,5.0,unannotated,,0,0,,,,,,,plate3,1
+γ-Oryzanol,0.05,unannotated,,0,0,,,,,,,plate10,1
+γ-Oryzanol,0.5,unannotated,,0,0,,,,,,,plate11,1
+γ-Oryzanol,5.0,unannotated,,0,0,,,,,,,plate12,1

@@ -1,0 +1,86 @@
+{
+  "coverage_passed": false,
+  "coverage_threshold_min_drugs": 40,
+  "thresholds": {
+    "target_null_max_log2_tpm1": 1.0,
+    "target_high_min_log2_tpm1": 4.0,
+    "min_null_lines_per_drug": 5,
+    "min_high_lines_per_drug": 5,
+    "min_qualifying_single_target_drugs": 40,
+    "min_target_null_persistent_fraction": 0.25,
+    "min_cross_well_replicate_cosine": 0.25,
+    "bootstrap_resamples": 2000
+  },
+  "detected_columns": {
+    "cell_name": "cell_name",
+    "depmap_id": "Cell_ID_DepMap",
+    "drug_name": "drug",
+    "drug_targets": "targets"
+  },
+  "cell_line_mapping": {
+    "n_tahoe_unique_cell_lines": 100,
+    "n_matched_depmap_expression": 95,
+    "n_unmapped": 5,
+    "unmapped_cell_lines": [
+      {
+        "cell_name": "Hs 936.T(C1)",
+        "Cell_ID_DepMap": "None"
+      },
+      {
+        "cell_name": "COLO 205",
+        "Cell_ID_DepMap": "ACH-001039"
+      },
+      {
+        "cell_name": "HCC-2998",
+        "Cell_ID_DepMap": "ACH-001081"
+      },
+      {
+        "cell_name": "HCT-8",
+        "Cell_ID_DepMap": "ACH-001084"
+      },
+      {
+        "cell_name": "HepG2/C3A",
+        "Cell_ID_DepMap": "ACH-001021"
+      }
+    ]
+  },
+  "depmap_expression_stats": {
+    "n_depmap_models": 1673,
+    "n_genes_raw": 19193,
+    "n_duplicate_symbols_dropped": 0,
+    "n_genes_canonical": 19193
+  },
+  "drug_coverage_counts": {
+    "n_drug_rows_total": 379,
+    "n_unique_drugs": 379,
+    "n_drugs_no_target_annotation": 115,
+    "n_drugs_multi_target": 123,
+    "n_drugs_single_target": 141,
+    "n_single_target_missing_from_depmap_expr": 0,
+    "n_single_target_in_depmap_expr": 141,
+    "n_qualifying_drugs": 38
+  },
+  "sample_metadata_summary": {
+    "n_sample_rows": 1344,
+    "columns": [
+      "sample",
+      "plate",
+      "mean_gene_count",
+      "mean_tscp_count",
+      "mean_mread_count",
+      "mean_pcnt_mito",
+      "drug",
+      "drugname_drugconc"
+    ],
+    "nunique_per_column": {
+      "sample": 1344,
+      "plate": 14,
+      "mean_gene_count": 1344,
+      "mean_tscp_count": 1344,
+      "mean_mread_count": 1344,
+      "mean_pcnt_mito": 1344,
+      "drug": 380,
+      "drugname_drugconc": 1138
+    }
+  }
+}

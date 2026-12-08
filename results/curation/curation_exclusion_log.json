@@ -1,0 +1,295 @@
+{
+  "depmap_expression_stats": {
+    "n_depmap_models": 1673,
+    "n_genes_raw": 19193,
+    "n_duplicate_symbols_dropped": 0,
+    "n_genes_canonical": 19193
+  },
+  "depmap_chronos_stats": {
+    "n_depmap_models": 1178,
+    "n_genes_raw": 17916,
+    "n_duplicate_symbols_dropped": 0,
+    "n_genes_canonical": 17916
+  },
+  "cell_lines": {
+    "n_sequenced_contexts": 50,
+    "n_rescued_via_model_csv": 0,
+    "n_in_depmap_expr": 47,
+    "n_in_depmap_chronos": 38,
+    "n_in_prism_24q2": 44,
+    "unmapped_depmap_expr_lines": [
+      {
+        "ctx_cvcl": "CVCL_0218",
+        "cell_name": "COLO 205",
+        "depmap_id_raw": "ACH-001039"
+      },
+      {
+        "ctx_cvcl": "CVCL_1098",
+        "cell_name": "HepG2/C3A",
+        "depmap_id_raw": "ACH-001021"
+      },
+      {
+        "ctx_cvcl": "CVCL_C466",
+        "cell_name": "hTERT-HPNE",
+        "depmap_id_raw": ""
+      }
+    ]
+  },
+  "samples": {
+    "n_sample_rows": 1344,
+    "n_unique_plates": 14,
+    "n_dmso_control_wells": 31,
+    "n_trailing_whitespace_drug_names_fixed": 7,
+    "n_unparsed_drug_conc_rows": 0
+  },
+  "drugs_and_prism": {
+    "n_tahoe_drugs_total": 379,
+    "n_rdkit_valid_smiles": 377,
+    "n_rdkit_failed_smiles": 2,
+    "n_unique_parent_compounds": 354,
+    "n_unique_parent_stereo_compounds": 359,
+    "n_salt_duplicate_entries_collapsed": 25,
+    "n_unique_murcko_scaffolds": 304,
+    "n_matched_prism_matrix_drugs": 298,
+    "n_prism_viability_drug_cell_pairs": 11293,
+    "target_concordance_counts": {
+      "partial_overlap": 102,
+      "tahoe_only": 78,
+      "exact_agree": 68,
+      "prism_only": 63,
+      "neither": 52,
+      "discordant": 16
+    },
+    "n_tahoe_vs_prism_target_discordances": 16,
+    "discordant_target_examples": [
+      {
+        "drug": "Pentamidine (isethionate)",
+        "tahoe_targets": [
+          "PRLR"
+        ],
+        "prism_targets": [
+          "TRDMT1"
+        ],
+        "prism_moa": "ANTI-PNEUMOCYSTIS AGENT"
+      },
+      {
+        "drug": "Balsalazide (sodium hydrate)",
+        "tahoe_targets": [
+          "IL6",
+          "STAT3"
+        ],
+        "prism_targets": [
+          "ALOX5",
+          "PPARG",
+          "PTGS1",
+          "PTGS2"
+        ],
+        "prism_moa": "CYCLOOXYGENASE INHIBITOR"
+      },
+      {
+        "drug": "Resveratrol",
+        "tahoe_targets": [
+          "SIRT1"
+        ],
+        "prism_targets": [
+          "CSNK2A1",
+          "NQO2",
+          "PTGS1",
+          "PTGS2"
+        ],
+        "prism_moa": "CYTOCHROME P450 INHIBITOR, SIRT ACTIVATOR"
+      },
+      {
+        "drug": "Arbutin",
+        "tahoe_targets": [
+          "KLF4",
+          "MYC"
+        ],
+        "prism_targets": [
+          "TYR"
+        ],
+        "prism_moa": "MELANIN INHIBITOR"
+      },
+      {
+        "drug": "Ataluren",
+        "tahoe_targets": [
+          "CFTR"
+        ],
+        "prism_targets": [
+          "DMD"
+        ],
+        "prism_moa": "CFTR CHANNEL AGONIST, DYSTROPHIN STIMULANT"
+      },
+      {
+        "drug": "Clotrimazole",
+        "tahoe_targets": [
+          "CYP2A6",
+          "CYP51A1"
+        ],
+        "prism_targets": [
+          "CYP3A4",
+          "KCNN4",
+          "NR1I2",
+          "NR1I3",
+          "TRPM2",
+          "TRPM4",
+          "TRPM8"
+        ],
+        "prism_moa": "CYTOCHROME P450 INHIBITOR, IMIDAZOLINE RECEPTOR LIGAND"
+      },
+      {
+        "drug": "Penfluridol",
+        "tahoe_targets": [
+          "DRD2"
+        ],
+        "prism_targets": [
+          "CACNA1G"
+        ],
+        "prism_moa": "T-TYPE CALCIUM CHANNEL BLOCKER"
+      },
+      {
+        "drug": "Benproperine (phosphate)",
+        "tahoe_targets": [
+          "ARPC2"
+        ],
+        "prism_targets": [
+          "SCN5A"
+        ],
+        "prism_moa": "ANTITUSSIVE"
+      },
+      {
+        "drug": "Clobetasol propionate",
+        "tahoe_targets": [
+          "CYP3A4",
+          "CYP3A5"
+        ],
+        "prism_targets": [
+          "NR3C1",
+          "PLA2G1B"
+        ],
+        "prism_moa": "GLUCOCORTICOID RECEPTOR AGONIST"
+      },
+      {
+        "drug": "Fingolimod (hydrochloride)",
+        "tahoe_targets": [
+          "PAK1"
+        ],
+        "prism_targets": [
+          "S1PR1",
+          "S1PR5"
+        ],
+        "prism_moa": "IMMUNOSUPPRESSANT, SPHINGOSINE 1-PHOSPHATE RECEPTOR AGONIST, SPHINGOSINE PHOSPHATE RECEPTOR AGONIST"
+      },
+      {
+        "drug": "Lidocaine (hydrochloride)",
+        "tahoe_targets": [
+          "MAP2K1",
+          "MAPK1",
+          "NFKB1"
+        ],
+        "prism_targets": [
+          "EGFR",
+          "SCN10A",
+          "SCN11A",
+          "SCN1A",
+          "SCN2A",
+          "SCN3A",
+          "SCN4A",
+          "SCN5A",
+          "SCN7A",
+          "SCN8A",
+          "SCN9A"
+        ],
+        "prism_moa": "HISTAMINE RECEPTOR AGONIST"
+      },
+      {
+        "drug": "Auranofin",
+        "tahoe_targets": [
+          "TXNRD1",
+          "TXNRD2"
+        ],
+        "prism_targets": [
+          "IKBKB",
+          "PRDX5",
+          "TRPA1"
+        ],
+        "prism_moa": "NFKB PATHWAY INHIBITOR"
+      },
+      {
+        "drug": "Dimethyl fumarate",
+        "tahoe_targets": [
+          "NFE2L2"
+        ],
+        "prism_targets": [
+          "KEAP1"
+        ],
+        "prism_moa": "LIKE (NRF2) ACTIVATOR, NUCLEAR FACTOR ERYTHROID DERIVED"
+      },
+      {
+        "drug": "Tranilast",
+        "tahoe_targets": [
+          "EGR1",
+          "PLA2G2A"
+        ],
+        "prism_targets": [
+          "HPGDS",
+          "HRH1"
+        ],
+        "prism_moa": "ANGIOGENESIS INHIBITOR"
+      },
+      {
+        "drug": "Ferulic acid",
+        "tahoe_targets": [
+          "FGFR1",
+          "FGFR2"
+        ],
+        "prism_targets": [
+          "CA1",
+          "CA12",
+          "CA14",
+          "CA2",
+          "CA4",
+          "CA6",
+          "CA9"
+        ],
+        "prism_moa": "ANTIOXIDANT"
+      },
+      {
+        "drug": "Palmatine (chloride)",
+        "tahoe_targets": [
+          "IDO1",
+          "WNV NS2B-NS3"
+        ],
+        "prism_targets": [
+          "CYP3A4"
+        ],
+        "prism_moa": "DOPAMINE SYNTHESIS INHIBITOR"
+      }
+    ],
+    "stratum_counts": {
+      "F_unannotated": 115,
+      "E_multi_target_expressed": 88,
+      "D_ubiquitous_or_mid_single": 81,
+      "B_globally_null_single": 39,
+      "C_multi_target_all_null": 33,
+      "A_contrastive_single": 21,
+      "G_target_not_in_depmap": 2
+    }
+  },
+  "replogle_screens": {
+    "K562_gwps": {
+      "n_obs_rows": 11258,
+      "n_genes_readout": 8248,
+      "n_ntc_excluded": 585,
+      "n_unique_targets": 9866,
+      "n_crispri_active_targets": 2932
+    },
+    "RPE1": {
+      "n_obs_rows": 2679,
+      "n_genes_readout": 8749,
+      "n_ntc_excluded": 130,
+      "n_unique_targets": 2393,
+      "n_crispri_active_targets": 2023
+    }
+  }
+}

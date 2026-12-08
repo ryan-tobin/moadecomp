@@ -16,7 +16,6 @@ data/raw/
 data/interim/
 data/processed/
 data/embeddings/
-results/
 *.csv
 *.tsv
 *.parquet
@@ -29,3 +28,5 @@ results/
 
 !configs/**
 !tests/fixtures/**
+!results/
+!results/**/*.csv

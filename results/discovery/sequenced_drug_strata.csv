@@ -1,0 +1,263 @@
+drug,targets,n_targets,stratum,n_lines_measured,n_null_lines,n_high_lines,null_fraction
+Malotilate,ALOX5,1,A_contrastive_single,47,35,5,0.7447
+Zileuton,ALOX5,1,A_contrastive_single,47,35,5,0.7447
+(R)-Verapamil (hydrochloride),ABCB1,1,A_contrastive_single,47,33,6,0.7021
+Bestatin,ANPEP,1,A_contrastive_single,47,26,10,0.5532
+Indacaterol (maleate),ADRB2,1,A_contrastive_single,47,25,6,0.5319
+Vilanterol,ADRB2,1,A_contrastive_single,47,25,6,0.5319
+Celecoxib,PTGS2,1,A_contrastive_single,47,23,7,0.4894
+Nimesulide,PTGS2,1,A_contrastive_single,47,23,7,0.4894
+Sodium Salicylate,PTGS2,1,A_contrastive_single,47,23,7,0.4894
+Valdecoxib,PTGS2,1,A_contrastive_single,47,23,7,0.4894
+Dorzolamide (hydrochloride),CA2,1,A_contrastive_single,47,19,8,0.4043
+Glasdegib,SMO,1,A_contrastive_single,47,16,10,0.3404
+Sonidegib,SMO,1,A_contrastive_single,47,16,10,0.3404
+Pioglitazone,PPARG,1,A_contrastive_single,47,13,20,0.2766
+Betamethasone dipropionate,NR3C1,1,A_contrastive_single,47,12,25,0.2553
+Budesonide,NR3C1,1,A_contrastive_single,47,12,25,0.2553
+Dexamethasone,NR3C1,1,A_contrastive_single,47,12,25,0.2553
+Methylprednisolone succinate,NR3C1,1,A_contrastive_single,47,12,25,0.2553
+Triamcinolone,NR3C1,1,A_contrastive_single,47,12,25,0.2553
+Daidzin,ALDH2,1,A_contrastive_single,47,10,29,0.2128
+Carbidopa (monohydrate),AHR,1,A_contrastive_single,47,7,22,0.1489
+Abiraterone acetate,CYP17A1,1,B_globally_null_single,47,47,0,1.0
+Atazanavir (sulfate),CYP3A4,1,B_globally_null_single,47,47,0,1.0
+Cinacalcet,CASR,1,B_globally_null_single,47,47,0,1.0
+Clopidogrel,P2RY12,1,B_globally_null_single,47,47,0,1.0
+Elagolix sodium,GNRHR,1,B_globally_null_single,47,47,0,1.0
+Finasteride,SRD5A2,1,B_globally_null_single,47,47,0,1.0
+Goserelin (acetate),GNRHR,1,B_globally_null_single,47,47,0,1.0
+Relugolix,GNRHR,1,B_globally_null_single,47,47,0,1.0
+Sinomenine,OPRM1,1,B_globally_null_single,47,47,0,1.0
+Anastrozole,CYP19A1,1,B_globally_null_single,47,46,0,0.9787
+Aprepitant,TACR1,1,B_globally_null_single,47,46,0,0.9787
+Citalopram (hydrobromide),SLC6A4,1,B_globally_null_single,47,46,0,0.9787
+Fluvoxamine,SLC6A4,1,B_globally_null_single,47,46,0,0.9787
+Imiquimod (hydrochloride),TLR7,1,B_globally_null_single,47,46,0,0.9787
+Imiquimod (maleate),TLR7,1,B_globally_null_single,47,46,0,0.9787
+Medroxyprogesterone acetate,PGR,1,B_globally_null_single,47,46,1,0.9787
+Pentagastrin,CCKBR,1,B_globally_null_single,47,46,0,0.9787
+Aliskiren,REN,1,B_globally_null_single,47,45,0,0.9574
+Fulvestrant,ESR1,1,B_globally_null_single,47,45,1,0.9574
+Sivelestat (sodium tetrahydrate),ELANE,1,B_globally_null_single,47,45,0,0.9574
+Tirabrutinib,BTK,1,B_globally_null_single,47,45,0,0.9574
+Tirabrutinib (hydrochloride),BTK,1,B_globally_null_single,47,45,0,0.9574
+Ivabradine (hydrochloride),HCN4,1,B_globally_null_single,47,44,0,0.9362
+Ataluren,CFTR,1,B_globally_null_single,47,42,3,0.8936
+Pentamidine (isethionate),PRLR,1,B_globally_null_single,47,42,1,0.8936
+Rimonabant,CNR1,1,B_globally_null_single,47,42,0,0.8936
+Rimonabant (Hydrochloride),CNR1,1,B_globally_null_single,47,42,0,0.8936
+Sacubitril/Valsartan,AGTR1,1,B_globally_null_single,47,42,1,0.8936
+Bisoprolol (hemifumarate),ADRB1,1,B_globally_null_single,47,41,0,0.8723
+Canagliflozin,SLC5A2,1,B_globally_null_single,47,41,0,0.8723
+Canagliflozin (hemihydrate),SLC5A2,1,B_globally_null_single,47,41,0,0.8723
+Dapagliflozin,SLC5A2,1,B_globally_null_single,47,41,0,0.8723
+"Dapagliflozin ((2S)-1,2-propanediol, hydrate)",SLC5A2,1,B_globally_null_single,47,41,0,0.8723
+Esmolol (hydrochloride),ADRB1,1,B_globally_null_single,47,41,0,0.8723
+Penfluridol,DRD2,1,B_globally_null_single,47,41,1,0.8723
+Edoxaban (tosylate monohydrate),F10,1,B_globally_null_single,47,40,0,0.8511
+Eplerenone,NR3C2,1,B_globally_null_single,47,39,0,0.8298
+Pralsetinib,RET,1,B_globally_null_single,47,39,2,0.8298
+Berbamine,CACNA1C,1,B_globally_null_single,47,38,1,0.8085
+Minodronic acid,P2RX2;P2RX3,2,C_multi_target_all_null,47,47,0,1.0
+Monocrotaline,SLC22A1;SLC22A2,2,C_multi_target_all_null,47,44,0,0.9362
+Proglumide,CCKBR;CCKAR,2,C_multi_target_all_null,47,44,1,0.9362
+Lumateperone (tosylate),HTR2A;DRD2,2,C_multi_target_all_null,47,41,1,0.8723
+Pimozide,DRD2;DRD3,2,C_multi_target_all_null,47,41,1,0.8723
+Bosentan (hydrate),EDNRA;EDNRB,2,C_multi_target_all_null,47,35,2,0.7447
+Macitentan,EDNRA;EDNRB,2,C_multi_target_all_null,47,35,2,0.7447
+Sulfisoxazole,EDNRA;EDNRB,2,C_multi_target_all_null,47,35,2,0.7447
+Vortioxetine,SLC6A4;HTR3A;HTR7,3,C_multi_target_all_null,47,34,2,0.7234
+Verapamil,CYP3A4;ABCB1,2,C_multi_target_all_null,47,33,6,0.7021
+Pasireotide (acetate),SSTR1;SSTR2;SSTR3;SSTR5,4,C_multi_target_all_null,47,32,2,0.6809
+Larotrectinib,NTRK1;NTRK2;NTRK3,3,C_multi_target_all_null,47,31,2,0.6596
+Larotrectinib sulfate,NTRK1;NTRK2;NTRK3,3,C_multi_target_all_null,47,31,2,0.6596
+Pexidartinib (hydrochloride),CSF1R;KIT;FLT3,3,C_multi_target_all_null,47,30,2,0.6383
+Entrectinib,NTRK1;NTRK2;NTRK3;ROS1;ALK,5,C_multi_target_all_null,47,29,3,0.617
+Cepharanthine,CYP3A4;CYP2E1;CYP2C9,3,C_multi_target_all_null,47,28,0,0.5957
+Sunitinib,KDR;PDGFRB,2,C_multi_target_all_null,47,26,10,0.5532
+Phenylephrine (hydrochloride),ADRA1A;ADRA1B;ADRA1D,3,C_multi_target_all_null,47,24,1,0.5106
+Silodosin,ADRA1A;ADRA1B;ADRA1D,3,C_multi_target_all_null,47,24,1,0.5106
+Brimonidine,ADRA2A;ADRA2B;ADRA2C,3,C_multi_target_all_null,47,21,3,0.4468
+Clonidine (hydrochloride),ADRA2A;ADRA2B;ADRA2C,3,C_multi_target_all_null,47,21,3,0.4468
+Dexmedetomidine,ADRA2A;ADRA2B;ADRA2C,3,C_multi_target_all_null,47,21,3,0.4468
+Aspirin,PTGS1;PTGS2,2,C_multi_target_all_null,47,20,8,0.4255
+Meloxicam,PTGS1;PTGS2,2,C_multi_target_all_null,47,20,8,0.4255
+Naproxen,PTGS1;PTGS2,2,C_multi_target_all_null,47,20,8,0.4255
+Piroxicam,PTGS1;PTGS2,2,C_multi_target_all_null,47,20,8,0.4255
+Tolmetin,PTGS1;PTGS2,2,C_multi_target_all_null,47,20,8,0.4255
+Rosiglitazone,PPARG;TRPC5;TRPM3,3,C_multi_target_all_null,47,12,20,0.2553
+Mifepristone,NR3C1;PGR,2,C_multi_target_all_null,47,11,26,0.234
+Olanzapine,HTR2A;HTR2C;DRD2;DRD4;ADRA1A;ADRA1B;ADRA1D;HTR6;CHRM1;CHRM2;CHRM3;CHRM4;CHRM5,13,C_multi_target_all_null,47,11,2,0.234
+Clobetasol propionate,CYP3A5;CYP3A4,2,C_multi_target_all_null,47,9,5,0.1915
+Norepinephrine (hydrochloride),ADRA1A;ADRA1B;ADRA1D;ADRA2A;ADRA2B;ADRA2C;ADRB1,7,C_multi_target_all_null,47,9,4,0.1915
+Doxycycline (monohydrate),MMP7;MMP8;MMP9;MMP13;MMP14,5,C_multi_target_all_null,47,5,31,0.1064
+Cilostazol,PDE3A,1,D_ubiquitous_or_mid_single,47,37,0,0.7872
+Allopurinol,XDH,1,D_ubiquitous_or_mid_single,47,36,1,0.766
+Levobupivacaine (hydrochloride),SCN5A,1,D_ubiquitous_or_mid_single,47,36,0,0.766
+Mozavaptan,AVPR2,1,D_ubiquitous_or_mid_single,47,36,0,0.766
+Thymol,TRPA1,1,D_ubiquitous_or_mid_single,47,36,2,0.766
+Apalutamide,AR,1,D_ubiquitous_or_mid_single,47,33,0,0.7021
+Bicalutamide,AR,1,D_ubiquitous_or_mid_single,47,33,0,0.7021
+Darolutamide,AR,1,D_ubiquitous_or_mid_single,47,33,0,0.7021
+Flutamide,AR,1,D_ubiquitous_or_mid_single,47,33,0,0.7021
+Captopril,ACE,1,D_ubiquitous_or_mid_single,47,26,0,0.5532
+Quinidine (15% dihydroquinidine),KCNH2,1,D_ubiquitous_or_mid_single,47,23,2,0.4894
+venetoclax,BCL2,1,D_ubiquitous_or_mid_single,47,19,0,0.4043
+Diphenhydramine,HRH1,1,D_ubiquitous_or_mid_single,47,8,4,0.1702
+Terfenadine,HRH1,1,D_ubiquitous_or_mid_single,47,8,4,0.1702
+Belzutifan,EPAS1,1,D_ubiquitous_or_mid_single,47,4,27,0.0851
+Capmatinib,MET,1,D_ubiquitous_or_mid_single,47,4,37,0.0851
+ML264,KLF5,1,D_ubiquitous_or_mid_single,47,4,24,0.0851
+Sildenafil,PDE5A,1,D_ubiquitous_or_mid_single,47,4,4,0.0851
+Tadalafil,PDE5A,1,D_ubiquitous_or_mid_single,47,4,4,0.0851
+Almonertinib (hydrochloride),EGFR,1,D_ubiquitous_or_mid_single,47,3,30,0.0638
+Almonertinib (mesylate),EGFR,1,D_ubiquitous_or_mid_single,47,3,30,0.0638
+Erlotinib,EGFR,1,D_ubiquitous_or_mid_single,47,3,30,0.0638
+Gefitinib,EGFR,1,D_ubiquitous_or_mid_single,47,3,30,0.0638
+OTS514,MAP3K8,1,D_ubiquitous_or_mid_single,47,3,7,0.0638
+Osimertinib (mesylate),EGFR,1,D_ubiquitous_or_mid_single,47,3,30,0.0638
+Simotinib,EGFR,1,D_ubiquitous_or_mid_single,47,3,30,0.0638
+NVP-BHG712,EPHB4,1,D_ubiquitous_or_mid_single,47,1,43,0.0213
+Tucatinib,ERBB2,1,D_ubiquitous_or_mid_single,47,1,37,0.0213
+Verteporfin,YAP1,1,D_ubiquitous_or_mid_single,47,1,45,0.0213
+(S)-Crizotinib,NUDT1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+4EGI-1,EIF4E,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+5-Azacytidine,DNMT1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+5-Fluorouracil,TYMS,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+9-ING-41,GSK3B,1,D_ubiquitous_or_mid_single,47,0,43,0.0
+AZD-7648,PRKDC,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+AZD-8055,MTOR,1,D_ubiquitous_or_mid_single,47,0,43,0.0
+AZD1390,ATM,1,D_ubiquitous_or_mid_single,47,0,27,0.0
+Adagrasib,KRAS,1,D_ubiquitous_or_mid_single,47,0,25,0.0
+Alpelisib,PIK3CA,1,D_ubiquitous_or_mid_single,47,0,4,0.0
+Amsacrine,TOP2A,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Asciminib,ABL1,1,D_ubiquitous_or_mid_single,47,0,39,0.0
+Belinostat,HDAC6,1,D_ubiquitous_or_mid_single,47,0,38,0.0
+Benproperine (phosphate),ARPC2,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Bortezomib,PSMB5,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Cobimetinib,MAP2K1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Dimethyl fumarate,NFE2L2,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+ERK5-IN-2,MAPK7,1,D_ubiquitous_or_mid_single,47,0,18,0.0
+EX229,PRKAA1,1,D_ubiquitous_or_mid_single,47,0,45,0.0
+Elimusertib hydrochloride,ATR,1,D_ubiquitous_or_mid_single,47,0,27,0.0
+Encorafenib,BRAF,1,D_ubiquitous_or_mid_single,47,0,2,0.0
+Epirubicin (hydrochloride),TOP2A,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Fingolimod (hydrochloride),PAK1,1,D_ubiquitous_or_mid_single,47,0,38,0.0
+Flumatinib (mesylate),ABL1,1,D_ubiquitous_or_mid_single,47,0,39,0.0
+HI-TOPK-032,PBK,1,D_ubiquitous_or_mid_single,47,0,45,0.0
+Idarubicin (hydrochloride),TOP2A,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Irinotecan,TOP1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Irinotecan (hydrochloride),TOP1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Ixazomib,PSMB5,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+L-Eflornithine (monohydrochloride),ODC1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+LY-2584702 (tosylate salt),RPS6KB1,1,D_ubiquitous_or_mid_single,47,0,32,0.0
+MK-3903,PRKAA1,1,D_ubiquitous_or_mid_single,47,0,45,0.0
+Methotrexate,DHFR,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Niclosamide (olamine),STAT3,1,D_ubiquitous_or_mid_single,47,0,42,0.0
+PF-06260933,MAP4K4,1,D_ubiquitous_or_mid_single,47,0,45,0.0
+PH-797804,MAPK14,1,D_ubiquitous_or_mid_single,47,0,44,0.0
+Pitavastatin (Calcium),HMGCR,1,D_ubiquitous_or_mid_single,47,0,45,0.0
+Pravastatin (sodium),HMGCR,1,D_ubiquitous_or_mid_single,47,0,45,0.0
+Procainamide (hydrochloride),DNMT1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+RMC-6236,KRAS,1,D_ubiquitous_or_mid_single,47,0,25,0.0
+Radotinib,ABL1,1,D_ubiquitous_or_mid_single,47,0,39,0.0
+Raltitrexed,TYMS,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Resveratrol,SIRT1,1,D_ubiquitous_or_mid_single,47,0,11,0.0
+Sapanisertib,MTOR,1,D_ubiquitous_or_mid_single,47,0,43,0.0
+Selinexor,XPO1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+TAK-733,MAP2K1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+TAK-901,AURKB,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Temsirolimus,MTOR,1,D_ubiquitous_or_mid_single,47,0,43,0.0
+Tolcapone,COMT,1,D_ubiquitous_or_mid_single,47,0,45,0.0
+Topotecan (hydrochloride),TOP1,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Trimetrexate,DHFR,1,D_ubiquitous_or_mid_single,47,0,47,0.0
+Vemurafenib,BRAF,1,D_ubiquitous_or_mid_single,47,0,2,0.0
+Crizotinib (hydrochloride),ALK;MET;ROS1,3,E_multi_target_expressed,47,4,37,0.0851
+Fedratinib (hydrochloride hydrate),JAK2;FLT3;RET,3,E_multi_target_expressed,47,4,2,0.0851
+crizotinib,ALK;MET;ROS1,3,E_multi_target_expressed,47,4,37,0.0851
+Cabozantinib (S-malate),MET;KDR;AXL,3,E_multi_target_expressed,47,3,41,0.0638
+Fenofibrate,CYP2C19;CYP2B6;CYP2C9;CYP2C8;CYP3A4;PPARA,6,E_multi_target_expressed,47,3,1,0.0638
+Gemfibrozil,PPARA;CYP2C9;CYP2C19;CYP2C8;CYP1A2,5,E_multi_target_expressed,47,3,1,0.0638
+Sulfatinib,FLT1;KDR;FLT4;FGFR1;CSF1R,5,E_multi_target_expressed,47,3,31,0.0638
+Fostamatinib (disodium hexahydrate),SYK;FLT3;LYN;LCK,4,E_multi_target_expressed,47,2,10,0.0426
+Vandetanib,EGFR;KDR,2,E_multi_target_expressed,47,2,31,0.0426
+Vismodegib,SMO;ABCB1;ABCG2,3,E_multi_target_expressed,47,2,21,0.0426
+Adenosine,ADORA1;ADORA2A;ADORA2B;ADORA3,4,E_multi_target_expressed,47,1,25,0.0213
+Clotrimazole,CYP2A6;CYP51A1,2,E_multi_target_expressed,47,1,46,0.0213
+Ferulic acid,FGFR1;FGFR2,2,E_multi_target_expressed,47,1,33,0.0213
+Tranilast,PLA2G2A;EGR1,2,E_multi_target_expressed,47,1,33,0.0213
+c-Kit-IN-1,KIT;MET;KDR;PDGFRA;PDGFRB,5,E_multi_target_expressed,47,1,39,0.0213
+APTO-253,MYC;KLF4,2,E_multi_target_expressed,47,0,47,0.0
+AT7519,CDK2;CDK4;CDK5;CDK6;CDK9;CDK1;CDK7;GSK3B,8,E_multi_target_expressed,47,0,47,0.0
+AZD2858,GSK3B;GSK3A,2,E_multi_target_expressed,47,0,47,0.0
+Abemaciclib,CDK4;CDK6,2,E_multi_target_expressed,47,0,47,0.0
+Afatinib,EGFR;ERBB2,2,E_multi_target_expressed,47,0,41,0.0
+Arbutin,MYC;KLF4,2,E_multi_target_expressed,47,0,47,0.0
+Auranofin,TXNRD1;TXNRD2,2,E_multi_target_expressed,47,0,47,0.0
+BAY1125976,AKT1;AKT2;AKT3,3,E_multi_target_expressed,47,0,47,0.0
+BI-3406,KRAS;SOS1,2,E_multi_target_expressed,47,0,27,0.0
+Balsalazide (sodium hydrate),IL6;STAT3,2,E_multi_target_expressed,47,0,43,0.0
+Belumosudil,ROCK2;ROCK1,2,E_multi_target_expressed,47,0,39,0.0
+Belumosudil (mesylate),ROCK2;ROCK1,2,E_multi_target_expressed,47,0,39,0.0
+Bentamapimod,MAPK8;MAPK9;MAPK10,3,E_multi_target_expressed,47,0,45,0.0
+Bexarotene,RXRA;RXRB;RXRG,3,E_multi_target_expressed,47,0,43,0.0
+Bimiralisib,PIK3CA;PIK3CB;MTOR,3,E_multi_target_expressed,47,0,44,0.0
+Binimetinib,MAP2K1;MAP2K2,2,E_multi_target_expressed,47,0,47,0.0
+CP21R7,GSK3B;PRKCA,2,E_multi_target_expressed,47,0,44,0.0
+Capivasertib,AKT1;AKT2;AKT3;RPS6KB1;PRKACA;ROCK2;ROCK1,7,E_multi_target_expressed,47,0,47,0.0
+Cyclosporin A,PPP3CA;PPP3CB;PPP3CC,3,E_multi_target_expressed,47,0,39,0.0
+Dabrafenib,BRAF;RAF1,2,E_multi_target_expressed,47,0,46,0.0
+Decitabine,DNMT1;DNMT3A;DNMT3B,3,E_multi_target_expressed,47,0,47,0.0
+Dinaciclib,CDK1;CDK2;CDK5;CDK9,4,E_multi_target_expressed,47,0,47,0.0
+Docetaxel (Trihydrate),TUBB1;TUBB3;TUBB4B;TUBB4A;TUBB2A;TUBB2B,6,E_multi_target_expressed,47,0,47,0.0
+Doxorubicin (hydrochloride),TOP2A;TOP2B;TOP1,3,E_multi_target_expressed,47,0,47,0.0
+Erdafitinib,FGFR1;FGFR2;FGFR3;FGFR4,4,E_multi_target_expressed,47,0,37,0.0
+Everolimus,MTOR;FKBP1A,2,E_multi_target_expressed,47,0,47,0.0
+Filgotinib,JAK1;JAK2;TYK2;JAK3,4,E_multi_target_expressed,47,0,46,0.0
+Furosemide,SLC12A1;SLC12A2,2,E_multi_target_expressed,47,0,20,0.0
+Futibatinib,FGFR1;FGFR2;FGFR3;FGFR4,4,E_multi_target_expressed,47,0,37,0.0
+GSK1059615,PIK3CA;PIK3CB;PIK3CD;PIK3CG;MTOR,5,E_multi_target_expressed,47,0,44,0.0
+Hydroxyfasudil,ROCK1;ROCK2;PRKACA,3,E_multi_target_expressed,47,0,45,0.0
+Hydroxyurea,RRM2;RRM1,2,E_multi_target_expressed,47,0,47,0.0
+Infigratinib,FGFR1;FGFR2;FGFR3;FGFR4,4,E_multi_target_expressed,47,0,37,0.0
+Ipatasertib,AKT1;AKT2;AKT3,3,E_multi_target_expressed,47,0,47,0.0
+Ixazomib citrate,PSMB1;PSMB2;PSMB5,3,E_multi_target_expressed,47,0,47,0.0
+LB-100,PPP2CA;PPP2CB,2,E_multi_target_expressed,47,0,47,0.0
+LJI308,RPS6KA1;RPS6KA3;RPS6KA2,3,E_multi_target_expressed,47,0,41,0.0
+LY2090314,GSK3B;GSK3A,2,E_multi_target_expressed,47,0,47,0.0
+Lapatinib ditosylate,EGFR;ERBB2,2,E_multi_target_expressed,47,0,41,0.0
+Lenalidomide (hemihydrate),CRBN;IKZF1;IKZF3,3,E_multi_target_expressed,47,0,36,0.0
+Lidocaine (hydrochloride),MAP2K1;MAPK1;NFKB1,3,E_multi_target_expressed,47,0,47,0.0
+Lonafarnib,HRAS;KRAS;NRAS,3,E_multi_target_expressed,47,0,47,0.0
+MK-8353,MAPK3;MAPK1,2,E_multi_target_expressed,47,0,47,0.0
+Mebendazole,TUBA1A;TUBA1B;TUBA1C;TUBB;TUBB1;TUBB2A;TUBB3;TUBB4A;TUBB4B;TUBB6,10,E_multi_target_expressed,47,0,47,0.0
+Mitoxantrone (dihydrochloride),TOP2A;TOP2B;PRKCA,3,E_multi_target_expressed,47,0,47,0.0
+Neratinib,EGFR;ERBB2,2,E_multi_target_expressed,47,0,41,0.0
+Neratinib (maleate),EGFR;ERBB2,2,E_multi_target_expressed,47,0,41,0.0
+Oxaprozin,PTGS1;PTGS2;NFKB1,3,E_multi_target_expressed,47,0,38,0.0
+Panobinostat,HDAC1;HDAC2;HDAC3;HDAC6;HDAC8;HDAC10;HDAC11,7,E_multi_target_expressed,47,0,47,0.0
+Pemetrexed,TYMS;DHFR;GART,3,E_multi_target_expressed,47,0,47,0.0
+Pemigatinib,FGFR1;FGFR2;FGFR3;FGFR4,4,E_multi_target_expressed,47,0,37,0.0
+Peretinoin,RXRA;RXRB;RXRG,3,E_multi_target_expressed,47,0,43,0.0
+Perindopril (erbumine),STAT3;ACE,2,E_multi_target_expressed,47,0,42,0.0
+Pimitespib,HSP90AA1;HSP90AB1,2,E_multi_target_expressed,47,0,47,0.0
+Plicamycin,SP1;GSTM2,2,E_multi_target_expressed,47,0,39,0.0
+Ponatinib,ABL1;PDGFRA;KDR;FGFR1;SRC;KIT,6,E_multi_target_expressed,47,0,45,0.0
+Ralimetinib dimesylate,MAPKAPK2;MAPK14;MAPK11,3,E_multi_target_expressed,47,0,46,0.0
+Rapamycin,MTOR;FKBP1A,2,E_multi_target_expressed,47,0,47,0.0
+Regorafenib,BRAF;FLT1;FLT4;KDR;KIT;PDGFRB;RAF1;RET;TEK,9,E_multi_target_expressed,47,0,46,0.0
+Retinoic acid,RARB;RARG;RARA;PPARD,4,E_multi_target_expressed,47,0,36,0.0
+Ribociclib,CDK4;CDK6,2,E_multi_target_expressed,47,0,47,0.0
+Rucaparib (phosphate),PARP1;PARP2;PARP3,3,E_multi_target_expressed,47,0,47,0.0
+Tazarotene,RARA;RARB;RARG,3,E_multi_target_expressed,47,0,34,0.0
+Tofacitinib,JAK1;JAK2;JAK3,3,E_multi_target_expressed,47,0,42,0.0
+Tofacitinib (citrate),JAK1;JAK2;JAK3,3,E_multi_target_expressed,47,0,42,0.0
+Torkinib,MTOR;PDGFRA;PRKDC;PIK3CD;PIK3CG;PIK3CA;PIK3CB;HCK;SRC;KDR;ABL1;EPHB4;EGFR,13,E_multi_target_expressed,47,0,47,0.0
+Trametinib,MAP2K1;MAP2K2,2,E_multi_target_expressed,47,0,47,0.0
+Trametinib (DMSO_TF solvate),MAP2K1;MAP2K2,2,E_multi_target_expressed,47,0,47,0.0
+Tucidinostat,HDAC1;HDAC2;HDAC3;HDAC10;HDAC8;HDAC11,6,E_multi_target_expressed,47,0,47,0.0
+ULK-101,ULK1;ULK2,2,E_multi_target_expressed,47,0,23,0.0
+Volasertib,PLK1;PLK2;PLK3,3,E_multi_target_expressed,47,0,47,0.0
+olaparib,PARP1;PARP2,2,E_multi_target_expressed,47,0,47,0.0
+palbociclib,CDK4;CDK6,2,E_multi_target_expressed,47,0,47,0.0

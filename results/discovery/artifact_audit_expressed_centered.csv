@@ -1,0 +1,94 @@
+drug,stratum,targets,n_shared_null_lines,median_degs_all_genes,median_degs_expr01,median_degs_expr05,median_rms_expr01,raw_expr_cross_dose_cos,centered_expr_cross_dose_cos,median_per_line_centered_cos,true_persistent_target_null
+Daidzin,A_contrastive_single,ALDH2,10,1305.0,434.5,55.5,0.29958,0.8853,0.8651,0.7651,True
+Methylprednisolone succinate,A_contrastive_single,NR3C1,12,1229.5,661.5,115.5,0.46858,0.8422,0.8356,0.5904,True
+Naproxen,C_multi_target_all_null,PTGS1;PTGS2,20,568.5,171.5,21.0,0.24526,0.7934,0.7506,0.6091,True
+Dexamethasone,A_contrastive_single,NR3C1,12,755.0,323.5,40.0,0.2921,0.7567,0.6718,0.6111,True
+Malotilate,A_contrastive_single,ALOX5,35,1082.0,391.0,58.0,0.29164,0.7522,0.6653,0.5622,True
+Doxycycline (monohydrate),C_multi_target_all_null,MMP7;MMP8;MMP9;MMP13;MMP14,5,1258.0,651.0,99.0,0.36086,0.7234,0.6486,0.5802,True
+Imiquimod (maleate),B_globally_null_single,TLR7,46,632.0,354.5,80.0,0.38144,0.8401,0.6113,0.4831,True
+Tolmetin,C_multi_target_all_null,PTGS1;PTGS2,20,822.5,306.0,45.0,0.30833,0.7263,0.6102,0.5608,True
+Sodium Salicylate,A_contrastive_single,PTGS2,23,1270.0,399.0,55.0,0.28196,0.5266,0.5544,0.5083,True
+Betamethasone dipropionate,A_contrastive_single,NR3C1,12,1305.0,544.0,105.0,0.35069,0.7064,0.5429,0.4167,True
+Pasireotide (acetate),C_multi_target_all_null,SSTR1;SSTR2;SSTR3;SSTR5,32,667.0,179.0,26.0,0.22326,0.3303,0.5418,0.5159,True
+Pentamidine (isethionate),B_globally_null_single,PRLR,42,1351.5,458.0,83.5,0.31929,0.3776,0.5411,0.4099,True
+Celecoxib,A_contrastive_single,PTGS2,23,1114.0,524.0,103.0,0.41812,0.5814,0.5284,0.6517,True
+Sulfisoxazole,C_multi_target_all_null,EDNRA;EDNRB,35,867.0,268.0,27.0,0.25553,0.2935,0.4483,0.4125,True
+Piroxicam,C_multi_target_all_null,PTGS1;PTGS2,20,778.5,278.5,38.5,0.26922,0.6198,0.4459,0.3836,True
+Elagolix sodium,B_globally_null_single,GNRHR,47,908.0,245.0,40.0,0.25288,0.5333,0.4454,0.6221,True
+Berbamine,B_globally_null_single,CACNA1C,38,464.5,163.0,32.5,0.2343,0.3138,0.4042,0.4341,True
+Carbidopa (monohydrate),A_contrastive_single,AHR,7,779.0,233.0,35.0,0.30491,0.5158,0.402,0.477,True
+Larotrectinib,C_multi_target_all_null,NTRK1;NTRK2;NTRK3,31,1402.0,481.0,76.0,0.32746,0.2631,0.4005,0.3855,True
+Clonidine (hydrochloride),C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,869.0,300.0,88.0,0.29578,0.2612,0.3961,0.4155,True
+Rimonabant,B_globally_null_single,CNR1,42,906.5,298.5,58.0,0.28055,0.3643,0.3773,0.4549,True
+Sivelestat (sodium tetrahydrate),B_globally_null_single,ELANE,45,1221.0,392.0,64.0,0.28556,0.3977,0.3671,0.1963,True
+"Dapagliflozin ((2S)-1,2-propanediol, hydrate)",B_globally_null_single,SLC5A2,41,1204.0,610.0,111.0,0.35457,0.7667,0.3661,0.579,True
+Norepinephrine (hydrochloride),C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D;ADRA2A;ADRA2B;ADRA2C;ADRB1,9,624.0,169.0,31.0,0.24723,0.1989,0.3504,0.4084,True
+Mifepristone,C_multi_target_all_null,NR3C1;PGR,11,862.0,490.0,62.0,0.34702,0.5945,0.3491,0.2498,True
+Fluvoxamine,B_globally_null_single,SLC6A4,46,1089.0,573.5,121.0,0.37367,0.743,0.3412,0.5976,True
+(R)-Verapamil (hydrochloride),A_contrastive_single,ABCB1,33,521.0,168.0,35.0,0.23183,0.392,0.3247,0.1598,True
+Clobetasol propionate,C_multi_target_all_null,CYP3A5;CYP3A4,9,1256.0,498.0,139.0,0.34984,0.4237,0.3216,0.4729,True
+Abiraterone acetate,B_globally_null_single,CYP17A1,47,742.0,201.0,30.0,0.24331,0.5873,0.3174,0.5344,True
+Dorzolamide (hydrochloride),A_contrastive_single,CA2,19,949.0,401.0,52.0,0.30751,0.4103,0.3066,0.5086,True
+Bisoprolol (hemifumarate),B_globally_null_single,ADRB1,41,919.0,381.0,51.0,0.33487,0.7098,0.2932,0.6233,True
+Olanzapine,C_multi_target_all_null,HTR2A;HTR2C;DRD2;DRD4;ADRA1A;ADRA1B;ADRA1D;HTR6;CHRM1;CHRM2;CHRM3;CHRM4;CHRM5,11,1165.0,382.0,63.0,0.28923,0.2411,0.2873,0.499,True
+Clopidogrel,B_globally_null_single,P2RY12,47,678.0,185.0,24.0,0.25178,0.5359,0.2872,0.4363,True
+Goserelin (acetate),B_globally_null_single,GNRHR,47,429.0,144.0,41.0,0.24198,0.3796,0.2836,0.2297,True
+Triamcinolone,A_contrastive_single,NR3C1,12,1477.5,420.5,61.5,0.29333,0.2974,0.2801,0.2309,True
+Penfluridol,B_globally_null_single,DRD2,41,1332.0,686.0,166.0,0.39788,0.7425,0.27,0.4492,True
+Aliskiren,B_globally_null_single,REN,45,735.0,250.0,45.0,0.25433,0.5016,0.2652,0.4124,True
+Finasteride,B_globally_null_single,SRD5A2,47,918.0,381.0,66.0,0.32736,0.7063,0.2253,0.6096,False
+Atazanavir (sulfate),B_globally_null_single,CYP3A4,47,802.0,229.0,36.0,0.26533,0.5882,0.2174,0.431,False
+Sinomenine,B_globally_null_single,OPRM1,47,518.0,160.0,30.0,0.22645,0.3912,0.2112,0.2909,False
+Rimonabant (Hydrochloride),B_globally_null_single,CNR1,42,1032.5,406.0,71.0,0.29366,0.5697,0.2079,0.5773,False
+Sonidegib,A_contrastive_single,SMO,16,1138.0,692.5,208.5,0.72342,0.6677,0.2037,0.3454,False
+Rosiglitazone,C_multi_target_all_null,PPARG;TRPC5;TRPM3,12,515.5,299.5,53.0,0.33796,0.455,0.2021,0.4245,False
+Aspirin,C_multi_target_all_null,PTGS1;PTGS2,20,540.0,188.5,47.5,0.2703,0.4713,0.1995,0.1351,False
+Pexidartinib (hydrochloride),C_multi_target_all_null,CSF1R;KIT;FLT3,30,1061.5,424.0,61.5,0.3257,0.7001,0.1889,0.5995,False
+Pralsetinib,B_globally_null_single,RET,39,2293.0,1285.0,401.0,0.64233,0.3905,0.1873,0.2374,False
+Dexmedetomidine,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,876.0,395.0,55.0,0.30241,0.4226,0.1862,0.7007,False
+Nimesulide,A_contrastive_single,PTGS2,23,998.0,328.0,54.0,0.33198,0.4061,0.1847,0.3003,False
+Eplerenone,B_globally_null_single,NR3C2,39,783.0,308.0,43.0,0.29009,0.5219,0.1819,0.5288,False
+Pimozide,C_multi_target_all_null,DRD2;DRD3,41,1027.0,332.0,33.0,0.29375,0.6244,0.1737,0.3995,False
+Minodronic acid,C_multi_target_all_null,P2RX2;P2RX3,47,1419.0,777.0,191.0,0.43266,0.5653,0.1686,0.3738,False
+Valdecoxib,A_contrastive_single,PTGS2,23,791.0,322.0,55.0,0.29339,0.4607,0.1655,0.1675,False
+Medroxyprogesterone acetate,B_globally_null_single,PGR,46,697.0,277.0,57.0,0.26342,0.4534,0.1563,0.4259,False
+Sacubitril/Valsartan,B_globally_null_single,AGTR1,42,1271.0,556.0,104.5,0.34479,0.6568,0.1513,0.6893,False
+Dapagliflozin,B_globally_null_single,SLC5A2,41,572.0,151.0,37.0,0.22772,0.5879,0.1499,0.4085,False
+Tirabrutinib,B_globally_null_single,BTK,45,1502.0,596.0,113.0,0.34506,0.6958,0.1498,0.5632,False
+Zileuton,A_contrastive_single,ALOX5,35,389.0,127.0,35.0,0.247,0.3904,0.1464,0.0859,False
+Pioglitazone,A_contrastive_single,PPARG,13,789.0,315.0,52.0,0.28124,0.4677,0.1455,0.411,False
+Anastrozole,B_globally_null_single,CYP19A1,46,1089.5,510.5,105.0,0.38261,0.5234,0.1416,0.2718,False
+Verapamil,C_multi_target_all_null,CYP3A4;ABCB1,33,774.0,347.0,47.0,0.31288,0.6895,0.1368,0.6023,False
+Lumateperone (tosylate),C_multi_target_all_null,HTR2A;DRD2,41,634.0,202.0,42.0,0.24858,0.4556,0.136,0.3056,False
+Phenylephrine (hydrochloride),C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D,24,764.0,257.5,37.5,0.29792,0.5296,0.1351,0.3964,False
+Budesonide,A_contrastive_single,NR3C1,12,816.5,260.5,60.0,0.30427,0.1858,0.1309,0.1082,False
+Meloxicam,C_multi_target_all_null,PTGS1;PTGS2,20,634.5,197.0,41.0,0.26368,0.3801,0.1305,0.1111,False
+Proglumide,C_multi_target_all_null,CCKBR;CCKAR,44,530.5,198.0,34.5,0.25651,0.6776,0.1302,0.4598,False
+Ivabradine (hydrochloride),B_globally_null_single,HCN4,44,1134.0,357.5,53.5,0.31321,0.6709,0.1241,0.5134,False
+Indacaterol (maleate),A_contrastive_single,ADRB2,25,645.0,232.0,42.0,0.26685,0.4644,0.1136,0.5801,False
+Silodosin,C_multi_target_all_null,ADRA1A;ADRA1B;ADRA1D,24,1270.5,586.0,134.5,0.39887,0.4968,0.1104,0.3265,False
+Monocrotaline,C_multi_target_all_null,SLC22A1;SLC22A2,44,703.5,269.5,36.5,0.34032,0.6407,0.1082,0.4789,False
+Sunitinib,C_multi_target_all_null,KDR;PDGFRB,26,990.0,494.5,110.0,0.38722,0.5984,0.1064,0.4132,False
+Tirabrutinib (hydrochloride),B_globally_null_single,BTK,45,880.0,287.0,53.0,0.26804,0.6225,0.0899,0.5234,False
+Ataluren,B_globally_null_single,CFTR,42,628.0,177.5,30.5,0.23499,0.5381,0.0855,0.3257,False
+Pentagastrin,B_globally_null_single,CCKBR,46,445.0,145.0,44.5,0.25467,0.5159,0.079,0.2216,False
+Glasdegib,A_contrastive_single,SMO,16,1006.0,383.0,69.5,0.29638,0.5473,0.0767,0.3457,False
+Entrectinib,C_multi_target_all_null,NTRK1;NTRK2;NTRK3;ROS1;ALK,29,752.0,277.0,41.0,0.29697,0.4132,0.0569,0.4116,False
+Fulvestrant,B_globally_null_single,ESR1,45,563.0,177.0,27.0,0.23085,0.4882,0.0523,0.3584,False
+Bestatin,A_contrastive_single,ANPEP,26,1140.5,456.0,77.0,0.3434,0.6645,0.0522,0.6334,False
+Relugolix,B_globally_null_single,GNRHR,47,497.0,162.0,43.0,0.24972,0.4791,0.0445,0.374,False
+Vilanterol,A_contrastive_single,ADRB2,25,344.0,74.0,9.0,0.19614,0.2081,0.0444,0.2581,False
+Aprepitant,B_globally_null_single,TACR1,46,855.0,283.0,46.0,0.27543,0.5903,0.0393,0.4154,False
+Bosentan (hydrate),C_multi_target_all_null,EDNRA;EDNRB,35,1308.0,668.0,145.0,0.43981,0.5311,0.0077,0.4763,False
+Cepharanthine,C_multi_target_all_null,CYP3A4;CYP2E1;CYP2C9,28,1914.5,742.5,120.5,0.36135,0.5641,0.0037,0.1252,False
+Vortioxetine,C_multi_target_all_null,SLC6A4;HTR3A;HTR7,34,663.0,300.5,50.5,0.3267,0.6172,-0.0047,0.5315,False
+Imiquimod (hydrochloride),B_globally_null_single,TLR7,46,788.0,373.0,76.5,0.364,0.5815,-0.0161,0.4276,False
+Larotrectinib sulfate,C_multi_target_all_null,NTRK1;NTRK2;NTRK3,31,1303.0,407.0,65.0,0.29335,0.4585,-0.0602,0.4381,False
+Edoxaban (tosylate monohydrate),B_globally_null_single,F10,40,1069.0,334.5,61.5,0.29647,0.5989,-0.0762,0.5542,False
+Brimonidine,C_multi_target_all_null,ADRA2A;ADRA2B;ADRA2C,21,296.0,66.0,11.0,0.20332,0.2815,-0.0879,-0.0566,False
+Esmolol (hydrochloride),B_globally_null_single,ADRB1,41,453.0,122.0,23.0,0.21668,0.5322,-0.1011,-0.1652,False
+Cinacalcet,B_globally_null_single,CASR,47,847.0,282.0,53.0,0.26411,0.5362,-0.1136,0.0894,False
+Macitentan,C_multi_target_all_null,EDNRA;EDNRB,35,652.0,284.0,47.0,0.32442,0.4831,-0.1483,0.5434,False
+Canagliflozin,B_globally_null_single,SLC5A2,41,805.0,435.0,85.0,0.3748,0.5944,-0.1802,0.4069,False
+Citalopram (hydrobromide),B_globally_null_single,SLC6A4,46,641.0,189.0,35.5,0.24357,0.5429,-0.244,0.2553,False
+Canagliflozin (hemihydrate),B_globally_null_single,SLC5A2,41,488.0,123.0,23.0,0.21276,0.4374,-0.3196,0.0418,False
